@@ -46,6 +46,7 @@ final class NoUnnecessaryCollectionCallRuleTest extends RuleTestCase
             ['Called \'count\' on Laravel collection, but could have been retrieved as a query.', 113],
             ['Called \'pluck\' on Laravel collection, but could have been retrieved as a query.', 119],
             ['Called \'pluck\' on Laravel collection, but could have been retrieved as a query.', 125],
+            ['Called \'sum\' on Laravel collection, but could have been retrieved as a query.', 131],
         ]);
     }
 
