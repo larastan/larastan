@@ -9,6 +9,9 @@ use iamcal\SQLParserSyntaxException;
 use PHPStan\DependencyInjection\NonAutowiredService;
 
 use function array_key_exists;
+use function array_replace;
+use function array_slice;
+use function count;
 use function is_array;
 use function is_string;
 
@@ -21,10 +24,13 @@ final class IamcalSqlParser implements SqlParser
         $parser                      = new VendorIamcalSqlParser();
         $parser->throw_on_bad_syntax = true; // @phpcs:ignore
 
+        $failure = null;
+
         try {
             $tableDefinitions = $parser->parse($sql);
         } catch (SQLParserSyntaxException $exception) {
-            throw SqlParserFailure::create('Failed to parse SQL schema with iamcal/sql-parser.', $exception);
+            $failure          = $exception;
+            $tableDefinitions = $this->parseStatementsSeparately($parser, $sql);
         }
 
         $tables = [];
@@ -67,6 +73,54 @@ final class IamcalSqlParser implements SqlParser
             }
 
             $tables[] = new TableDefinition($tableName, $columns);
+        }
+
+        if ($tables === [] && $failure !== null) {
+            throw SqlParserFailure::create('Failed to parse SQL schema with iamcal/sql-parser.', $failure);
+        }
+
+        return $tables;
+    }
+
+    /**
+     * Walks the statements one by one, so that a statement the parser does not
+     * support (e.g. an unknown column type) only drops its own table instead of
+     * every table of the schema.
+     *
+     * Reuses the tokens of the failed parse() call. They are empty when the
+     * lexer itself failed, in which case nothing can be recovered.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function parseStatementsSeparately(VendorIamcalSqlParser $parser, string $sql): array
+    {
+        $tokens    = $parser->tokens;
+        $sourceMap = $parser->source_map; // @phpcs:ignore
+        $count     = count($tokens);
+        $tables    = [];
+        $start     = 0;
+
+        for ($i = 0; $i < $count; $i++) {
+            if ($tokens[$i] !== ';' && $i < $count - 1) {
+                continue;
+            }
+
+            $length = $i - $start + 1;
+
+            try {
+                $result = $parser->walk(
+                    array_slice($tokens, $start, $length),
+                    $sql,
+                    array_slice($sourceMap, $start, $length),
+                );
+
+                // Later definitions of a table replace earlier ones, as in parse().
+                $tables = array_replace($tables, $result['tables']);
+            } catch (SQLParserSyntaxException) {
+                // Skip the statement the parser does not support.
+            }
+
+            $start = $i + 1;
         }
 
         return $tables;
