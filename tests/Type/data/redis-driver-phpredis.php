@@ -12,9 +12,9 @@ function test(): void
     assertType('array<int, mixed>|Redis', Redis::pipeline(function ($pipe): void {
         $pipe->set('foo', 'bar');
     }));
-    assertType('array<int, mixed>|Redis', Redis::transaction(fn ($transaction) => $transaction->incr('foo')));
+    assertType('array<int, mixed>|Redis|false', Redis::transaction(fn ($transaction) => $transaction->incr('foo')));
     assertType('array<int, mixed>|Redis', Redis::pipeline());
-    assertType('array<int, mixed>|Redis', Redis::transaction());
+    assertType('array<int, mixed>|Redis|false', Redis::transaction());
 
     // #907 — Laravel set arity (not ext-redis's 2–3 arg set)
     assertType('bool', Redis::set('key', 'value', 'EX', 60));
@@ -37,5 +37,9 @@ function test(): void
     assertType('Illuminate\Redis\Connections\PhpRedisConnection', $connection);
     assertType('array<int, mixed>|Redis', $connection->pipeline(function ($pipe): void {
         $pipe->get('foo');
+    }));
+    // exec() returns false when a WATCHed key changed and the transaction aborted
+    assertType('array<int, mixed>|Redis|false', $connection->transaction(function ($transaction): void {
+        $transaction->incr('foo');
     }));
 }
