@@ -27,6 +27,11 @@ final class Macro implements MethodReflection
     private bool $isStatic = false;
 
     /**
+     * Whether the macro's closure uses $this, so it only works on an instance.
+     */
+    private bool $requiresInstance = false;
+
+    /**
      * Map of macro methods and thrown exception classes.
      *
      * @var string[]
@@ -76,6 +81,16 @@ final class Macro implements MethodReflection
     public function setIsStatic(bool $isStatic): void
     {
         $this->isStatic = $isStatic;
+    }
+
+    public function requiresInstance(): bool
+    {
+        return $this->requiresInstance;
+    }
+
+    public function setRequiresInstance(bool $requiresInstance): void
+    {
+        $this->requiresInstance = $requiresInstance;
     }
 
     public function getDocComment(): string|null

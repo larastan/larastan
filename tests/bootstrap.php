@@ -123,6 +123,14 @@ Builder::macro('probeTypedModel', fn (): ?\Illuminate\Database\Eloquent\Model =>
     return 5;
 });
 
+Collection::macro('probeStaticClosure', static fn (): int => 1);
+\Illuminate\Routing\ResponseFactory::macro('probeThisResponse', function () {
+    return $this->noContent();
+});
+\App\MacroableWithOwnCallStatic::macro('probeOwnCallStatic', function () {
+    return $this;
+});
+
 // Classes that use Macroable but define their own __call.
 CacheRepository::macro('cacheRepositoryMacro', function () {
     return $this->getStore();
