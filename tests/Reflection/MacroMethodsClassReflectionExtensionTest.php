@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Reflection;
 
+use App\MacroableWithOwnCallStatic;
 use Generator;
+use Illuminate\Contracts\Routing\ResponseFactory as ResponseFactoryContract;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Larastan\Larastan\Methods\MacroMethodsClassReflectionExtension;
 use Larastan\Larastan\Support\MacroHelper;
@@ -51,6 +56,39 @@ class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
         $this->assertNotNull($method->getThrowType());
         $this->assertInstanceOf(ObjectType::class, $method->getThrowType());
         $this->assertSame($exceptionClass, $method->getThrowType()->getClassName());
+    }
+
+    #[Test]
+    #[DataProvider('macroStaticnessProvider')]
+    public function it_marks_macros_using_this_as_instance_methods(string $class, string $methodName, bool $isStatic): void
+    {
+        $classReflection = $this->reflectionProvider->getClass($class);
+
+        $this->assertTrue($this->reflectionExtension->hasMethod($classReflection, $methodName));
+        $this->assertSame($isStatic, $this->reflectionExtension->getMethod($classReflection, $methodName)->isStatic());
+    }
+
+    public static function macroStaticnessProvider(): Generator
+    {
+        // Registered in a service provider, where the closure is bound to $this.
+        yield 'closure using $this' => [Request::class, 'validate', false];
+
+        // Registered at file scope, where the closure is not bound to anything.
+        yield 'unbound closure using $this' => [Collection::class, 'probeThisGeneric', false];
+        yield 'unbound arrow function using $this' => [Collection::class, 'probeThisFirst', false];
+        yield 'closure without $this' => [Collection::class, 'probeUntyped', true];
+        yield 'arrow function without $this' => [Collection::class, 'probeStatic', true];
+        yield 'static closure' => [Collection::class, 'probeStaticClosure', true];
+
+        // The facade forwards static calls to an instance; the class itself does not.
+        yield 'facade macro using $this' => [Route::class, 'facadeMacro', true];
+        yield 'class macro using $this' => [Router::class, 'facadeMacro', false];
+
+        // Contracts are only called on an instance.
+        yield 'contract macro using $this' => [ResponseFactoryContract::class, 'probeThisResponse', false];
+
+        // A custom __callStatic decides for itself how macros are called.
+        yield 'macro using $this behind a custom __callStatic' => [MacroableWithOwnCallStatic::class, 'probeOwnCallStatic', true];
     }
 
     public static function methodAndClassProvider(): Generator
