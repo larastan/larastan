@@ -179,6 +179,14 @@ class IntegrationTest extends PHPStanTestCase
         yield [__DIR__ . '/data/helpers.php'];
         yield [__DIR__ . '/data/facades.php'];
 
+        yield 'forwarded-instance-methods' => [
+            __DIR__ . '/data/forwarded-instance-methods.php',
+            [
+                13 => ['Static call to instance method Illuminate\Foundation\Application::getCachedConfigPath().'],
+                14 => ['Static call to instance method Illuminate\Session\Store::has().'],
+            ],
+        ];
+
         yield [
             __DIR__ . '/data/model-property-builder.php',
             [
