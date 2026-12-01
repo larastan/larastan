@@ -179,6 +179,14 @@ class IntegrationTest extends PHPStanTestCase
         yield [__DIR__ . '/data/helpers.php'];
         yield [__DIR__ . '/data/facades.php'];
 
+        yield 'macro-staticness' => [
+            __DIR__ . '/data/macro-staticness.php',
+            [
+                17 => ['Static call to instance method Illuminate\Http\Request::validate().'],
+                18 => ['Static call to instance method Illuminate\Support\Collection<(int|string),mixed>::probeThisFirst().'],
+            ],
+        ];
+
         yield [
             __DIR__ . '/data/model-property-builder.php',
             [
