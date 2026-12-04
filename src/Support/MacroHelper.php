@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larastan\Larastan\Support;
 
 use Closure;
+use Error;
 use Illuminate\Auth\RequestGuard;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Cache\CacheManager;
@@ -28,6 +29,7 @@ use PHPStan\ShouldNotHappenException;
 use PHPStan\Type\ClosureType;
 use PHPStan\Type\ClosureTypeFactory;
 use ReflectionException;
+use stdClass;
 use Throwable;
 
 use function array_key_exists;
@@ -38,6 +40,8 @@ use function in_array;
 use function is_array;
 use function is_callable;
 use function is_string;
+use function restore_error_handler;
+use function set_error_handler;
 use function str_contains;
 
 /** @internal */
@@ -124,6 +128,7 @@ final class MacroHelper
                     );
 
                     $methodReflection->setIsStatic(true);
+                    $methodReflection->setRequiresInstance($this->closureRequiresInstance($macroDefinition));
                 }
 
                 break;
@@ -131,6 +136,36 @@ final class MacroHelper
         }
 
         return $found ? $methodReflection : null;
+    }
+
+    /**
+     * Whether PHP refuses to unbind $this from the closure, as Macroable::__callStatic()
+     * does, because its body uses $this. A closure created without $this (in a static
+     * context) is given one first, so that it can be checked too.
+     */
+    private function closureRequiresInstance(Closure $closure): bool
+    {
+        if ($this->rebind($closure, null) === null) {
+            return true;
+        }
+
+        $bound = $this->rebind($closure, new stdClass());
+
+        return $bound !== null && $this->rebind($bound, null) === null;
+    }
+
+    private function rebind(Closure $closure, object|null $newThis): Closure|null
+    {
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            return $closure->bindTo($newThis);
+        } catch (Error) {
+            // PHP 9 throws where earlier versions warn and return null.
+            return null;
+        } finally {
+            restore_error_handler();
+        }
     }
 
     /** @var array<string, ClosureType> */
