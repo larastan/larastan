@@ -32,7 +32,7 @@ jobs:
             baseline: monicahq-monica
 
           - repository: canvural/larastan-strict-rules
-            ref: d9a615fdab8fd4f70513fd8be1266b2d856d586d
+            ref: 20b838dce7febe01ce3f6b88c422b3f4c54fbbdb
             php-version: "8.2"
             config: canvural-larastan-strict-rules.neon
             baseline: canvural-larastan-strict-rules
