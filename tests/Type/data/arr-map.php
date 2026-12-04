@@ -23,7 +23,7 @@ function test(array $items, string $label): void
         return [$key => $value];
     }));
 
-    assertType('array<string, string>', Arr::map($items, static fn ($value) => (string) $value));
+    assertType('array<string, decimal-int-string>', Arr::map($items, static fn ($value) => (string) $value));
     assertType('array<string, string>', Arr::map($items, 'strval'));
 }
 
@@ -33,7 +33,7 @@ function test(array $items, string $label): void
  */
 function testMapWithKeys(array $items, array $users): void
 {
-    assertType('array<string, string>', Arr::mapWithKeys($items, static function ($value, $key) {
+    assertType('array<string, decimal-int-string>', Arr::mapWithKeys($items, static function ($value, $key) {
         assertType('int', $value);
         assertType('string', $key);
 
