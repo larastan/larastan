@@ -234,7 +234,7 @@ If several relationships resolve, the result is a **benevolent union**. For exam
 `HasMany<Post, User>` and `BelongsTo<Group, User>`. A closure expecting either member
 is accepted where this union is used as a callback parameter.
 
-Larastan uses this in `Model::with()`:
+Larastan uses `relation-of` in `Model::with()`, where each key resolves on its own:
 
 ```php
 User::with([
@@ -247,13 +247,18 @@ User::with([
 ]);
 ```
 
-Array keys share one template, so each untyped callback receives the same union.
-The association between individual keys and callbacks is not preserved; swapping
-these two callbacks between keys would also pass analysis.
+The relationship template is declared on the array key
+(`array<TRelation of int|string, (Closure(relation-of<static, TRelation>): mixed)|string|array<mixed>>`),
+so each callback is resolved from its own key; swapping these two callbacks between
+keys is reported. The key may be bounded by `int|string` because list entries such as
+`'posts'` add integer keys; an integer key resolves to `Relation<*, *, *>`. A key
+typed as several constant names, such as `'posts'|'group'`, gives its callback a
+plain union of the relationships, so a callback typed for only one of them is
+reported.
 
 Dynamic names such as `string` fall back to `Relation<*, *, *>`. Explicitly typed
-callbacks for narrower subclasses are rejected in that case. A dynamic key in an
-otherwise literal array widens the shared key template for every callback.
+callbacks for narrower subclasses are rejected in that case, and also when another
+key in the same array is dynamic.
 
 For constant names, alternatives that cannot resolve a complete relationship path
 are discarded. If none resolve, the type falls back to `Relation<*, *, *>`. Existing
