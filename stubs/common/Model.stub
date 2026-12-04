@@ -82,6 +82,23 @@ abstract class Model implements \ArrayAccess, \Illuminate\Contracts\Support\Arra
     public function forceFill(array $attributes);
 
     /**
+     * Get an attribute from the model.
+     *
+     * @param  model-property<static>  $key
+     * @return mixed
+     */
+    public function getAttribute($key);
+
+    /**
+     * Set a given attribute on the model.
+     *
+     * @param  model-property<static>  $key
+     * @param  mixed  $value
+     * @return mixed
+     */
+    public function setAttribute($key, $value);
+
+    /**
      * Increment a column's value by a given amount.
      *
      * Returns false when an "updating" listener cancels the update.
