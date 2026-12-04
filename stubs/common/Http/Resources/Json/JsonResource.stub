@@ -1,0 +1,22 @@
+<?php
+
+namespace Illuminate\Http\Resources\Json;
+
+class JsonResource
+{
+    /**
+     * Create a new anonymous resource collection.
+     *
+     * @param  mixed  $resource
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection<static>
+     */
+    public static function collection($resource);
+
+    /**
+     * Create a new resource collection instance.
+     *
+     * @param  mixed  $resource
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection<static>
+     */
+    protected static function newCollection($resource);
+}
