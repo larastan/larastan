@@ -18,7 +18,7 @@ function callbacks(User $user, string $dynamic): void
     User::with(['accounts' => function (Relation $relation): void {}]);
     User::with([$dynamic => function (Relation $relation): void {}]);
 
-    // A benevolent union intentionally does not retain key-to-callback correlation.
+    // Each callback is checked against the relationship named by its own key.
     User::with([
         'accounts' => function (BelongsTo $relation): void {},
         'group' => function (HasMany $relation): void {},

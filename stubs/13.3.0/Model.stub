@@ -157,8 +157,7 @@ abstract class Model implements \ArrayAccess, \Illuminate\Contracts\Support\Arra
     /**
      * Begin querying a model with eager loading.
      *
-     * @template TRelation of string
-     * @param  string|array<int|TRelation, (\Closure(relation-of<static, TRelation>): mixed)|string|array<mixed>>  $relations
+     * @param  string|array<TRelation of int|string, (\Closure(relation-of<static, TRelation>): mixed)|string|array<mixed>>  $relations
      * @return builder-of<static>
      */
     public static function with($relations);
@@ -173,8 +172,7 @@ abstract class Model implements \ArrayAccess, \Illuminate\Contracts\Support\Arra
     /**
      * Eager load relations on the model.
      *
-     * @template TRelation of string
-     * @param  string|array<int|TRelation, (\Closure(relation-of<static, TRelation>): mixed)|string|array<mixed>>  $relations
+     * @param  string|array<TRelation of int|string, (\Closure(relation-of<static, TRelation>): mixed)|string|array<mixed>>  $relations
      * @return $this
      */
     public function load($relations);
@@ -182,8 +180,7 @@ abstract class Model implements \ArrayAccess, \Illuminate\Contracts\Support\Arra
     /**
      * Eager load relations on the model if they are not already eager loaded.
      *
-     * @template TRelation of string
-     * @param  string|array<int|TRelation, (\Closure(relation-of<static, TRelation>): mixed)|string|array<mixed>>  $relations
+     * @param  string|array<TRelation of int|string, (\Closure(relation-of<static, TRelation>): mixed)|string|array<mixed>>  $relations
      * @return $this
      */
     public function loadMissing($relations);

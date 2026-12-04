@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Type;
 
+use Larastan\Larastan\Types\RelationOf\RelationOfType;
 use Larastan\Larastan\Types\RelationOf\RelationOfTypeNodeResolverExtension;
 use PHPStan\Analyser\NameScope;
 use PHPStan\PhpDoc\TypeNodeResolver;
@@ -17,6 +18,9 @@ use PHPStan\Type\Generic\TemplateTypeFactory;
 use PHPStan\Type\Generic\TemplateTypeMap;
 use PHPStan\Type\Generic\TemplateTypeScope;
 use PHPStan\Type\Generic\TemplateTypeVariance;
+use PHPStan\Type\IntegerType;
+use PHPStan\Type\StringType;
+use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -75,6 +79,16 @@ class RelationOfTypeNodeResolverExtensionTest extends PHPStanTestCase
         $node      = new GenericTypeNode(new IdentifierTypeNode('relation-of'), [new IdentifierTypeNode('App\User'), new IdentifierTypeNode('TKey')]);
 
         $this->assertNull($this->extension->resolve($node, $nameScope));
+    }
+
+    public function testArrayKeyBoundedKeyTemplateResolves(): void
+    {
+        $bound     = TypeCombinator::union(new IntegerType(), new StringType());
+        $template  = TemplateTypeFactory::create(TemplateTypeScope::createWithFunction('test'), 'TKey', $bound, TemplateTypeVariance::createInvariant());
+        $nameScope = (new NameScope(null, []))->withTemplateTypeMap(new TemplateTypeMap(['TKey' => $template]), []);
+        $node      = new GenericTypeNode(new IdentifierTypeNode('relation-of'), [new IdentifierTypeNode('App\User'), new IdentifierTypeNode('TKey')]);
+
+        $this->assertInstanceOf(RelationOfType::class, $this->extension->resolve($node, $nameScope));
     }
 
     public function testPhpDocRoundTripPreservesTypeAndDistinguishesBuilders(): void

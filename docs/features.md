@@ -351,12 +351,12 @@ This applies to `Model::with()`, `Builder::with()`, `Builder::withOnly()`,
 `Collection::loadMissing()`, including calls forwarded to the builder from a model
 or a relation.
 
-With multiple relationship keys, each callback receives a benevolent union of the
-resolved relationship types. This allows explicitly typed callbacks for different
-relationship classes in the same array, but does not verify that each callback
-matches its own key. Dynamic string keys fall back to `Relation<*, *, *>`; a callback
-typed as a narrower subclass requires a resolvable constant key. One dynamic key
-widens the key type for the entire array.
+With multiple relationship keys, each callback receives the relationship type of its
+own key, and an explicitly typed callback must match that relationship. A key that
+may be one of several constant names gives its callback a union of their
+relationship types. Dynamic string keys fall back to `Relation<*, *, *>`; a callback
+typed as a narrower subclass requires a resolvable constant key, and is also
+rejected when another key in the same array is dynamic.
 
 This uses [`relation-of<Model, Relationship>`](custom-types.md#relation-of). Other
 relationship-array methods, such as `withCount()`, `loadCount()` and `loadMorph()`,

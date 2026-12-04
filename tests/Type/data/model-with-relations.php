@@ -24,10 +24,10 @@ function eagerLoad(User $user, string $dynamic, string $name): void
 
     User::with([
         'accounts' => function ($relation): void {
-            assertType('(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>|Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>)', $relation);
+            assertType('Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>', $relation);
         },
         'group' => function ($relation): void {
-            assertType('(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>|Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>)', $relation);
+            assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>', $relation);
         },
     ]);
 
@@ -37,7 +37,7 @@ function eagerLoad(User $user, string $dynamic, string $name): void
     }]);
 
     User::with([$name => function ($relation): void {
-        assertType('(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>|Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>)', $relation);
+        assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>|Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>', $relation);
     }]);
 
     User::with([$dynamic => function ($relation): void {
@@ -50,7 +50,7 @@ function eagerLoad(User $user, string $dynamic, string $name): void
     }]);
 
     User::with(['accounts' => function ($relation): void {
-        assertType('Illuminate\Database\Eloquent\Relations\Relation<*, *, *>', $relation);
+        assertType('Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>', $relation);
     }, $dynamic => function ($relation): void {
         assertType('Illuminate\Database\Eloquent\Relations\Relation<*, *, *>', $relation);
     }]);

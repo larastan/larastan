@@ -12,9 +12,12 @@ use PHPStan\PhpDoc\TypeNodeResolverAwareExtension;
 use PHPStan\PhpDoc\TypeNodeResolverExtension;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\Type\IntegerType;
 use PHPStan\Type\NeverType;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\StringType;
 use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
 
 use function count;
 
@@ -36,7 +39,11 @@ final class RelationOfTypeNodeResolverExtension implements TypeNodeResolverExten
             return null;
         }
 
-        if ($key instanceof NeverType || ! $key->isString()->yes()) {
+        // An eager-load array declares the relationship on its key, where list entries add int keys.
+        // A key that can never be a string, such as plain `int`, is within that bound but names no relationship.
+        $arrayKey = TypeCombinator::union(new IntegerType(), new StringType());
+
+        if ($key instanceof NeverType || $key->isString()->no() || ! $arrayKey->isSuperTypeOf($key)->yes()) {
             return null;
         }
 

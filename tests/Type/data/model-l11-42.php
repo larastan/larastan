@@ -162,10 +162,10 @@ function test(
     }]));
     $user->with([
         'accounts' => function ($relation) {
-            assertType('(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>|Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>)', $relation);
+            assertType('Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>', $relation);
         },
         'group' => function ($relation) {
-            assertType('(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>|Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>)', $relation);
+            assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>', $relation);
         },
     ]);
     assertType('Illuminate\Database\Eloquent\Builder<App\User>', (new User)->withGlobalScope('test', function () {
