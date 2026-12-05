@@ -231,6 +231,23 @@ The reasoning behind it is that the default value is always used when the enviro
 
 A `null` default says nothing about the variable's type, so `env('FOO', null)` keeps the return type of `env('FOO')`.
 
+## `generalizeConsoleInputTypes`
+**default**: `false`
+
+Larastan types the values of a console command's arguments and options as `string`, which is what the command line passes. `Artisan::call()`, `$this->call()`, `Artisan::queue()` and the `artisan()` test helper pass the values of their array input through unchanged instead:
+
+```php
+Artisan::call('users:retry', ['--user-id' => 49]); // $this->option('user-id') is int(49)
+```
+
+When this parameter is enabled, those values are typed as `bool|float|int|string`. Flags, array arguments and options, nullability and defaults keep their types. For `{--user-id=}`:
+
+```php
+\PHPStan\dumpType($this->option('user-id'));
+```
+
+will dump `bool|float|int|string|null` instead of `string|null`, so a check such as `is_string($this->option('user-id'))` is no longer reported as always true.
+
 ## `redisDriver`
 **default**: `null`
 
