@@ -12,7 +12,6 @@ use PHPStan\Analyser\DeclarationDependencyTracker;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\PhpDoc\TypeStringResolver;
 use PHPStan\Reflection\ClassReflection;
-use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\ShouldNotHappenException;
 use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\Generic\GenericObjectType;
@@ -38,6 +37,12 @@ class ModelPropertyHelper
 
     private bool $migrationsLoaded = false;
 
+    /** @var list<string>|null */
+    private array|null $migrationPaths = null;
+
+    /** @var list<string>|null */
+    private array|null $schemaPaths = null;
+
     /** @var array<string, bool> */
     private array $accessorCache = [];
 
@@ -50,9 +55,8 @@ class ModelPropertyHelper
         private MigrationHelper $migrationHelper,
         private SquashedMigrationHelper $squashedMigrationHelper,
         private ModelCastHelper $modelCastHelper,
-        private MigrationCache $migrationCache,
+        private SchemaTableResultCacheValueExtension $schemaTables,
         private DeclarationDependencyTracker $declarationDependencyTracker,
-        private ReflectionProvider $reflectionProvider,
     ) {
     }
 
@@ -97,6 +101,8 @@ class ModelPropertyHelper
 
         $tableName = $modelInstance->getTable();
 
+        $this->trackSchemaDependency($classReflectionOrTable, $tableName);
+
         if (! array_key_exists($tableName, $this->tables)) {
             return false;
         }
@@ -117,7 +123,11 @@ class ModelPropertyHelper
             return [];
         }
 
-        return array_keys($this->tables[$model->getTable()]->columns ?? []);
+        $tableName = $model->getTable();
+
+        $this->trackSchemaDependency($classReflection, $tableName);
+
+        return array_keys($this->tables[$tableName]->columns ?? []);
     }
 
     public function getDatabaseProperty(ClassReflection $classReflection, string $propertyName): ModelProperty
@@ -129,6 +139,8 @@ class ModelPropertyHelper
         }
 
         $tableName = $modelInstance->getTable();
+
+        $this->trackSchemaDependency($classReflection, $tableName);
 
         if (
             $propertyName === $modelInstance->getKeyName()
@@ -282,40 +294,52 @@ class ModelPropertyHelper
     {
         $this->migrationsLoaded = true;
 
-        // Every file using a model depends on Model, so the dependency is declared once, on Model itself
-        $this->trackSchemaDependency($this->reflectionProvider->getClass(Model::class));
+        $this->tables = $this->schemaTables->getTables($this->getMigrationPaths(), $this->getSchemaPaths());
+    }
 
-        $migrationFiles = $this->migrationHelper->getMigrationFiles();
-        $schemaFiles    = $this->squashedMigrationHelper->getSchemaFiles();
-
-        $this->tables = $this->migrationCache->remember(
-            $migrationFiles,
-            $schemaFiles,
-            function () {
-                // First try to create tables from squashed migrations, if there are any
-                // Then scan the normal migration files for further changes to tables.
-                $tables = $this->squashedMigrationHelper->initializeTables();
-
-                return $this->migrationHelper->initializeTables($tables);
-            },
+    /**
+     * What the class declares depends on the columns of $tableName, or of every table when it is
+     * null, which come from the migrations and the schema dumps. Each file depending on the class
+     * is analysed again when they change.
+     */
+    public function trackSchemaDependency(ClassReflection $classReflection, string|null $tableName = null): void
+    {
+        $this->declarationDependencyTracker->trackValueDependency(
+            $classReflection,
+            SchemaTableResultCacheValueExtension::class,
+            SchemaTableResultCacheValueExtension::createKey($tableName ?? '', $this->getMigrationPaths(), $this->getSchemaPaths()),
         );
     }
 
     /**
-     * What the class declares depends on the database schema, which comes from
-     * the migrations and the schema dumps. Each file depending on the class is
-     * analysed again when one of them is created, changed or deleted.
+     * What the class declares depends on the columns of the table of $model, see
+     * trackSchemaDependency().
      */
-    public function trackSchemaDependency(ClassReflection $classReflection): void
+    public function trackModelTableDependency(ClassReflection $classReflection, ClassReflection $model): void
     {
-        foreach ($this->migrationHelper->getMigrationDirectories() as $directory) {
-            // The pattern is matched case-sensitively, the migrations are scanned case-insensitively
-            $this->declarationDependencyTracker->trackDirectoryDependency($classReflection, $directory, '*.[pP][hH][pP]');
+        if (! $model->is(Model::class) || $model->isAbstract()) {
+            return;
         }
 
-        foreach ($this->squashedMigrationHelper->getSchemaDirectories() as $directory) {
-            $this->declarationDependencyTracker->trackDirectoryDependency($classReflection, $directory);
+        try {
+            $tableName = ModelHelper::newInstanceWithoutConstructor($model)->getTable();
+        } catch (ReflectionException) {
+            return;
         }
+
+        $this->trackSchemaDependency($classReflection, $tableName);
+    }
+
+    /** @return list<string> */
+    private function getMigrationPaths(): array
+    {
+        return $this->migrationPaths ??= $this->migrationHelper->getMigrationPaths();
+    }
+
+    /** @return list<string> */
+    private function getSchemaPaths(): array
+    {
+        return $this->schemaPaths ??= $this->squashedMigrationHelper->getSchemaPaths();
     }
 
     private function hasDate(Model $modelInstance, string $propertyName): bool

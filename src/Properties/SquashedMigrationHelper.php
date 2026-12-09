@@ -40,8 +40,18 @@ final class SquashedMigrationHelper
     /** @return SchemaTable[] */
     public function initializeTables(): array
     {
-        $filesArray = $this->getSchemaFiles();
+        return $this->tablesFromSchemaFiles($this->getSchemaFiles());
+    }
 
+    /**
+     * The tables the schema dumps in $filesArray create, in the order of their paths.
+     *
+     * @param SplFileInfo[] $filesArray
+     *
+     * @return array<string, SchemaTable>
+     */
+    public function tablesFromSchemaFiles(array $filesArray): array
+    {
         if (empty($filesArray)) {
             return [];
         }
@@ -90,10 +100,20 @@ final class SquashedMigrationHelper
     /** @return SplFileInfo[] */
     public function getSchemaFiles(): array
     {
+        return $this->findSchemaFiles($this->getSchemaDirectories());
+    }
+
+    /**
+     * @param list<string> $directories
+     *
+     * @return SplFileInfo[]
+     */
+    public function findSchemaFiles(array $directories): array
+    {
         /** @var SplFileInfo[] $schemaFiles */
         $schemaFiles = [];
 
-        foreach ($this->getSchemaDirectories() as $directory) {
+        foreach ($directories as $directory) {
             if (! is_dir($directory)) {
                 continue;
             }
@@ -116,6 +136,16 @@ final class SquashedMigrationHelper
      */
     public function getSchemaDirectories(): array
     {
+        return DirectoryResolver::resolve($this->getSchemaPaths(), $this->fileHelper);
+    }
+
+    /**
+     * The configured schema dump paths, or the application's schema directory, as absolute paths.
+     *
+     * @return list<string>
+     */
+    public function getSchemaPaths(): array
+    {
         if ($this->disableSchemaScan) {
             return [];
         }
@@ -124,6 +154,6 @@ final class SquashedMigrationHelper
             $this->schemaPaths = [database_path('schema')];
         }
 
-        return DirectoryResolver::resolve($this->schemaPaths, $this->fileHelper);
+        return DirectoryResolver::absolutize($this->schemaPaths, $this->fileHelper);
     }
 }
