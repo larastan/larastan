@@ -65,13 +65,14 @@ final class ModelPropertyTypeNodeResolverExtension implements TypeNodeResolverEx
             return new ErrorType();
         }
 
-        // A file calling a method with such a parameter does not have to use a model itself
-        $className = $nameScope->getClassName();
+        // A file calling a method with such a parameter does not have to use the model itself, so the
+        // columns the call is checked against are tracked on the class declaring the method. With a
+        // template type the call site names the model, and the file depends on it through that.
+        $className      = $nameScope->getClassName();
+        $declaringClass = $className !== null && ! $genericType->hasTemplateOrLateResolvableType() && $this->reflectionProvider->hasClass($className)
+            ? $this->reflectionProvider->getClass($className)
+            : null;
 
-        if ($className !== null && $this->reflectionProvider->hasClass($className)) {
-            $this->modelPropertyHelper->trackSchemaDependency($this->reflectionProvider->getClass($className));
-        }
-
-        return new GenericModelPropertyType($genericType, $this->modelPropertyHelper);
+        return new GenericModelPropertyType($genericType, $this->modelPropertyHelper, $declaringClass);
     }
 }

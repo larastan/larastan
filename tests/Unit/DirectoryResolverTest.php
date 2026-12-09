@@ -79,6 +79,15 @@ class DirectoryResolverTest extends PHPStanTestCase
     }
 
     #[Test]
+    public function it_makes_paths_absolute_and_keeps_globs(): void
+    {
+        self::assertSame(
+            [$this->root . '/*', $this->root . '/missing'],
+            DirectoryResolver::absolutize([$this->root . '/*', $this->root . '/missing/', $this->root . '/missing'], $this->fileHelper),
+        );
+    }
+
+    #[Test]
     public function it_lists_a_directory_once(): void
     {
         self::assertSame(
