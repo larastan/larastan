@@ -69,6 +69,9 @@ SQL;
     {
         yield 'parser error' => ['NOT A VALID SQL'];
         yield 'lexer error' => ["CREATE TABLE `accounts` (`id` INT); SELECT 'unterminated;"];
+
+        // The parser warns before it gives up, failOnWarning fails the test if the warning gets out
+        yield 'parser error after a warning' => ['ALTER TABLE `accounts` SET (fillfactor = 90)'];
     }
 
     #[DataProvider('unparsableSchemas')]
