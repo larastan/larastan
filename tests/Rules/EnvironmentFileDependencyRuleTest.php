@@ -29,7 +29,10 @@ class EnvironmentFileDependencyRuleTest extends RuleTestCase
             $tracked[] = $file;
         });
 
+        $container   = Container::getInstance();
         $application = new Application(__DIR__ . '/../application');
+        // A new application makes itself the global container, which the other tests resolve services from
+        Container::setInstance($container);
         $application->loadEnvironmentFrom('.env.phpstan');
 
         $rule = $this->getRule();
