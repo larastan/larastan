@@ -75,6 +75,15 @@ class IntegrationTest extends PHPStanTestCase
             ],
         ];
 
+        yield 'dynamic-relations-disabled' => [
+            __DIR__ . '/data/dynamic-relations-disabled.php',
+            [
+                9 => ['Call to an undefined method App\\User::dynamicPosts().'],
+                10 => ['Access to an undefined property App\\User::$dynamicPosts.'],
+                11 => ['Relation \'dynamicPosts\' is not found in App\\User model.'],
+            ],
+        ];
+
         yield 'eager-loading-callbacks' => [
             __DIR__ . '/data/eager-loading-callbacks.php',
             [

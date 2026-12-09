@@ -366,6 +366,9 @@ A relationship without the generic annotations above only exposes the `Model` bo
 dotted path cannot be walked past it. The callback then receives `Builder<Model>` and is not
 checked against any particular model, rather than being checked against the declaring one.
 
+Relations registered with `Model::resolveRelationUsing()` are recognized when the
+[`resolveDynamicRelations`](custom-config-parameters.md#resolvedynamicrelations) option is enabled.
+
 ## Bootstrap Error Reporting (since 3.9.0)
 
 Larastan boots your Laravel application during analysis. If that bootstrap fails, Larastan can print a
