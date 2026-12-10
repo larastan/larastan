@@ -113,6 +113,160 @@ PHP, $constant));
     }
 
     #[Test]
+    public function it_applies_postgresql_set_schema_and_rename_table_statements(): void
+    {
+        $aggregator = $this->aggregateMigration(<<<'PHP'
+            Schema::create('etapas_censo', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedSmallInteger('codigo_etapa');
+                $table->string('descricao_etapa', 255);
+            });
+
+            DB::statement('CREATE SCHEMA IF NOT EXISTS censo');
+            DB::statement('ALTER TABLE public.etapas_censo SET SCHEMA censo');
+            DB::statement('ALTER TABLE censo.etapas_censo RENAME TO etapas');
+        PHP);
+
+        self::assertArrayNotHasKey('etapas_censo', $aggregator->tables);
+        self::assertArrayNotHasKey('censo.etapas_censo', $aggregator->tables);
+        self::assertArrayHasKey('censo.etapas', $aggregator->tables);
+        self::assertSame('censo.etapas', $aggregator->tables['censo.etapas']->name);
+        self::assertSame(['id', 'codigo_etapa', 'descricao_etapa'], array_keys($aggregator->tables['censo.etapas']->columns));
+        self::assertSame('string', $aggregator->tables['censo.etapas']->columns['descricao_etapa']->readableType);
+    }
+
+    #[Test]
+    public function it_handles_quoted_identifiers_multi_statement_unprepared_and_distinct_schemas(): void
+    {
+        $aggregator = $this->aggregateMigration(<<<'PHP'
+            Schema::create('etapas', function (Blueprint $table) {
+                $table->id();
+                $table->string('public_col');
+            });
+
+            Schema::create('censo.etapas', function (Blueprint $table) {
+                $table->id();
+                $table->string('censo_col');
+            });
+
+            Schema::create('raw_items', function (Blueprint $table) {
+                $table->id();
+                $table->string('label');
+            });
+
+            Schema::create('foo$bar$baz', function (Blueprint $table) {
+                $table->id();
+                $table->string('dollar_col');
+            });
+
+            Schema::create('semi;items', function (Blueprint $table) {
+                $table->id();
+                $table->string('quoted_col');
+            });
+
+            DB::unprepared(<<<'SQL'
+                SELECT $note$don't; split$note$;
+                CREATE FUNCTION touch_etapas() RETURNS text AS $fn$
+                    PERFORM 1;
+                    ALTER TABLE "censo"."etapas" RENAME TO "wrong_from_function";
+                    RETURN 'ok';
+                $fn$ LANGUAGE plpgsql;
+                /* outer /* nested; */ comment */
+                ALTER TABLE IF EXISTS ONLY "censo"."etapas" RENAME TO "etapas_v2";
+                ALTER TABLE other.etapas SET SCHEMA wrong_schema;
+                ALTER TABLE "PUBLIC"."etapas" SET SCHEMA wrong_public;
+                -- line comment; before live alter
+                ALTER TABLE "public"."etapas" SET SCHEMA "archive";
+                ALTER TABLE "semi;items" RENAME TO "semi;renamed";
+                ALTER TABLE foo$bar$baz SET SCHEMA censo;
+                ALTER TABLE raw_items SET SCHEMA censo;
+                ALTER TABLE untracked_items RENAME TO ignored_items;
+            SQL);
+        PHP);
+
+        self::assertArrayNotHasKey('etapas', $aggregator->tables);
+        self::assertArrayNotHasKey('censo.etapas', $aggregator->tables);
+        self::assertArrayNotHasKey('censo.wrong_from_function', $aggregator->tables);
+        self::assertArrayNotHasKey('wrong_schema.etapas', $aggregator->tables);
+        self::assertArrayNotHasKey('wrong_public.etapas', $aggregator->tables);
+        self::assertArrayNotHasKey('semi;items', $aggregator->tables);
+        self::assertArrayNotHasKey('foo$bar$baz', $aggregator->tables);
+        self::assertArrayNotHasKey('raw_items', $aggregator->tables);
+        self::assertArrayNotHasKey('ignored_items', $aggregator->tables);
+        self::assertArrayHasKey('censo.etapas_v2', $aggregator->tables);
+        self::assertArrayHasKey('archive.etapas', $aggregator->tables);
+        self::assertArrayHasKey('semi;renamed', $aggregator->tables);
+        self::assertArrayHasKey('censo.foo$bar$baz', $aggregator->tables);
+        self::assertArrayHasKey('censo.raw_items', $aggregator->tables);
+        self::assertSame(['id', 'censo_col'], array_keys($aggregator->tables['censo.etapas_v2']->columns));
+        self::assertSame(['id', 'public_col'], array_keys($aggregator->tables['archive.etapas']->columns));
+        self::assertSame(['id', 'quoted_col'], array_keys($aggregator->tables['semi;renamed']->columns));
+        self::assertSame(['id', 'dollar_col'], array_keys($aggregator->tables['censo.foo$bar$baz']->columns));
+        self::assertSame(['id', 'label'], array_keys($aggregator->tables['censo.raw_items']->columns));
+    }
+
+    #[Test]
+    public function it_preserves_unqualified_name_for_public_schema_renames_and_moves(): void
+    {
+        $aggregator = $this->aggregateMigration(<<<'PHP'
+            Schema::create('old_items', function (Blueprint $table) {
+                $table->id();
+                $table->string('title');
+            });
+
+            Schema::create('censo.moved_back', function (Blueprint $table) {
+                $table->id();
+                $table->string('code');
+            });
+
+            Schema::create('public.explicit_items', function (Blueprint $table) {
+                $table->id();
+                $table->string('flag');
+            });
+
+            Schema::create('PUBLIC.upper_items', function (Blueprint $table) {
+                $table->id();
+                $table->string('upper_flag');
+            });
+
+            Schema::create('to_upper_public', function (Blueprint $table) {
+                $table->id();
+                $table->string('target_flag');
+            });
+
+            DB::statement('ALTER TABLE public.old_items RENAME TO new_items');
+            DB::statement('ALTER TABLE public.new_items SET SCHEMA public');
+            DB::statement('ALTER TABLE censo.moved_back SET SCHEMA public');
+            DB::statement('ALTER TABLE moved_back RENAME TO restored_items');
+            DB::statement('ALTER TABLE PUBLIC.explicit_items SET SCHEMA PUBLIC');
+            DB::statement('ALTER TABLE PUBLIC.upper_items SET SCHEMA wrong_upper');
+            DB::statement('ALTER TABLE "PUBLIC"."upper_items" SET SCHEMA public');
+            DB::statement('ALTER TABLE to_upper_public SET SCHEMA "PUBLIC"');
+        PHP);
+
+        self::assertArrayNotHasKey('old_items', $aggregator->tables);
+        self::assertArrayNotHasKey('public.new_items', $aggregator->tables);
+        self::assertArrayNotHasKey('censo.moved_back', $aggregator->tables);
+        self::assertArrayNotHasKey('public.moved_back', $aggregator->tables);
+        self::assertArrayNotHasKey('moved_back', $aggregator->tables);
+        self::assertArrayNotHasKey('PUBLIC.explicit_items', $aggregator->tables);
+        self::assertArrayNotHasKey('wrong_upper.upper_items', $aggregator->tables);
+        self::assertArrayNotHasKey('PUBLIC.upper_items', $aggregator->tables);
+        self::assertArrayNotHasKey('public.upper_items', $aggregator->tables);
+        self::assertArrayNotHasKey('to_upper_public', $aggregator->tables);
+        self::assertArrayHasKey('new_items', $aggregator->tables);
+        self::assertArrayHasKey('restored_items', $aggregator->tables);
+        self::assertArrayHasKey('public.explicit_items', $aggregator->tables);
+        self::assertArrayHasKey('upper_items', $aggregator->tables);
+        self::assertArrayHasKey('PUBLIC.to_upper_public', $aggregator->tables);
+        self::assertSame(['id', 'title'], array_keys($aggregator->tables['new_items']->columns));
+        self::assertSame(['id', 'code'], array_keys($aggregator->tables['restored_items']->columns));
+        self::assertSame(['id', 'flag'], array_keys($aggregator->tables['public.explicit_items']->columns));
+        self::assertSame(['id', 'upper_flag'], array_keys($aggregator->tables['upper_items']->columns));
+        self::assertSame(['id', 'target_flag'], array_keys($aggregator->tables['PUBLIC.to_upper_public']->columns));
+    }
+
+    #[Test]
     public function it_ignores_sql_the_parser_does_not_apply(): void
     {
         $aggregator = $this->aggregateMigration(<<<'PHP'

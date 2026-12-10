@@ -25,8 +25,16 @@ use function count;
 use function in_array;
 use function is_string;
 use function ltrim;
+use function preg_match;
 use function property_exists;
+use function str_ends_with;
+use function str_replace;
+use function str_starts_with;
+use function strlen;
 use function strtolower;
+use function strtoupper;
+use function substr;
+use function trim;
 
 /** @see https://github.com/psalm/psalm-plugin-laravel/blob/master/src/Handlers/Eloquent/Schema/SchemaAggregator.php */
 final class SchemaAggregator
@@ -826,28 +834,266 @@ final class SchemaAggregator
 
     private function applyLiteralSql(string $sql): void
     {
-        try {
-            $definitions = $this->sqlParser->parseTables($sql);
-        } catch (SqlParserFailure) {
-            return;
-        }
-
-        foreach ($definitions as $definition) {
-            if (array_key_exists($definition->name, $this->tables)) {
+        foreach ($this->splitSqlStatements($sql) as [$rawStatement, $normalizedStatement]) {
+            if ($this->applyLiteralAlterTableStatement($normalizedStatement)) {
                 continue;
             }
 
-            $table = new SchemaTable($definition->name);
-
-            foreach ($definition->columns as $column) {
-                $table->setColumn(new SchemaColumn(
-                    $column->name,
-                    $this->mySqlDataTypeToPhpTypeConverter->convert($column->type, $column->typeOptions, $column->values),
-                    $column->nullable,
-                ));
+            try {
+                $definitions = $this->sqlParser->parseTables($rawStatement);
+            } catch (SqlParserFailure) {
+                continue;
             }
 
-            $this->tables[$definition->name] = $table;
+            foreach ($definitions as $definition) {
+                if (array_key_exists($definition->name, $this->tables)) {
+                    continue;
+                }
+
+                $table = new SchemaTable($definition->name);
+
+                foreach ($definition->columns as $column) {
+                    $table->setColumn(new SchemaColumn(
+                        $column->name,
+                        $this->mySqlDataTypeToPhpTypeConverter->convert($column->type, $column->typeOptions, $column->values),
+                        $column->nullable,
+                    ));
+                }
+
+                $this->tables[$definition->name] = $table;
+            }
         }
+    }
+
+    /** @return list<array{string, string}> */
+    private function splitSqlStatements(string $sql): array
+    {
+        $statements = [];
+        $raw        = '';
+        $normalized = '';
+        $length     = strlen($sql);
+        $quote      = null;
+        $dollarTag  = null;
+
+        for ($i = 0; $i < $length; $i++) {
+            $char = $sql[$i];
+            $next = $i + 1 < $length ? $sql[$i + 1] : '';
+
+            if ($dollarTag !== null) {
+                $tagLength = strlen($dollarTag);
+
+                if (substr($sql, $i, $tagLength) === $dollarTag) {
+                    $raw        .= $dollarTag;
+                    $normalized .= $dollarTag;
+                    $i          += $tagLength - 1;
+                    $dollarTag   = null;
+                } else {
+                    $raw        .= $char;
+                    $normalized .= $char;
+                }
+
+                continue;
+            }
+
+            if ($quote !== null) {
+                $raw        .= $char;
+                $normalized .= $char;
+
+                if ($char === '\\' && $quote === "'" && $next !== '') {
+                    $raw        .= $next;
+                    $normalized .= $next;
+                    $i++;
+                } elseif ($char === $quote) {
+                    if ($next === $quote) {
+                        $raw        .= $next;
+                        $normalized .= $next;
+                        $i++;
+                    } else {
+                        $quote = null;
+                    }
+                }
+
+                continue;
+            }
+
+            if ($char === '-' && $next === '-') {
+                $raw        .= '--';
+                $normalized .= ' ';
+                $i          += 2;
+
+                while ($i < $length && $sql[$i] !== "\n") {
+                    $raw .= $sql[$i];
+                    $i++;
+                }
+
+                if ($i < $length) {
+                    $raw .= $sql[$i];
+                }
+
+                continue;
+            }
+
+            if ($char === '/' && $next === '*') {
+                $raw        .= '/*';
+                $normalized .= ' ';
+                $i          += 2;
+                $depth       = 1;
+
+                while ($i < $length && $depth > 0) {
+                    if ($sql[$i] === '/' && $i + 1 < $length && $sql[$i + 1] === '*') {
+                        $raw .= '/*';
+                        $depth++;
+                        $i += 2;
+
+                        continue;
+                    }
+
+                    if ($sql[$i] === '*' && $i + 1 < $length && $sql[$i + 1] === '/') {
+                        $raw .= '*/';
+                        $depth--;
+                        $i += 2;
+
+                        continue;
+                    }
+
+                    $raw .= $sql[$i];
+                    $i++;
+                }
+
+                $i--;
+
+                continue;
+            }
+
+            $prevChar = $i > 0 ? $sql[$i - 1] : '';
+
+            if (
+                $char === '$'
+                && ($prevChar === '' || preg_match('/[A-Za-z0-9_$]/', $prevChar) !== 1)
+                && preg_match('/^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/', substr($sql, $i), $tagMatches) === 1
+            ) {
+                $dollarTag   = $tagMatches[0];
+                $raw        .= $dollarTag;
+                $normalized .= $dollarTag;
+                $i          += strlen($dollarTag) - 1;
+
+                continue;
+            }
+
+            if ($char === "'" || $char === '"' || $char === '`') {
+                $quote       = $char;
+                $raw        .= $char;
+                $normalized .= $char;
+
+                continue;
+            }
+
+            if ($char === ';') {
+                $trimmedRaw        = trim($raw);
+                $trimmedNormalized = trim($normalized);
+
+                if ($trimmedRaw !== '') {
+                    $statements[] = [$trimmedRaw, $trimmedNormalized];
+                }
+
+                $raw        = '';
+                $normalized = '';
+
+                continue;
+            }
+
+            $raw        .= $char;
+            $normalized .= $char;
+        }
+
+        $trimmedRaw        = trim($raw);
+        $trimmedNormalized = trim($normalized);
+
+        if ($trimmedRaw !== '') {
+            $statements[] = [$trimmedRaw, $trimmedNormalized];
+        }
+
+        return $statements;
+    }
+
+    private function applyLiteralAlterTableStatement(string $statement): bool
+    {
+        $identifier = '(?:"(?:[^"]|"")+"|`(?:[^`]|``)+`|[A-Za-z_][A-Za-z0-9_$]*)';
+        $pattern    = '/^ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?'
+            . '(?:(?<sourceSchema>' . $identifier . ')\s*\.\s*)?'
+            . '(?<sourceTable>' . $identifier . ')\s+'
+            . '(?<action>SET\s+SCHEMA|RENAME\s+TO)\s+'
+            . '(?<target>' . $identifier . ')$/is';
+
+        if (preg_match($pattern, $statement, $matches) !== 1) {
+            return false;
+        }
+
+        $rawSourceSchema       = $matches['sourceSchema'];
+        $sourceIsDefaultPublic = $rawSourceSchema !== '' && $this->isDefaultPublicSchema($rawSourceSchema);
+        $sourceSchema          = $rawSourceSchema !== ''
+            ? ($sourceIsDefaultPublic ? 'public' : $this->unquoteSqlIdentifier($rawSourceSchema))
+            : null;
+        $sourceTable           = $this->unquoteSqlIdentifier($matches['sourceTable']);
+        $target                = $this->unquoteSqlIdentifier($matches['target']);
+
+        $renameSchema = null;
+
+        if ($sourceSchema !== null) {
+            $qualifiedKey = $sourceSchema . '.' . $sourceTable;
+
+            if (array_key_exists($qualifiedKey, $this->tables)) {
+                $sourceKey    = $qualifiedKey;
+                $renameSchema = $sourceSchema;
+            } elseif ($sourceIsDefaultPublic && array_key_exists($sourceTable, $this->tables)) {
+                $sourceKey = $sourceTable;
+            } else {
+                return true;
+            }
+        } elseif (array_key_exists($sourceTable, $this->tables)) {
+            $sourceKey = $sourceTable;
+        } else {
+            return true;
+        }
+
+        if (str_starts_with(strtoupper($matches['action']), 'SET')) {
+            if ($this->isDefaultPublicSchema($matches['target'])) {
+                $targetKey = $renameSchema !== null && $sourceIsDefaultPublic
+                    ? 'public.' . $sourceTable
+                    : $sourceTable;
+            } else {
+                $targetKey = $target . '.' . $sourceTable;
+            }
+        } else {
+            $targetKey = $renameSchema !== null
+                ? $renameSchema . '.' . $target
+                : $target;
+        }
+
+        $this->renameTable($sourceKey, $targetKey);
+
+        return true;
+    }
+
+    private function isDefaultPublicSchema(string $rawIdentifier): bool
+    {
+        if (str_starts_with($rawIdentifier, '"')) {
+            return $this->unquoteSqlIdentifier($rawIdentifier) === 'public';
+        }
+
+        return strtolower($this->unquoteSqlIdentifier($rawIdentifier)) === 'public';
+    }
+
+    private function unquoteSqlIdentifier(string $identifier): string
+    {
+        if (str_starts_with($identifier, '"') && strlen($identifier) >= 2 && str_ends_with($identifier, '"')) {
+            return str_replace('""', '"', substr($identifier, 1, -1));
+        }
+
+        if (str_starts_with($identifier, '`') && strlen($identifier) >= 2 && str_ends_with($identifier, '`')) {
+            return str_replace('``', '`', substr($identifier, 1, -1));
+        }
+
+        return $identifier;
     }
 }
