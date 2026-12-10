@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larastan\Larastan\Types\ModelProperty;
 
 use Larastan\Larastan\Properties\ModelPropertyHelper;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\AcceptsResult;
 use PHPStan\Type\CompoundType;
 use PHPStan\Type\Generic\TemplateType;
@@ -29,8 +30,11 @@ use function str_contains;
 
 class GenericModelPropertyType extends StringType
 {
-    public function __construct(private Type $type, private ModelPropertyHelper $modelPropertyHelper)
-    {
+    public function __construct(
+        private Type $type,
+        private ModelPropertyHelper $modelPropertyHelper,
+        private ClassReflection|null $declaringClass = null,
+    ) {
         parent::__construct();
     }
 
@@ -86,11 +90,26 @@ class GenericModelPropertyType extends StringType
 
                 [$tableName, $propertyName] = $parts;
 
+                // The table can be another one than the model's, a joined one
+                foreach ($genericType->getObjectClassReflections() as $modelReflection) {
+                    $this->modelPropertyHelper->trackSchemaDependency($modelReflection, $tableName);
+                }
+
+                if ($this->declaringClass !== null) {
+                    $this->modelPropertyHelper->trackSchemaDependency($this->declaringClass, $tableName);
+                }
+
                 if (! $this->modelPropertyHelper->hasDatabaseProperty($tableName, $propertyName)) {
                     return AcceptsResult::createNo([sprintf('Database table "%s" does not have column "%s"', $tableName, $propertyName)]);
                 }
 
                 return AcceptsResult::createYes();
+            }
+
+            if ($this->declaringClass !== null) {
+                foreach ($genericType->getObjectClassReflections() as $modelReflection) {
+                    $this->modelPropertyHelper->trackModelTableDependency($this->declaringClass, $modelReflection);
+                }
             }
 
             $reasons = [];
@@ -146,7 +165,7 @@ class GenericModelPropertyType extends StringType
             return $this;
         }
 
-        return new self($newType, $this->modelPropertyHelper);
+        return new self($newType, $this->modelPropertyHelper, $this->declaringClass);
     }
 
     public function inferTemplateTypes(Type $receivedType): TemplateTypeMap
@@ -196,6 +215,6 @@ class GenericModelPropertyType extends StringType
     /** @param  mixed[] $properties */
     public static function __set_state(array $properties): Type
     {
-        return new self($properties['type'], $properties['modelPropertyHelper']);
+        return new self($properties['type'], $properties['modelPropertyHelper'], $properties['declaringClass'] ?? null);
     }
 }

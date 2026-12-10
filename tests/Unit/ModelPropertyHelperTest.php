@@ -14,6 +14,7 @@ use Larastan\Larastan\Properties\MigrationHelper;
 use Larastan\Larastan\Properties\ModelCastHelper;
 use Larastan\Larastan\Properties\ModelPropertyHelper;
 use Larastan\Larastan\Properties\Schema\MySqlDataTypeToPhpTypeConverter;
+use Larastan\Larastan\Properties\SchemaTableResultCacheValueExtension;
 use Larastan\Larastan\Properties\SquashedMigrationHelper;
 use Larastan\Larastan\SQL\IamcalSqlParser;
 use PHPStan\Analyser\DeclarationDependencyTracker;
@@ -35,7 +36,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use SplFileInfo;
 
+use function array_filter;
+use function array_values;
 use function class_exists;
+use function str_starts_with;
 use function sys_get_temp_dir;
 
 #[CoversClass(ModelPropertyHelper::class)]
@@ -136,12 +140,16 @@ class ModelPropertyHelperTest extends PHPStanTestCase
         ) extends MigrationHelper {
             public int $migrationFileLookups = 0;
 
-            /** @return SplFileInfo[] */
-            public function getMigrationFiles(): array
+            /**
+             * @param list<string> $directories
+             *
+             * @return SplFileInfo[]
+             */
+            public function findMigrationFiles(array $directories): array
             {
                 $this->migrationFileLookups++;
 
-                return parent::getMigrationFiles();
+                return parent::findMigrationFiles($directories);
             }
         };
 
@@ -149,6 +157,7 @@ class ModelPropertyHelperTest extends PHPStanTestCase
 
         self::assertFalse($modelPropertyHelper->hasDatabaseProperty('users', 'email'));
         $lookupsAfterFirstLoad = $migrationHelper->migrationFileLookups;
+        self::assertSame(1, $lookupsAfterFirstLoad);
 
         // An empty result still counts as loaded, so later lookups must not scan again.
         self::assertFalse($modelPropertyHelper->hasDatabaseProperty('users', 'name'));
@@ -157,28 +166,26 @@ class ModelPropertyHelperTest extends PHPStanTestCase
     }
 
     #[Test]
-    public function it_tracks_the_schema_directories_for_files_using_a_model(): void
+    public function it_tracks_only_the_table_of_the_model_for_files_using_it(): void
     {
         $container = self::getContainer();
-        $collector = $container->getByType(ValueDependencyCollector::class);
-
-        $expected = [];
-
-        foreach ($container->getByType(MigrationHelper::class)->getMigrationDirectories() as $directory) {
-            $expected[] = ValueDependencyCollector::getId(DirectoryResultCacheValueExtension::class, $collector->getDirectoryKey($directory, '*.[pP][hH][pP]'));
-        }
-
-        foreach ($container->getByType(SquashedMigrationHelper::class)->getSchemaDirectories() as $directory) {
-            $expected[] = ValueDependencyCollector::getId(DirectoryResultCacheValueExtension::class, $collector->getDirectoryKey($directory, '*'));
-        }
-
-        self::assertCount(2, $expected);
+        $usersKey  = SchemaTableResultCacheValueExtension::createKey(
+            'users',
+            $container->getByType(MigrationHelper::class)->getMigrationPaths(),
+            $container->getByType(SquashedMigrationHelper::class)->getSchemaPaths(),
+        );
 
         $usingModel = $this->analyseValueDependencies(__DIR__ . '/data/model-schema-dependency.php');
 
-        foreach ($expected as $id) {
-            self::assertContains($id, $usingModel);
-        }
+        // Not the migration directories, which any edit of any migration would change
+        self::assertSame(
+            [ValueDependencyCollector::getId(SchemaTableResultCacheValueExtension::class, $usersKey)],
+            array_values(array_filter(
+                $usingModel,
+                static fn (string $id): bool => str_starts_with($id, SchemaTableResultCacheValueExtension::class)
+                    || str_starts_with($id, DirectoryResultCacheValueExtension::class),
+            )),
+        );
 
         self::assertSame([], $this->analyseValueDependencies(__DIR__ . '/data/no-model-schema-dependency.php'));
     }
@@ -239,9 +246,14 @@ class ModelPropertyHelperTest extends PHPStanTestCase
             $migrationHelper,
             $squashedMigrationHelper,
             $modelCastHelper,
-            new MigrationCache(sys_get_temp_dir(), false),
+            new SchemaTableResultCacheValueExtension(
+                $migrationHelper,
+                $squashedMigrationHelper,
+                new MigrationCache(sys_get_temp_dir(), false),
+                $this->fileHelper,
+                __DIR__,
+            ),
             self::getContainer()->getByType(DeclarationDependencyTracker::class),
-            $this->reflectionProvider,
         );
     }
 
