@@ -38,7 +38,7 @@ jobs:
             baseline: canvural-larastan-strict-rules
 
           - repository: filamentphp/filament
-            ref: 4fb16cd2bb0446609312b1037dfe03fffc9abf70
+            ref: c5c8db8d91787b26a2d8c25ceb9eedfaa8a5f915
             php-version: "8.4"
             config: filamentphp-filament.neon
             baseline: filamentphp-filament
