@@ -202,11 +202,15 @@ final class ModelForwardsCallsExtension implements MethodsClassReflectionExtensi
                 $parametersAcceptor->getParameters(),
                 $returnType,
                 $parametersAcceptor->isVariadic(),
+                isStatic: true,
             );
         }
 
         if ($this->eloquentBuilderForwardsCallsExtension->hasMethod($builderReflection, $methodName)) {
-            return $this->eloquentBuilderForwardsCallsExtension->getMethod($builderReflection, $methodName);
+            $method = $this->eloquentBuilderForwardsCallsExtension->getMethod($builderReflection, $methodName);
+
+            // The builder's own reflection is an instance method; Model::__callStatic() makes it static here.
+            return $method instanceof EloquentBuilderMethodReflection ? $method->asStatic() : $method;
         }
 
         return null;
