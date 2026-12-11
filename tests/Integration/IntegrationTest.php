@@ -370,6 +370,16 @@ class IntegrationTest extends PHPStanTestCase
             ],
         ];
 
+        yield 'getAttribute and setAttribute' => [
+            __DIR__ . '/data/model-property-get-set-attribute.php',
+            [
+                10 => ['Parameter #1 $key of method Illuminate\Database\Eloquent\Model::getAttribute() expects model property of App\User, string given.'],
+                11 => ['Parameter #1 $key of method Illuminate\Database\Eloquent\Model::setAttribute() expects model property of App\User, string given.'],
+                31 => ['Parameter #1 $key of method Illuminate\Database\Eloquent\Model::getAttribute() expects model property of static(ModelPropertyGetSetAttribute\AttributesOnModel), string given.'],
+                32 => ['Parameter #1 $key of method Illuminate\Database\Eloquent\Model::setAttribute() expects model property of static(ModelPropertyGetSetAttribute\AttributesOnModel), string given.'],
+            ],
+        ];
+
         yield [
             __DIR__ . '/data/model-property-model-factory.php',
             [
