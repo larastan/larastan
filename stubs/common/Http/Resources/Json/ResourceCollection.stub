@@ -1,0 +1,32 @@
+<?php
+
+namespace Illuminate\Http\Resources\Json;
+
+/**
+ * @template TResource = mixed
+ *
+ * @implements \IteratorAggregate<array-key, TResource>
+ */
+class ResourceCollection extends JsonResource implements \Countable, \IteratorAggregate
+{
+    /**
+     * The resource that this resource collects.
+     *
+     * @var class-string<\Illuminate\Http\Resources\Json\JsonResource>|null
+     */
+    public $collects;
+
+    /**
+     * The mapped collection instance.
+     *
+     * @var \Illuminate\Support\Collection<array-key, TResource>|\Illuminate\Support\LazyCollection<array-key, TResource>|null
+     */
+    public $collection;
+
+    /**
+     * Get an iterator for the resource collection.
+     *
+     * @return \Traversable<array-key, TResource>
+     */
+    public function getIterator(): \Traversable;
+}
