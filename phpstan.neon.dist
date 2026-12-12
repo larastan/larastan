@@ -8,6 +8,8 @@ parameters:
     phpVersion: 80200
     paths:
         - src
+    scanFiles:
+        - vendor/iamcal/sql-parser/src/SQLParser.php
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         -
