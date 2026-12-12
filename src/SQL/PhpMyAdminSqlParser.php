@@ -12,7 +12,10 @@ use PhpMyAdmin\SqlParser\Parser;
 use PhpMyAdmin\SqlParser\Statements\CreateStatement;
 
 use function is_array;
+use function str_replace;
+use function stripcslashes;
 use function strtolower;
+use function substr;
 
 final class PhpMyAdminSqlParser implements SqlParser
 {
@@ -58,6 +61,7 @@ final class PhpMyAdminSqlParser implements SqlParser
                     $field->type->name,
                     $this->convertTypeOptions($field->type->options),
                     $this->isNullable($field),
+                    $field->type->name === 'ENUM' ? $this->decodeStringLiterals($field->type->parameters) : [],
                 );
             }
 
@@ -70,6 +74,26 @@ final class PhpMyAdminSqlParser implements SqlParser
     private function isNullable(CreateDefinition $definition): bool
     {
         return ! $definition->options?->has('NOT NULL');
+    }
+
+    /**
+     * The values of an ENUM are returned as written in the SQL, with quotes and escaping.
+     *
+     * @param array<int|string> $literals
+     *
+     * @return list<string>
+     */
+    private function decodeStringLiterals(array $literals): array
+    {
+        $values = [];
+
+        foreach ($literals as $literal) {
+            $literal  = (string) $literal;
+            $quote    = substr($literal, 0, 1);
+            $values[] = stripcslashes(str_replace($quote . $quote, $quote, substr($literal, 1, -1)));
+        }
+
+        return $values;
     }
 
     /** @return list<lowercase-string> */
