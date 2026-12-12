@@ -82,6 +82,28 @@ jobs:
           version="${version%%.*}.0"
           tests/laravel-test.sh "$version"
 
+  tests-windows-manifests:
+    name: "Windows Testbench manifest isolation"
+    runs-on: "windows-latest"
+
+    steps:
+      - name: "Checkout code"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup PHP"
+        uses: "shivammathur/setup-php@v2"
+        with:
+          php-version: "8.4"
+          extensions: "dom, curl, libxml, mbstring, zip, fileinfo"
+          tools: "composer:v2"
+          coverage: "none"
+
+      - name: "Install dependencies"
+        run: "composer update --no-interaction --no-progress --prefer-dist"
+
+      - name: "Test parallel service manifests"
+        run: "vendor/bin/phpunit tests/Unit/ApplicationResolverTest.php"
+
   tests-phpmyadmin:
     name: "With PHPMyAdmin parser"
     runs-on: "ubuntu-latest"
