@@ -290,6 +290,17 @@ Only string literals are read. A variable or other expression is skipped, and a 
 
 When a migration or a schema dump is created, changed or deleted, the result cache analyses the files using a model again. A directory that starts matching a glob in `databaseMigrationsPath` or `squashedMigrationsPath` is noticed only after the result cache is cleared.
 
+The property types also describe the values that `pluck()`, `value()`, `valueOrFail()` and `soleValue()` read from a column, whether they are called on a builder, statically on the model or on a relation. Eloquent applies the model's casts and accessors to these values.
+
+```php
+User::query()->pluck('email');       // Collection<int, string>
+User::query()->pluck('email', 'id'); // Collection<array-key, string>
+User::value('email');                // string|null
+$user->posts()->soleValue('title');  // string
+```
+
+The column must be a literal name of a model property. Qualified names like `users.email`, aliases and raw expressions keep the previous `mixed` types. The keys of `pluck()` stay `array-key` when a key column is given, because Eloquent does not cast them.
+
 ## Model Relationships
 
 In order for Larastan to recognize Model relationships you are required to document the generic types of the relation class:
