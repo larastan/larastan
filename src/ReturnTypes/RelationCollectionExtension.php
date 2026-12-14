@@ -29,6 +29,7 @@ final class RelationCollectionExtension implements DynamicMethodReturnTypeExtens
     public function __construct(
         private ReflectionProvider $reflectionProvider,
         private CollectionHelper $collectionHelper,
+        private EloquentBuilderColumnValueExtension $columnValueExtension,
     ) {
     }
 
@@ -59,6 +60,15 @@ final class RelationCollectionExtension implements DynamicMethodReturnTypeExtens
         MethodCall $methodCall,
         Scope $scope,
     ): Type|null {
+        if ($methodReflection->getDeclaringClass()->is(Builder::class) && $this->columnValueExtension->isSupported($methodReflection->getName())) {
+            return $this->columnValueExtension->getTypeForModel(
+                $methodReflection->getName(),
+                $scope->getType($methodCall->var)->getTemplateType(Relation::class, 'TRelatedModel'),
+                $methodCall->getArgs(),
+                $scope,
+            );
+        }
+
         $returnType = ParametersAcceptorSelector::selectFromArgs($scope, $methodCall->getArgs(), $methodReflection->getVariants())->getReturnType();
 
         if (! $methodReflection->getDeclaringClass()->is(Relation::class) && (new ObjectType(Builder::class))->isSuperTypeOf($returnType)->yes()) {

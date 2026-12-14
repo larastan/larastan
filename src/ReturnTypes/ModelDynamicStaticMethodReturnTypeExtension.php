@@ -39,6 +39,7 @@ final class ModelDynamicStaticMethodReturnTypeExtension implements DynamicStatic
         private BuilderHelper $builderHelper,
         private CollectionHelper $collectionHelper,
         private ReflectionProvider $reflectionProvider,
+        private EloquentBuilderColumnValueExtension $columnValueExtension,
     ) {
     }
 
@@ -57,6 +58,18 @@ final class ModelDynamicStaticMethodReturnTypeExtension implements DynamicStatic
         StaticCall $methodCall,
         Scope $scope,
     ): Type|null {
+        if ($this->isForwardedToBuilder($methodReflection) && $this->columnValueExtension->isSupported($methodReflection->getName())) {
+            $modelType = $methodCall->class instanceof Name
+                ? $scope->resolveTypeByName($methodCall->class)
+                : $scope->getType($methodCall->class)->getObjectTypeOrClassStringObjectType();
+
+            $columnValueType = $this->columnValueExtension->getTypeForModel($methodReflection->getName(), $modelType, $methodCall->getArgs(), $scope);
+
+            if ($columnValueType !== null) {
+                return $columnValueType;
+            }
+        }
+
         $forwardedType = $this->isForwardedToBuilder($methodReflection)
             ? $this->getTypeFromForwardedBuilderCall($methodCall, $scope)
             : null;
