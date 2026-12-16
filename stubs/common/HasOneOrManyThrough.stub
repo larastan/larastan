@@ -85,7 +85,7 @@ abstract class HasOneOrManyThrough extends Relation
      *
      * @param  int  $count
      * @param  callable(collection-of<int, TRelatedModel>, int): mixed  $callback
-     * @param  string|null  $column
+     * @param  model-property<TRelatedModel>|null  $column
      * @param  string|null  $alias
      * @return bool
      */
@@ -96,7 +96,7 @@ abstract class HasOneOrManyThrough extends Relation
      *
      * @param  int  $count
      * @param  callable(collection-of<int, TRelatedModel>, int): mixed  $callback
-     * @param  string|null  $column
+     * @param  model-property<TRelatedModel>|null  $column
      * @param  string|null  $alias
      * @return bool
      */
@@ -107,7 +107,7 @@ abstract class HasOneOrManyThrough extends Relation
      *
      * @param  callable(TRelatedModel, int): mixed  $callback
      * @param  int  $count
-     * @param  string|null  $column
+     * @param  model-property<TRelatedModel>|null  $column
      * @param  string|null  $alias
      * @return bool
      */

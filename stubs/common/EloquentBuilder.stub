@@ -749,7 +749,7 @@ class Builder
       * Query lazily, by chunking the results of a query by comparing IDs.
       *
       * @param  int  $chunkSize
-      * @param  string|null  $column
+      * @param  model-property<TModel>|null  $column
       * @param  string|null  $alias
       * @return \Illuminate\Support\LazyCollection<int, TModel>
       *
@@ -761,7 +761,7 @@ class Builder
       * Query lazily, by chunking the results of a query by comparing IDs in descending order.
       *
       * @param  int  $chunkSize
-      * @param  string|null  $column
+      * @param  model-property<TModel>|null  $column
       * @param  string|null  $alias
       * @return \Illuminate\Support\LazyCollection<int, TModel>
       *
@@ -783,11 +783,33 @@ class Builder
      *
      * @param  int  $count
      * @param  callable(collection-of<int, TModel>, int): mixed  $callback
-     * @param  string|null  $column
+     * @param  model-property<TModel>|null  $column
      * @param  string|null  $alias
      * @return bool
      */
     public function chunkById($count, callable $callback, $column = null, $alias = null);
+
+    /**
+     * Chunk the results of a query by comparing IDs in descending order.
+     *
+     * @param  int  $count
+     * @param  callable(collection-of<int, TModel>, int): mixed  $callback
+     * @param  model-property<TModel>|null  $column
+     * @param  string|null  $alias
+     * @return bool
+     */
+    public function chunkByIdDesc($count, callable $callback, $column = null, $alias = null);
+
+    /**
+     * Execute a callback over each item while chunking by ID.
+     *
+     * @param  callable(TModel, int): mixed  $callback
+     * @param  int  $count
+     * @param  model-property<TModel>|null  $column
+     * @param  string|null  $alias
+     * @return bool
+     */
+    public function eachById(callable $callback, $count = 1000, $column = null, $alias = null);
 
     /**
      * Run a map over each item while chunking.
