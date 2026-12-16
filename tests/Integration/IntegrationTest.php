@@ -229,8 +229,8 @@ class IntegrationTest extends PHPStanTestCase
                 13 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<App\\Role,App\\User,Illuminate\\Database\\Eloquent\\Relations\\Pivot,string>::chunkById() expects model property of App\\Role|null, string given.'],
                 14 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<App\\Role,App\\User,Illuminate\\Database\\Eloquent\\Relations\\Pivot,string>::eachById() expects model property of App\\Role|null, string given.'],
                 15 => ['Parameter #2 $column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<App\\Role,App\\User,Illuminate\\Database\\Eloquent\\Relations\\Pivot,string>::lazyById() expects model property of App\\Role|null, string given.'],
-                16 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\HasManyThrough<App\\Transaction,App\\Account,App\\User>::chunkById() expects model property of App\\Transaction|null, string given.'],
-                17 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\HasManyThrough<App\\Transaction,App\\Account,App\\User>::eachById() expects model property of App\\Transaction|null, string given.'],
+                16 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\HasOneOrManyThrough<App\\Transaction,App\\Account,App\\User,Illuminate\\Database\\Eloquent\\Collection<int, App\\Transaction>>::chunkById() expects model property of App\\Transaction|null, string given.'],
+                17 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\HasOneOrManyThrough<App\\Transaction,App\\Account,App\\User,Illuminate\\Database\\Eloquent\\Collection<int, App\\Transaction>>::eachById() expects model property of App\\Transaction|null, string given.'],
             ],
         ];
 
