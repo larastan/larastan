@@ -55,6 +55,13 @@ class NoUnnecessaryCollectionCallRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testReportsDocumentedDatabaseColumns(): void
+    {
+        $this->analyse([__DIR__ . '/data/UnnecessaryCollectionCallsWithDocumentedProperties.php'], [
+            ['Called \'pluck\' on Laravel collection, but could have been retrieved as a query.', 15],
+        ]);
+    }
+
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
