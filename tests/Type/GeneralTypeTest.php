@@ -47,6 +47,14 @@ class GeneralTypeTest extends TypeInferenceTestCase
         yield from self::gatherAssertTypes(__DIR__ . '/data/collection-of-type.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/soft-deletes-static-builder.php');
 
+        if (laravel_version_compare('12.22.0', '>=')) {
+            yield from self::gatherAssertTypes(__DIR__ . '/data/arr-every-some.php');
+
+            if (laravel_version_compare('12.24.0', '<') || laravel_version_compare('13.22.0', '>=')) {
+                yield from self::gatherAssertTypes(__DIR__ . '/data/arr-every-some-iterable.php');
+            }
+        }
+
         if (laravel_version_compare('12.0.0', '>=')) {
             yield from self::gatherAssertTypes(__DIR__ . '/data/date-extension-l12.php');
         } else {

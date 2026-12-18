@@ -23,6 +23,20 @@ class IntegrationTest extends PHPStanTestCase
     {
         self::getContainer();
 
+        if (laravel_version_compare('12.22.0', '>=')) {
+            yield 'arr-predicate-callback' => [
+                __DIR__ . '/data/arr-predicate-callback.php',
+                [10 => ['Parameter #2 $callback of static method Illuminate\Support\Arr::every() expects callable(int, string): bool, Closure(string, int): bool given.']],
+            ];
+
+            if (laravel_version_compare('12.24.0', '>=') && laravel_version_compare('13.22.0', '<')) {
+                yield 'arr-predicate-generator' => [
+                    __DIR__ . '/data/arr-predicate-generator.php',
+                    [11 => ['Parameter #1 $array of static method Illuminate\Support\Arr::some() expects array<int>, Generator<string, int, mixed, mixed> given.']],
+                ];
+            }
+        }
+
         yield [__DIR__ . '/data/bug-2074.php'];
         yield [__DIR__ . '/data/bug-2426.php'];
         yield [__DIR__ . '/data/bug-2431.php'];
