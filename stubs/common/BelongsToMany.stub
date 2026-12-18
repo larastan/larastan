@@ -115,6 +115,18 @@ class BelongsToMany extends Relation
     public function find($id, $columns = ['*']);
 
     /**
+     * Find a sole related model by its primary key.
+     *
+     * @param  mixed  $id
+     * @param  array<int, (model-property<TRelatedModel>|'*')>  $columns
+     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TRelatedModel>
+     * @throws \Illuminate\Database\MultipleRecordsFoundException
+     */
+    public function findSole($id, $columns = ['*']);
+
+    /**
      * Find multiple related models by their primary keys.
      *
      * @param  \Illuminate\Contracts\Support\Arrayable<array-key, mixed>|int[]  $ids
@@ -144,7 +156,7 @@ class BelongsToMany extends Relation
      * @template TValue
      *
      * @param  mixed  $id
-     * @param  (\Closure(): TValue)|list<string>|string  $columns
+     * @param  (\Closure(): TValue)|array<int, (model-property<TRelatedModel>|'*')>|model-property<TRelatedModel>|'*'  $columns
      * @param  (\Closure(): TValue)|null  $callback
      * @return (
      *     $id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>)
@@ -188,7 +200,7 @@ class BelongsToMany extends Relation
      *
      * @template TValue
      *
-     * @param  (\Closure(): TValue)|list<string>  $columns
+     * @param  (\Closure(): TValue)|list<model-property<TRelatedModel>|'*'>  $columns
      * @param  (\Closure(): TValue)|null  $callback
      * @return (TRelatedModel&object{TAccessor: TPivotModel})|TValue
      */
@@ -361,7 +373,7 @@ class BelongsToMany extends Relation
     /**
      * Create an array of new instances of the related models.
      *
-     * @param  iterable<array-key, mixed>  $records
+     * @param  iterable<array<model-property<TRelatedModel>, mixed>>  $records
      * @param  array<array-key, mixed>  $joinings
      * @return array<int, TRelatedModel&object{TAccessor: TPivotModel}>
      */
