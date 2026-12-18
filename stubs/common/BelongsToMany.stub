@@ -91,6 +91,28 @@ class BelongsToMany extends Relation
     public function createOrFirst(array $attributes, array $values = [], array $joining = [], $touch = true);
 
     /**
+     * Get the first record matching the attributes, including trashed records, and restore it. If the record is not found, create it.
+     *
+     * @param  array<model-property<TRelatedModel>, mixed>  $attributes
+     * @param  (\Closure(): array<model-property<TRelatedModel>, mixed>)|array<model-property<TRelatedModel>, mixed>  $values
+     * @param  array<string, mixed>  $joining
+     * @param  bool  $touch
+     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     */
+    public function restoreOrCreate(array $attributes = [], Closure|array $values = [], array $joining = [], $touch = true);
+
+    /**
+     * Attempt to create the record. If a unique constraint violation occurs, find the matching record, including trashed records, and restore it.
+     *
+     * @param  array<model-property<TRelatedModel>, mixed>  $attributes
+     * @param  (\Closure(): array<model-property<TRelatedModel>, mixed>)|array<model-property<TRelatedModel>, mixed>  $values
+     * @param  array<string, mixed>  $joining
+     * @param  bool  $touch
+     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     */
+    public function createOrRestore(array $attributes = [], Closure|array $values = [], array $joining = [], $touch = true);
+
+    /**
      * Create or update a related record matching the attributes, and fill it with values.
      *
      * @param  array<model-property<TRelatedModel>, mixed>  $attributes
@@ -378,4 +400,43 @@ class BelongsToMany extends Relation
      * @return array<int, TRelatedModel&object{TAccessor: TPivotModel}>
      */
     public function createMany(iterable $records, array $joinings = []);
+
+    /**
+     * Create a new instance of the related model without raising any events and attach it to the parent model.
+     *
+     * @param  array<model-property<TRelatedModel>, mixed>  $attributes
+     * @param  array<string, mixed>  $joining
+     * @param  bool  $touch
+     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     */
+    public function createQuietly(array $attributes = [], array $joining = [], $touch = true);
+
+    /**
+     * Create an array of new instances of the related models without raising any events and attach them to the parent model.
+     *
+     * @param  iterable<array<model-property<TRelatedModel>, mixed>>  $records
+     * @param  array<array-key, mixed>  $joinings
+     * @return array<int, TRelatedModel&object{TAccessor: TPivotModel}>
+     */
+    public function createManyQuietly(iterable $records, array $joinings = []);
+
+    /**
+     * Create a new instance of the related model and attach it to the parent model. Allow mass-assignment.
+     *
+     * @param  array<model-property<TRelatedModel>, mixed>  $attributes
+     * @param  array<string, mixed>  $joining
+     * @param  bool  $touch
+     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     */
+    public function forceCreate(array $attributes = [], array $joining = [], $touch = true);
+
+    /**
+     * Create a new instance of the related model with mass assignment without raising any events and attach it to the parent model.
+     *
+     * @param  array<model-property<TRelatedModel>, mixed>  $attributes
+     * @param  array<string, mixed>  $joining
+     * @param  bool  $touch
+     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     */
+    public function forceCreateQuietly(array $attributes = [], array $joining = [], $touch = true);
 }
