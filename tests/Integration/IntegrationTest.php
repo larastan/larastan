@@ -216,6 +216,24 @@ class IntegrationTest extends PHPStanTestCase
             ],
         ];
 
+        yield 'chunk-by-id' => [
+            __DIR__ . '/data/model-property-chunk-by-id.php',
+            [
+                6 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\User>::chunkById() expects model property of App\\User|null, string given.'],
+                7 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\User>::chunkByIdDesc() expects model property of App\\User|null, string given.'],
+                8 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\User>::eachById() expects model property of App\\User|null, string given.'],
+                9 => ['Parameter #2 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\User>::lazyById() expects model property of App\\User|null, string given.'],
+                10 => ['Parameter #2 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\User>::lazyByIdDesc() expects model property of App\\User|null, string given.'],
+                11 => ['Parameter #3 $column of static method Illuminate\\Database\\Eloquent\\Builder<App\\User>::chunkById() expects model property of App\\User|null, string given.'],
+                12 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\Account>::chunkById() expects model property of App\\Account|null, string given.'],
+                13 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<App\\Role,App\\User,Illuminate\\Database\\Eloquent\\Relations\\Pivot,string>::chunkById() expects model property of App\\Role|null, string given.'],
+                14 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<App\\Role,App\\User,Illuminate\\Database\\Eloquent\\Relations\\Pivot,string>::eachById() expects model property of App\\Role|null, string given.'],
+                15 => ['Parameter #2 $column of method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany<App\\Role,App\\User,Illuminate\\Database\\Eloquent\\Relations\\Pivot,string>::lazyById() expects model property of App\\Role|null, string given.'],
+                16 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\HasOneOrManyThrough<App\\Transaction,App\\Account,App\\User,Illuminate\\Database\\Eloquent\\Collection<int, App\\Transaction>>::chunkById() expects model property of App\\Transaction|null, string given.'],
+                17 => ['Parameter #3 $column of method Illuminate\\Database\\Eloquent\\Relations\\HasOneOrManyThrough<App\\Transaction,App\\Account,App\\User,Illuminate\\Database\\Eloquent\\Collection<int, App\\Transaction>>::eachById() expects model property of App\\Transaction|null, string given.'],
+            ],
+        ];
+
         yield 'force-create-quietly' => [
             __DIR__ . '/data/model-property-force-create-quietly.php',
             [
