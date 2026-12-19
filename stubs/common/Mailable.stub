@@ -7,6 +7,31 @@ class Attachment {}
 class Mailable
 {
     /**
+     * @var list<array{name: string|null, address: string}>
+     */
+    public $from = [];
+
+    /**
+     * @var list<array{name: string|null, address: string}>
+     */
+    public $to = [];
+
+    /**
+     * @var list<array{name: string|null, address: string}>
+     */
+    public $cc = [];
+
+    /**
+     * @var list<array{name: string|null, address: string}>
+     */
+    public $bcc = [];
+
+    /**
+     * @var list<array{name: string|null, address: string}>
+     */
+    public $replyTo = [];
+
+    /**
      * @param view-string $view
      * @param  array<string, mixed>  $data
      * @return $this
