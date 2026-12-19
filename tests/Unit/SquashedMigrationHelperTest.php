@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Larastan\Larastan\Properties\Schema\MySqlDataTypeToPhpTypeConverter;
+use Larastan\Larastan\Properties\SchemaColumn;
+use Larastan\Larastan\Properties\SchemaTable;
 use Larastan\Larastan\Properties\SquashedMigrationHelper;
 use PHPStan\File\FileHelper;
 use PHPStan\Testing\PHPStanTestCase;
@@ -12,6 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 
 use function array_keys;
+use function array_map;
 use function database_path;
 
 #[CoversClass(SquashedMigrationHelper::class)]
@@ -140,6 +143,61 @@ class SquashedMigrationHelperTest extends PHPStanTestCase
     }
 
     #[Test]
+    public function it_can_parse_a_postgres_schema_dump(): void
+    {
+        $tables = $this->createHelper([__DIR__ . '/data/schema/postgres_schema'])->initializeTables();
+
+        $this->assertSame(['settings', 'samples'], array_keys($tables));
+        $this->assertSame([
+            'id' => 'int',
+            'key' => 'string',
+            'index' => 'int',
+            'value' => 'string',
+            'order' => 'int',
+        ], $this->describeColumns($tables['settings']));
+        $this->assertSame([
+            'id' => 'int',
+            'uuid' => 'string',
+            'country' => 'string',
+            'name' => 'string',
+            'nickname' => 'string|null',
+            'label' => 'string',
+            'active' => 'bool',
+            'price' => 'float',
+            'ratio' => 'float|null',
+            'ip' => 'string|null',
+            'network' => 'string',
+            'mac' => 'string',
+            'data' => 'mixed',
+            'mood' => 'mixed',
+            'embedding' => 'mixed|null',
+            'numbers' => 'string',
+            'search' => 'mixed',
+            'has_nickname' => 'bool|null',
+            'expires_at' => 'string',
+            'created_at' => 'string|null',
+        ], $this->describeColumns($tables['samples']));
+    }
+
+    #[Test]
+    public function it_can_parse_a_sqlite_schema_dump(): void
+    {
+        $tables = $this->createHelper([__DIR__ . '/data/schema/sqlite_schema'])->initializeTables();
+
+        $this->assertSame(['migrations', 'samples'], array_keys($tables));
+        $this->assertSame([
+            'id' => 'int',
+            'key' => 'string',
+            'status' => 'string',
+            'nickname' => 'string|null',
+            'active' => 'int',
+            'price' => 'float',
+            'notes' => 'string',
+            'created_at' => 'string|null',
+        ], $this->describeColumns($tables['samples']));
+    }
+
+    #[Test]
     public function it_can_disable_schema_scanning(): void
     {
         $schemaParser = new SquashedMigrationHelper(
@@ -180,6 +238,15 @@ class SquashedMigrationHelperTest extends PHPStanTestCase
     public function it_has_no_schema_directories_when_the_schema_scan_is_disabled(): void
     {
         $this->assertSame([], $this->createHelper([__DIR__ . '/data/schema/basic_schema'], true)->getSchemaDirectories());
+    }
+
+    /** @return array<string, string> */
+    private function describeColumns(SchemaTable $table): array
+    {
+        return array_map(
+            static fn (SchemaColumn $column): string => $column->readableType . ($column->nullable ? '|null' : ''),
+            $table->columns,
+        );
     }
 
     /** @param string[] $schemaPaths */

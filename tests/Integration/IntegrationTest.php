@@ -24,6 +24,16 @@ class IntegrationTest extends PHPStanTestCase
         self::getContainer();
 
         yield [__DIR__ . '/data/bug-2074.php'];
+
+        yield 'bug-2228' => [
+            __DIR__ . '/data/bug-2228.php',
+            [
+                25 => ['Function Bug2228\value() should return string but returns string|null.'],
+                30 => ['Access to an undefined property Bug2228\Setting::$keyy.'],
+                36 => ['Parameter #1 $column of method Illuminate\Database\Eloquent\Builder<Bug2228\Setting>::where() expects array<int|model property of Bug2228\Setting, mixed>|(Closure(Illuminate\Database\Query\Builder): mixed)|Illuminate\Contracts\Database\Query\Expression|model property of Bug2228\Setting, \'keyy\' given.'],
+            ],
+        ];
+
         yield [__DIR__ . '/data/bug-2426.php'];
         yield [__DIR__ . '/data/bug-2431.php'];
         yield 'bug-2516' => [__DIR__ . '/data/bug-2516.php'];
