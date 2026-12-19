@@ -17,6 +17,7 @@ CREATE TABLE `accounts` (
   `balance` float DEFAULT 0,
   `label` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT 'x',
   `enum_status` enum('active','inactive','don''t know','a very long string that exceeds the ConstantStringType DESCRIBE_LIMIT') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `founded_in` year NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
