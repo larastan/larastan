@@ -568,9 +568,14 @@ final class SchemaAggregator
             case 'smallinteger':
             case 'mediuminteger':
             case 'biginteger':
-            case 'year':
                 $columnType = $unsigned ? 'non-negative-int' : 'int';
                 $table->setColumn(new SchemaColumn($columnName, $columnType, $nullable));
+
+                return;
+
+            case 'year':
+                // MySQL flags YEAR as ZEROFILL, so pdo_mysql returns it as a string; other grammars create an integer column.
+                $table->setColumn(new SchemaColumn($columnName, 'int|numeric-string', $nullable));
 
                 return;
 
