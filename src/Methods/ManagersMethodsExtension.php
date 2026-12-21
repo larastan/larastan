@@ -7,7 +7,6 @@ namespace Larastan\Larastan\Methods;
 use Illuminate\Support\Manager;
 use InvalidArgumentException;
 use Larastan\Larastan\Concerns;
-use Larastan\Larastan\Reflection\StaticMethodReflection;
 use PHPStan\Analyser\OutOfClassScope;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\ClassReflection;
@@ -69,9 +68,8 @@ final class ManagersMethodsExtension implements MethodsClassReflectionExtension
             return false;
         }
 
-        $this->cache[$key] = new StaticMethodReflection(
-            $driverReflection->getMethod($methodName, new OutOfClassScope()),
-        );
+        // Manager::__call() forwards to the driver instance; it has no __callStatic().
+        $this->cache[$key] = $driverReflection->getMethod($methodName, new OutOfClassScope());
 
         return true;
     }
