@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Larastan\Larastan\Concerns;
 use Larastan\Larastan\Reflection\ReflectionHelper;
 use Larastan\Larastan\Support\CollectionHelper;
+use Larastan\Larastan\Support\DynamicRelationHelper;
 use PHPStan\Analyser\OutOfClassScope;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\ClassReflection;
@@ -32,7 +33,7 @@ final class ModelRelationsExtension implements PropertiesClassReflectionExtensio
 {
     use Concerns\HasContainer;
 
-    public function __construct(private CollectionHelper $collectionHelper)
+    public function __construct(private CollectionHelper $collectionHelper, private DynamicRelationHelper $dynamicRelationHelper)
     {
     }
 
@@ -69,13 +70,24 @@ final class ModelRelationsExtension implements PropertiesClassReflectionExtensio
         }
 
         foreach ($methodNames as $methodName) {
-            if (! $classReflection->hasNativeMethod($methodName)) {
+            if ($classReflection->hasNativeMethod($methodName)) {
+                $returnType = $classReflection->getNativeMethod($methodName)->getVariants()[0]->getReturnType();
+
+                if ((new ObjectType(Relation::class))->isSuperTypeOf($returnType)->yes()) {
+                    return true;
+                }
+
                 continue;
             }
 
-            $returnType = $classReflection->getNativeMethod($methodName)->getVariants()[0]->getReturnType();
+            if (! $this->dynamicRelationHelper->hasRelation($classReflection, $methodName)) {
+                continue;
+            }
 
-            if ((new ObjectType(Relation::class))->isSuperTypeOf($returnType)->yes()) {
+            // A resolver whose closure has no inferable type, like one with an untyped parameter, can still return a relation.
+            $returnType = $this->dynamicRelationHelper->getReturnType($classReflection, $methodName);
+
+            if (! (new ObjectType(Relation::class))->isSuperTypeOf($returnType)->no()) {
                 return true;
             }
         }
