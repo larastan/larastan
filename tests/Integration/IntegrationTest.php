@@ -234,6 +234,14 @@ class IntegrationTest extends PHPStanTestCase
             ],
         ];
 
+        yield 'touch' => [
+            __DIR__ . '/data/model-property-touch.php',
+            [
+                8 => ['Parameter #1 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\User>::touch() expects array<int, model property of App\\User>|model property of App\\User|null, string given.'],
+                9 => ['Parameter #1 $column of method Illuminate\\Database\\Eloquent\\Builder<App\\User>::touch() expects array<int, model property of App\\User>|model property of App\\User|null, array<int, string> given.'],
+            ],
+        ];
+
         yield 'force-create-quietly' => [
             __DIR__ . '/data/model-property-force-create-quietly.php',
             [
