@@ -34,9 +34,7 @@ final class DirectoryResolver
     {
         $directories = [];
 
-        foreach ($paths as $path) {
-            $path = $fileHelper->absolutizePath($path);
-
+        foreach (self::absolutize($paths, $fileHelper) as $path) {
             $matches = is_dir($path) || strpbrk($path, '*?[') === false
                 ? [$path]
                 : (glob($path, GLOB_ONLYDIR) ?: []);
@@ -48,5 +46,24 @@ final class DirectoryResolver
         }
 
         return array_values($directories);
+    }
+
+    /**
+     * The paths made absolute and normalized, globs kept as they are.
+     *
+     * @param string[] $paths
+     *
+     * @return list<string>
+     */
+    public static function absolutize(array $paths, FileHelper $fileHelper): array
+    {
+        $absolutePaths = [];
+
+        foreach ($paths as $path) {
+            $path                 = rtrim($fileHelper->normalizePath($fileHelper->absolutizePath($path)), '/\\');
+            $absolutePaths[$path] = $path;
+        }
+
+        return array_values($absolutePaths);
     }
 }

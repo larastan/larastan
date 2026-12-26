@@ -288,7 +288,7 @@ DB::connection('mysql')->unprepared('CREATE TABLE `logs` (`id` int NOT NULL)');
 
 Only string literals are read. A variable or other expression is skipped, and a string the active parser cannot read does not change the schema.
 
-When a migration or a schema dump is created, changed or deleted, the result cache analyses the files using a model again. A directory that starts matching a glob in `databaseMigrationsPath` or `squashedMigrationsPath` is noticed only after the result cache is cleared.
+The result cache analyses a file using a model again when the columns the migrations and the schema dumps give the model's table change, a directory that starts matching a glob in `databaseMigrationsPath` or `squashedMigrationsPath` included. An edit that leaves the columns as they were, such as a comment, an index or a migration of another table, analyses nothing again.
 
 ## Model Relationships
 

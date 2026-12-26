@@ -54,23 +54,35 @@ class MigrationHelper
             return $tables;
         }
 
+        return $this->aggregateTables($this->getMigrationFiles(), $tables);
+    }
+
+    /**
+     * Applies the migrations in $files, in the order of their file names, to $tables.
+     *
+     * @param SplFileInfo[]              $files
+     * @param array<string, SchemaTable> $tables
+     *
+     * @return array<string, SchemaTable>
+     */
+    public function aggregateTables(array $files, array $tables = []): array
+    {
+        if (empty($files)) {
+            return $tables;
+        }
+
         $schemaAggregator = new SchemaAggregator(
             $this->reflectionProvider,
             $this->initializerExprTypeResolver,
             $this->sqlParser,
             $tables,
         );
-        $filesArray       = $this->getMigrationFiles();
 
-        if (empty($filesArray)) {
-            return $tables;
-        }
-
-        uasort($filesArray, static function (SplFileInfo $a, SplFileInfo $b) {
+        uasort($files, static function (SplFileInfo $a, SplFileInfo $b) {
             return $a->getFilename() <=> $b->getFilename();
         });
 
-        foreach ($filesArray as $file) {
+        foreach ($files as $file) {
             try {
                 $schemaAggregator->addStatements($this->parser->parseFile($file->getPathname()));
             } catch (ParserErrorsException) {
@@ -84,10 +96,20 @@ class MigrationHelper
     /** @return SplFileInfo[] */
     public function getMigrationFiles(): array
     {
+        return $this->findMigrationFiles($this->getMigrationDirectories());
+    }
+
+    /**
+     * @param list<string> $directories
+     *
+     * @return SplFileInfo[]
+     */
+    public function findMigrationFiles(array $directories): array
+    {
         /** @var SplFileInfo[] $migrationFiles */
         $migrationFiles = [];
 
-        foreach ($this->getMigrationDirectories() as $directory) {
+        foreach ($directories as $directory) {
             if (! is_dir($directory)) {
                 continue;
             }
@@ -110,6 +132,17 @@ class MigrationHelper
      */
     public function getMigrationDirectories(): array
     {
+        return DirectoryResolver::resolve($this->getMigrationPaths(), $this->fileHelper);
+    }
+
+    /**
+     * The configured migration paths, or the application's migrations directory, as absolute paths.
+     * Globs are kept, so that a directory starting to match one is found.
+     *
+     * @return list<string>
+     */
+    public function getMigrationPaths(): array
+    {
         if ($this->disableMigrationScan) {
             return [];
         }
@@ -118,6 +151,6 @@ class MigrationHelper
             $this->databaseMigrationPath = [database_path('migrations')];
         }
 
-        return DirectoryResolver::resolve($this->databaseMigrationPath, $this->fileHelper);
+        return DirectoryResolver::absolutize($this->databaseMigrationPath, $this->fileHelper);
     }
 }
