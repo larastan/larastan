@@ -168,6 +168,34 @@ parameters:
     pivotTypesInCollections: true
 ```
 
+## `resolveDynamicRelations`
+**default**: `false`
+
+Relations registered with `Model::resolveRelationUsing()` exist only once the application has booted, so by default
+calling them is reported as an undefined method or property. When this option is enabled, Larastan reads the relations
+registered while it boots the application and infers each one from the closure resolving it:
+
+```php
+// In the boot() method of a service provider
+Product::resolveRelationUsing('inventories', fn (Product $product) => $product->hasMany(Inventory::class));
+
+$product->inventories(); // HasMany<Inventory, Product>
+$product->inventories; // Collection<int, Inventory>
+```
+
+As at runtime, a relation registered for a model is also found on the models extending it, and it takes precedence over
+a method of the query builder with the same name. When the parameter of the closure has no type, it is inferred as the
+model the relation is called on.
+
+When a file registering relations for a model changes, the result cache analyses the files using that model again. A
+relation registered in a file that registered none for that model before is noticed only after the files using it change
+or the result cache is cleared.
+
+```neon
+parameters:
+    resolveDynamicRelations: true
+```
+
 ## `checkConfigTypes`
 **default**: `false`
 

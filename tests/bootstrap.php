@@ -232,6 +232,24 @@ class CustomCollectionMacro
 
 (new CustomCollectionMacro())->registerMacro();
 
+\App\User::resolveRelationUsing('dynamicPosts', fn (\App\User $user) => $user->hasMany(\App\Post::class));
+\App\User::resolveRelationUsing('dynamicAddress', function (\App\User $user): \Illuminate\Database\Eloquent\Relations\HasOne {
+    return $user->hasOne(\App\Address::class);
+});
+\App\User::resolveRelationUsing('dynamicUntyped', fn ($user) => $user->belongsTo(\App\Group::class));
+// No closure in the source to infer, only the callable itself.
+\App\User::resolveRelationUsing('dynamicUninferable', (new class {
+    public function resolve($user)
+    {
+        return $user->belongsTo(\App\Group::class);
+    }
+})->resolve(...));
+// Model::__call() looks up the relations after increment() and before the methods of the builder.
+\App\User::resolveRelationUsing('increment', fn (\App\User $user) => $user->hasMany(\App\Post::class));
+\App\User::resolveRelationUsing('latest', fn (\App\User $user) => $user->hasMany(\App\Post::class));
+\App\Address::registerDynamicRelations();
+\App\ChildUser::resolveRelationUsing('dynamicChildOnly', fn (\App\ChildUser $user) => $user->hasMany(\App\Post::class));
+
 if (version_compare(PHP_VERSION, '8.1.0', '>=')) {
     include_once 'enum-definition.php';
 }
