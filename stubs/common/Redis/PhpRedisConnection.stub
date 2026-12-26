@@ -40,7 +40,7 @@ namespace Illuminate\Redis\Connections {
 
         /**
          * @param  callable|null  $callback
-         * @return array<int, mixed>|\Redis
+         * @return array<int, mixed>|\Redis|false
          */
         public function transaction($callback = null) {}
 
