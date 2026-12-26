@@ -22,6 +22,8 @@ function registered(User $user, ChildUser $childUser): void
     User::withCount('dynamicPosts');
     User::whereHas('dynamicPosts', fn ($query) => $query->latest());
     acceptsPosts($user->dynamicPosts());
+    User::with('dynamicUntyped');
+    $user->dynamicUntyped()->first();
 }
 
 function notRegistered(User $user, Team $team): void

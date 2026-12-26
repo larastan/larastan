@@ -20,4 +20,9 @@ class Address extends Model
     {
         return $this->morphTo();
     }
+
+    public static function registerDynamicRelations(): void
+    {
+        User::resolveRelationUsing('dynamicAddresses', fn (User $user) => $user->hasMany(self::class));
+    }
 }

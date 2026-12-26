@@ -13,6 +13,7 @@ use PHPStan\DependencyInjection\AutowiredParameter;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Parser\Parser;
 use PHPStan\Reflection\ClassReflection;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ClosureType;
 use ReflectionFunction;
 use Throwable;
@@ -24,10 +25,11 @@ use function count;
 use function is_file;
 
 /**
- * PROTOTYPE: infers a macro closure's type from its body.
+ * PROTOTYPE: infers the type of a macro or relation resolver closure from its body.
  *
  * Locates the closure's AST node through native reflection, then asks a scope
- * bound to the macroable class for the closure's type.
+ * for the closure's type: one bound to the macroable class for a macro, the one
+ * the closure was defined in for a relation resolver.
  */
 #[AutowiredService]
 final class MacroClosureBodyResolver
@@ -42,18 +44,43 @@ final class MacroClosureBodyResolver
         private ScopeFactory $scopeFactory,
         #[AutowiredParameter(ref: '@cachedRichParser')]
         private Parser $parser,
+        private ReflectionProvider $reflectionProvider,
     ) {
     }
 
     public function resolve(Closure $closure, ClassReflection $classReflection, string $methodName): ClosureType|null
     {
-        $key = $classReflection->getCacheKey() . '::' . $methodName;
+        return $this->resolveOnce(
+            $classReflection->getCacheKey() . '::' . $methodName,
+            fn (): ClosureType|null => $this->doResolve($closure, $classReflection, null),
+        );
+    }
 
+    /** Unlike a macro, a relation resolver is not bound to the model: Laravel only passes the model to it. */
+    public function resolveRelation(Closure $closure, ClassReflection $modelReflection, string $relationName): ClosureType|null
+    {
+        return $this->resolveOnce(
+            'relation:' . $modelReflection->getCacheKey() . '::' . $relationName,
+            function () use ($closure, $modelReflection): ClosureType|null {
+                $scopeClass = (new ReflectionFunction($closure))->getClosureScopeClass()?->getName();
+
+                return $this->doResolve(
+                    $closure,
+                    $scopeClass !== null && $this->reflectionProvider->hasClass($scopeClass) ? $this->reflectionProvider->getClass($scopeClass) : null,
+                    $modelReflection->getName(),
+                );
+            },
+        );
+    }
+
+    /** @param callable(): (ClosureType|null) $resolve */
+    private function resolveOnce(string $key, callable $resolve): ClosureType|null
+    {
         if (array_key_exists($key, $this->cache)) {
             return $this->cache[$key];
         }
 
-        // A body that calls this macro (or a macro cycle) re-enters here.
+        // A body that calls this macro or relation (or a cycle of them) re-enters here.
         if (array_key_exists($key, $this->inProgress)) {
             return null;
         }
@@ -61,7 +88,7 @@ final class MacroClosureBodyResolver
         $this->inProgress[$key] = true;
 
         try {
-            $type = $this->doResolve($closure, $classReflection);
+            $type = $resolve();
         } catch (Throwable) {
             $type = null;
         } finally {
@@ -71,7 +98,7 @@ final class MacroClosureBodyResolver
         return $this->cache[$key] = $type;
     }
 
-    private function doResolve(Closure $closure, ClassReflection $classReflection): ClosureType|null
+    private function doResolve(Closure $closure, ClassReflection|null $scopeClass, string|null $firstParameterClass): ClosureType|null
     {
         $reflection = new ReflectionFunction($closure);
         $file       = $reflection->getFileName();
@@ -101,12 +128,26 @@ final class MacroClosureBodyResolver
         }));
 
         // Zero: first-class callable or generated code. Several: ambiguous.
-        if (count($candidates) !== 1 || ! $candidates[0] instanceof Node\Expr) {
+        if (count($candidates) !== 1 || ! ($candidates[0] instanceof Node\Expr\Closure || $candidates[0] instanceof Node\Expr\ArrowFunction)) {
             return null;
         }
 
-        $scope = $this->scopeFactory->create(ScopeContext::create($file))->enterClass($classReflection);
-        $type  = $scope->getType($candidates[0]);
+        $node = $candidates[0];
+
+        if ($firstParameterClass !== null && isset($node->params[0]) && $node->params[0]->type === null) {
+            // The parsed file is shared, so the type goes on a copy.
+            $node                  = clone $node;
+            $node->params[0]       = clone $node->params[0];
+            $node->params[0]->type = new Node\Name\FullyQualified($firstParameterClass);
+        }
+
+        $scope = $this->scopeFactory->create(ScopeContext::create($file));
+
+        if ($scopeClass !== null) {
+            $scope = $scope->enterClass($scopeClass);
+        }
+
+        $type = $scope->getType($node);
 
         return $type instanceof ClosureType ? $type : null;
     }

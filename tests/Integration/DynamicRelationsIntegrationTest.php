@@ -14,11 +14,11 @@ class DynamicRelationsIntegrationTest extends IntegrationTest
         yield [
             __DIR__ . '/data/dynamic-relations.php',
             [
-                29 => ['Call to an undefined method App\Team::dynamicPosts().'],
-                30 => ['Access to an undefined property App\Team::$dynamicPosts.'],
-                31 => ['Relation \'dynamicPosts\' is not found in App\Team model.'],
-                32 => ['Call to an undefined method App\User::dynamicChildOnly().'],
-                33 => ['Parameter #1 $relations of static method Illuminate\Database\Eloquent\Model::with() expects array<TRelation of int|string, array<mixed>|(Closure(relation-of<App\User, TRelation>): mixed)|string>|string, array{dynamicPosts: Closure(Illuminate\Database\Eloquent\Relations\BelongsTo): void} given.'],
+                31 => ['Call to an undefined method App\Team::dynamicPosts().'],
+                32 => ['Access to an undefined property App\Team::$dynamicPosts.'],
+                33 => ['Relation \'dynamicPosts\' is not found in App\Team model.'],
+                34 => ['Call to an undefined method App\User::dynamicChildOnly().'],
+                35 => ['Parameter #1 $relations of static method Illuminate\Database\Eloquent\Model::with() expects array<TRelation of int|string, array<mixed>|(Closure(relation-of<App\User, TRelation>): mixed)|string>|string, array{dynamicPosts: Closure(Illuminate\Database\Eloquent\Relations\BelongsTo): void} given.'],
             ],
         ];
     }

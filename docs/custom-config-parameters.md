@@ -183,8 +183,9 @@ $product->inventories(); // HasMany<Inventory, Product>
 $product->inventories; // Collection<int, Inventory>
 ```
 
-As at runtime, a relation registered for a model is also found on the models extending it. Type the parameter of the
-closure: Larastan does not know what an untyped one receives, so the relation is then `mixed`.
+As at runtime, a relation registered for a model is also found on the models extending it, and it takes precedence over
+a method of the query builder with the same name. When the parameter of the closure has no type, it is inferred as the
+model the relation is called on.
 
 When a file registering relations for a model changes, the result cache analyses the files using that model again. A
 relation registered in a file that registered none for that model before is noticed only after the files using it change

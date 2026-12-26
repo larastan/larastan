@@ -53,8 +53,7 @@ final class DynamicRelationHelper
     {
         $resolver = $this->getResolvers($classReflection)[$relationName];
 
-        // The resolver receives the model, so its body is inferred in the scope of the model.
-        $closureType = $this->closureBodyResolver->resolve($resolver, $classReflection, $relationName)
+        $closureType = $this->closureBodyResolver->resolveRelation($resolver, $classReflection, $relationName)
             ?? $this->closureTypeFactory->fromClosureObject($resolver);
 
         return $closureType->getReturnType();

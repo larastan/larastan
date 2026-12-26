@@ -6,7 +6,9 @@ namespace Larastan\Larastan\Methods;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Larastan\Larastan\Reflection\DynamicMethodReflection;
 use Larastan\Larastan\Reflection\EloquentBuilderMethodReflection;
+use Larastan\Larastan\Support\DynamicRelationHelper;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\ClassMemberReflection;
 use PHPStan\Reflection\ClassReflection;
@@ -20,6 +22,7 @@ use PHPStan\Reflection\Php\DummyParameter;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\ShouldNotHappenException;
 use PHPStan\TrinaryLogic;
+use PHPStan\Type\Generic\TemplateTypeMap;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\StaticType;
 use PHPStan\Type\Type;
@@ -48,7 +51,7 @@ final class ModelForwardsCallsExtension implements MethodsClassReflectionExtensi
     /** @var array<string, MethodReflection|null> */
     private array $cache = [];
 
-    public function __construct(private BuilderHelper $builderHelper, private ReflectionProvider $reflectionProvider, private EloquentBuilderForwardsCallsExtension $eloquentBuilderForwardsCallsExtension)
+    public function __construct(private BuilderHelper $builderHelper, private ReflectionProvider $reflectionProvider, private EloquentBuilderForwardsCallsExtension $eloquentBuilderForwardsCallsExtension, private DynamicRelationHelper $dynamicRelationHelper)
     {
     }
 
@@ -178,6 +181,13 @@ final class ModelForwardsCallsExtension implements MethodsClassReflectionExtensi
                     return TrinaryLogic::createYes();
                 }
             };
+        }
+
+        // Model::__call() looks up the relations registered with resolveRelationUsing() before it forwards to the builder.
+        if ($this->dynamicRelationHelper->hasRelation($classReflection, $methodName)) {
+            return new DynamicMethodReflection($classReflection, $methodName, [
+                new FunctionVariant(TemplateTypeMap::createEmpty(), null, [], false, $this->dynamicRelationHelper->getReturnType($classReflection, $methodName)),
+            ]);
         }
 
         $builderType       = $this->builderHelper->getBuilderType($builderName, new ObjectType($classReflection->getName()));

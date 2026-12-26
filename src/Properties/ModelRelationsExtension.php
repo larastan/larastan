@@ -84,7 +84,7 @@ final class ModelRelationsExtension implements PropertiesClassReflectionExtensio
                 continue;
             }
 
-            // A resolver whose closure has no inferable type, like one with an untyped parameter, can still return a relation.
+            // A resolver whose type cannot be inferred, like an untyped first-class callable, can still return a relation.
             $returnType = $this->dynamicRelationHelper->getReturnType($classReflection, $methodName);
 
             if (! (new ObjectType(Relation::class))->isSuperTypeOf($returnType)->no()) {
