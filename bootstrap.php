@@ -13,6 +13,12 @@ if (! defined('LARAVEL_START')) {
     define('LARAVEL_START', microtime(true));
 }
 
+$errorReporting   = error_reporting();
+$errorHandler     = set_error_handler(null);
+$exceptionHandler = set_exception_handler(null);
+restore_error_handler();
+restore_exception_handler();
+
 try {
     $applicationPath = getcwd() . '/bootstrap/app.php';
     if (file_exists($applicationPath)) { // Applications and Local Dev
@@ -37,6 +43,21 @@ try {
             define('LARAVEL_VERSION', $app->version());
         }
     }
+
+    // Laravel registers its own handlers, which must not leak into PHPStan or PHPUnit.
+    while (! in_array(set_error_handler(null), [$errorHandler, null], true)) {
+        restore_error_handler();
+        restore_error_handler();
+    }
+
+    while (! in_array(set_exception_handler(null), [$exceptionHandler, null], true)) {
+        restore_exception_handler();
+        restore_exception_handler();
+    }
+
+    restore_error_handler();
+    restore_exception_handler();
+    error_reporting($errorReporting);
 } catch (Throwable $throwable) {
     $argv      = $_SERVER['argv'] ?? [];
     $decorated = null;
