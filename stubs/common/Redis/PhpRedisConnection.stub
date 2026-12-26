@@ -34,13 +34,13 @@ namespace Illuminate\Redis\Connections {
 
         /**
          * @param  callable|null  $callback
-         * @return array<int, mixed>|\Redis
+         * @return ($callback is null ? \Redis : array<int, mixed>|false)
          */
         public function pipeline($callback = null) {}
 
         /**
          * @param  callable|null  $callback
-         * @return array<int, mixed>|\Redis
+         * @return ($callback is null ? \Redis : array<int, mixed>|false)
          */
         public function transaction($callback = null) {}
 
