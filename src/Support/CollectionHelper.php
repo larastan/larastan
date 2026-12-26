@@ -33,6 +33,7 @@ use PHPStan\Type\TypeTraverser;
 use PHPStan\Type\UnionType;
 use Traversable;
 
+use function array_filter;
 use function array_map;
 use function array_values;
 use function count;
@@ -118,7 +119,10 @@ final class CollectionHelper
             : [$modelReflection];
 
         foreach ($classReflections as $classReflection) {
-            $attributes = $classReflection->getNativeReflection()->getAttributes('Illuminate\Database\Eloquent\Attributes\CollectedBy'); //@phpstan-ignore argument.type (Attribute class might not exist)
+            $attributes = array_values(array_filter(
+                $classReflection->getNativeReflection()->getAttributes(),
+                static fn ($attribute) => $attribute->getName() === 'Illuminate\Database\Eloquent\Attributes\CollectedBy',
+            ));
             $expr       = ($attributes[0] ?? null)?->getArgumentsExpressions()[0] ?? null;
 
             if ($expr === null) {
