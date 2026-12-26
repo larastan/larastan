@@ -1,0 +1,26 @@
+<?php
+
+namespace Illuminate\Http\Resources\Json;
+
+/**
+ * @template TResource of \Illuminate\Http\Resources\Json\JsonResource = \Illuminate\Http\Resources\Json\JsonResource
+ *
+ * @extends \Illuminate\Http\Resources\Json\ResourceCollection<TResource>
+ */
+class AnonymousResourceCollection extends ResourceCollection
+{
+    /**
+     * The name of the resource being collected.
+     *
+     * @var class-string<TResource>
+     */
+    public $collects;
+
+    /**
+     * Create a new anonymous resource collection.
+     *
+     * @param  mixed  $resource
+     * @param  class-string<TResource>  $collects
+     */
+    public function __construct($resource, $collects);
+}
