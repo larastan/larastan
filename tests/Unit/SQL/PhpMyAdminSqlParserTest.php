@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\SQL;
 
+use Larastan\Larastan\Properties\Schema\MySqlDataTypeToPhpTypeConverter;
 use Larastan\Larastan\SQL\PhpMyAdminSqlParser;
 use Larastan\Larastan\SQL\SqlParser;
 use Larastan\Larastan\SQL\SqlParserFailure;
@@ -54,6 +55,25 @@ SQL;
         $this->assertSame('name', $table->columns[1]->name);
         $this->assertSame('VARCHAR', $table->columns[1]->type);
         $this->assertTrue($table->columns[1]->nullable);
+    }
+
+    public function testItReadsTheValuesOfAnEnumColumn(): void
+    {
+        $sql = <<<'SQL'
+CREATE TABLE `accounts` (
+    `status` enum('active','don''t know','a,b','it\'s','') COLLATE utf8mb4_unicode_ci NOT NULL,
+    `name` varchar(255) NOT NULL
+);
+SQL;
+
+        $columns = (new PhpMyAdminSqlParser())->parseTables($sql)[0]->columns;
+
+        $this->assertSame(['active', "don't know", 'a,b', "it's", ''], $columns[0]->values);
+        $this->assertSame([], $columns[1]->values);
+        $this->assertSame(
+            "''|'a,b'|'active'|'don\\'t know'|'it\\'s'",
+            (new MySqlDataTypeToPhpTypeConverter())->convert($columns[0]->type, $columns[0]->typeOptions, $columns[0]->values),
+        );
     }
 
     public function testItWrapsParserExceptions(): void
