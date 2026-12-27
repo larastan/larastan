@@ -65,14 +65,25 @@ final class SchemaFingerprinter
         }
 
         foreach ($this->migrationHelper->parseMigrationFiles($migrationFiles) as $fileName => $stmts) {
-            foreach ($this->nodeFinder->findInstanceOf($stmts, Node\Stmt\Class_::class) as $class) {
+            $position = 0;
+
+            foreach ($this->nodeFinder->findInstanceOf($stmts, Node\Stmt\ClassLike::class) as $class) {
+                // A table name can change without changing the statement that references the constant.
+                foreach ($class->getConstants() as $constant) {
+                    $tables[self::ANY_TABLE][] = $this->hash([$class->namespacedName?->toString(), $this->normalize($constant)]);
+                }
+
+                if (! $class instanceof Node\Stmt\Class_) {
+                    continue;
+                }
+
                 foreach ($class->getMethods() as $method) {
                     if ($method->name->name === 'down') {
                         continue;
                     }
 
                     foreach ($this->nodeFinder->findInstanceOf($method->stmts ?? [], Node\Stmt\Expression::class) as $statement) {
-                        $this->addStatement($tables, $fileName, $statement->expr);
+                        $this->addStatement($tables, $fileName, $position, $statement->expr);
                     }
                 }
             }
@@ -84,7 +95,7 @@ final class SchemaFingerprinter
     }
 
     /** @param array<string, list<string>> $tables */
-    private function addStatement(array &$tables, string $fileName, Node\Expr $call): void
+    private function addStatement(array &$tables, string $fileName, int &$position, Node\Expr $call): void
     {
         // Schema::table() or Schema::connection()->table(). Whether the class is the Schema facade is
         // not checked, that needs its parents.
@@ -102,7 +113,7 @@ final class SchemaFingerprinter
 
         if (in_array($method, ['statement', 'unprepared'], true)) {
             if ($argument instanceof Node\Scalar\String_) {
-                $this->addSql($tables, $fileName, $argument->value);
+                $this->addSql($tables, $fileName, $position, $argument->value);
             }
 
             return;
@@ -127,8 +138,8 @@ final class SchemaFingerprinter
             return;
         }
 
-        // The order of the migrations can change the type of a foreign key, the file name keeps it
-        $hash = $this->hash([$fileName, $this->normalize($call)]);
+        // foreignIdFor() depends on which tables already exist, even within the same migration.
+        $hash = $this->hash([$fileName, $position++, $this->normalize($call)]);
 
         $tables[$tableName][] = $hash;
 
@@ -141,7 +152,7 @@ final class SchemaFingerprinter
     }
 
     /** @param array<string, list<string>> $tables */
-    private function addSql(array &$tables, string $fileName, string $sql): void
+    private function addSql(array &$tables, string $fileName, int &$position, string $sql): void
     {
         try {
             $definitions = $this->sqlParser->parseTables($sql);
@@ -150,7 +161,7 @@ final class SchemaFingerprinter
         }
 
         foreach ($definitions as $definition) {
-            $tables[$definition->name][] = $this->hash([$fileName, $definition]);
+            $tables[$definition->name][] = $this->hash([$fileName, $position++, $definition]);
         }
     }
 

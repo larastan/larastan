@@ -23,6 +23,8 @@ use function mkdir;
 use function rmdir;
 use function sprintf;
 use function sys_get_temp_dir;
+use function time;
+use function touch;
 use function uniqid;
 use function unlink;
 
@@ -32,9 +34,12 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 {
     private string $directory;
 
+    private int $migrationTime;
+
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/larastan_schema_tables_' . uniqid();
+        $this->directory     = sys_get_temp_dir() . '/larastan_schema_tables_' . uniqid();
+        $this->migrationTime = time();
 
         mkdir($this->directory . '/migrations', 0777, true);
     }
@@ -69,6 +74,7 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
             $create . " Schema::table('users', function (Blueprint \$table) { \$table->index('email')->algorithm('hash'); if (true) { \$table->dropUnique('email'); } });",
         ];
 
+        yield 'index before a table creation' => [$create, "Schema::table('posts', fn (Blueprint \$table) => \$table->index('title'));" . $create];
         yield 'index in an arrow function' => [$create, $create . " Schema::table('users', fn (Blueprint \$table) => \$table->unique('email'));"];
         yield 'table name that is not read' => [$create, $create . ' Schema::dropIfExists($name);'];
     }
@@ -99,6 +105,13 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
         yield 'nested statement' => [$create, $create . " DB::transaction(function () { Schema::table('users', fn (Blueprint \$table) => \$table->id()); });"];
         yield 'dropped table' => [$create, $create . " Schema::drop('users');"];
         yield 'raw statement' => ['', "DB::statement('CREATE TABLE `users` (`id` int NOT NULL)');"];
+
+        $orders = "Schema::create('orders', fn (Blueprint \$table) => \$table->foreignIdFor(\\App\\User::class));";
+        $users  = "Schema::create('users', fn (Blueprint \$table) => \$table->uuid('id'));";
+        $sql    = "DB::statement('CREATE TABLE `users` (`id` varchar(36) NOT NULL)');";
+
+        yield 'referenced table moved before foreignIdFor' => [$orders . $users, $users . $orders];
+        yield 'referenced SQL table moved before foreignIdFor' => [$orders . $sql, $sql . $orders];
 
         // The class can be edited or not be loadable, so the statement counts for every table
         yield 'table named with a constant' => [$create, $create . ' Schema::table(\\App\\User::TABLE, fn (Blueprint $table) => $table->id());'];
@@ -132,6 +145,22 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 
         self::assertNotSame($value, $this->valueOf('users'));
         self::assertNotSame($all, $this->valueOf(''));
+    }
+
+    #[Test]
+    public function it_notices_a_changed_table_constant_in_another_migration_file(): void
+    {
+        $file = $this->directory . '/migrations/Tables.php';
+        file_put_contents($file, "<?php class Tables { public const USERS = 'users'; }");
+        $this->writeMigration('2020_01_01_000000_users.php', 'Schema::create(Tables::USERS, fn (Blueprint $table) => $table->id());');
+
+        $users    = $this->valueOf('users');
+        $accounts = $this->valueOf('accounts');
+
+        file_put_contents($file, "<?php class Tables { public const USERS = 'accounts'; }");
+
+        self::assertNotSame($users, $this->valueOf('users'));
+        self::assertNotSame($accounts, $this->valueOf('accounts'));
     }
 
     #[Test]
@@ -238,7 +267,8 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 
     private function writeMigration(string $fileName, string $up, string $down = '', string $directory = 'migrations'): void
     {
-        file_put_contents($this->directory . '/' . $directory . '/' . $fileName, sprintf(
+        $path = $this->directory . '/' . $directory . '/' . $fileName;
+        file_put_contents($path, sprintf(
             <<<'MIGRATION'
                 <?php
 
@@ -263,6 +293,9 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
             $up,
             $down,
         ));
+
+        // PHPStan's CachedParser reuses the source when both mtime and size match. Reordering preserves size.
+        touch($path, ++$this->migrationTime);
     }
 
     /** @return string[] */

@@ -288,7 +288,9 @@ DB::connection('mysql')->unprepared('CREATE TABLE `logs` (`id` int NOT NULL)');
 
 Only string literals are read. A variable or other expression is skipped, and a string the active parser cannot read does not change the schema.
 
-The result cache analyses a file using a model again when the statements about the model's table in the migrations and the schema dumps change, a directory that starts matching a glob in `databaseMigrationsPath` or `squashedMigrationsPath` included. The tables referenced with `foreignIdFor()` count too, since they give these columns their type. Comments, formatting, `down()` methods, statements that only add or drop indexes and migrations of other tables analyse nothing again. A statement naming its table with a class constant counts for every table.
+The result cache reanalyses files using a model when its table changes in a schema dump or when migration statements affecting it change or move. This includes new directories matching `databaseMigrationsPath` or `squashedMigrationsPath` globs. The order of statements matters even within a migration: `foreignIdFor()` infers a column's type from the referenced table as it exists at that point.
+
+Comments, formatting, `down()` methods and standalone index changes do not trigger reanalysis. Statements that name a table with a class constant and class constant declarations in migration files count for every table.
 
 The property types also describe the values that `pluck()`, `value()`, `valueOrFail()` and `soleValue()` read from a column, whether they are called on a builder, statically on the model or on a relation. Eloquent applies the model's casts and accessors to these values.
 
