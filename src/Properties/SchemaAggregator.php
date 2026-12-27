@@ -217,7 +217,7 @@ final class SchemaAggregator
             $firstArg  = $firstMethodCall->getArgs()[0]->value ?? null;
             $secondArg = $firstMethodCall->getArgs()[1]->value ?? null;
 
-            if (in_array($firstMethodCall->name->name, ['foreignIdFor', 'foreignUuidFor', 'foreignUlidFor'], true)) {
+            if (in_array($firstMethodCall->name->name, ['foreignIdFor', 'foreignUuidFor', 'foreignUlidFor', 'dropConstrainedForeignIdFor'], true)) {
                 if (
                     $firstArg instanceof PhpParser\Node\Expr\ClassConstFetch
                     && $firstArg->class instanceof PhpParser\Node\Name
@@ -231,6 +231,18 @@ final class SchemaAggregator
 
                 $modelInstance = $this->getModelInstance($modelClass);
                 $columnName    = $modelInstance?->getForeignKey() ?? Str::snake(class_basename($modelClass)) . '_id';
+
+                if ($firstMethodCall->name->name === 'dropConstrainedForeignIdFor') {
+                    if ($secondArg !== null) {
+                        $columnName = $this->resolveName($secondArg);
+                    }
+
+                    if ($columnName !== null) {
+                        $table->dropColumn($columnName);
+                    }
+
+                    continue;
+                }
 
                 if ($secondArg instanceof PhpParser\Node\Scalar\String_) {
                     $columnName = $secondArg->value;
@@ -251,19 +263,25 @@ final class SchemaAggregator
                 continue;
             }
 
+            if (strtolower($firstMethodCall->name->name) === 'dropcolumn') {
+                $droppedColumns = $firstArg instanceof PhpParser\Node\Expr\Array_ ? $firstArg->items : $firstMethodCall->getArgs();
+
+                foreach ($droppedColumns as $droppedColumn) {
+                    $columnName = $this->resolveName($droppedColumn->value);
+
+                    if ($columnName === null) {
+                        continue;
+                    }
+
+                    $table->dropColumn($columnName);
+                }
+
+                continue;
+            }
+
             $columnName = $firstArg === null ? null : $this->resolveName($firstArg);
 
             if ($columnName === null) {
-                if ($firstArg instanceof PhpParser\Node\Expr\Array_ && $firstMethodCall->name->name === 'dropColumn') {
-                    foreach ($firstArg->items as $arrayItem) {
-                        if (! $arrayItem->value instanceof PhpParser\Node\Scalar\String_) {
-                            continue;
-                        }
-
-                        $table->dropColumn($arrayItem->value->value);
-                    }
-                }
-
                 switch (strtolower($firstMethodCall->name->name)) {
                     case 'remembertoken':
                         $table->setColumn(new SchemaColumn('remember_token', 'string', true));
@@ -659,7 +677,7 @@ final class SchemaAggregator
 
                 return;
 
-            case 'dropcolumn':
+            case 'dropconstrainedforeignid':
             case 'dropifexists':
             case 'dropsoftdeletes':
             case 'dropsoftdeletestz':

@@ -285,6 +285,31 @@ class MigrationHelperTest extends PHPStanTestCase
     }
 
     #[Test]
+    public function it_can_handle_migrations_with_multiple_arguments_passed_to_drop_column(): void
+    {
+        $migrationHelper = new MigrationHelper($this->parser, [
+            __DIR__ . '/data/migrations_using_drop_column_with_multiple_arguments',
+        ], $this->fileHelper, false, $this->reflectionProvider, $this->initializerExprTypeResolver, new IamcalSqlParser());
+
+        $tables = $migrationHelper->initializeTables();
+
+        self::assertSame(['id', 'name'], array_keys($tables['users']->columns));
+    }
+
+    #[Test]
+    public function it_can_handle_migrations_with_drop_constrained_foreign_id(): void
+    {
+        $migrationHelper = new MigrationHelper($this->parser, [
+            __DIR__ . '/data/migrations_using_drop_constrained_foreign_id',
+        ], $this->fileHelper, false, $this->reflectionProvider, $this->initializerExprTypeResolver, new IamcalSqlParser());
+
+        $tables = $migrationHelper->initializeTables();
+
+        self::assertSame(['id', 'title', 'user_id'], array_keys($tables['posts']->columns));
+        self::assertSame(['id'], array_keys($tables['comments']->columns));
+    }
+
+    #[Test]
     public function it_can_handle_migrations_with_drop_timestamps(): void
     {
         $migrationHelper = new MigrationHelper($this->parser, [
