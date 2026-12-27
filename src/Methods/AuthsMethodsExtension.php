@@ -11,7 +11,6 @@ use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Contracts\Auth\Factory;
 use Illuminate\Contracts\Auth\Guard;
 use Larastan\Larastan\Concerns;
-use Larastan\Larastan\Reflection\StaticMethodReflection;
 use PHPStan\Analyser\OutOfClassScope;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\ClassReflection;
@@ -99,9 +98,8 @@ final class AuthsMethodsExtension implements MethodsClassReflectionExtension
             return false;
         }
 
-        $this->cache[$cacheKey] = new StaticMethodReflection(
-            $classReflection->getMethod($methodName, new OutOfClassScope()),
-        );
+        // Auth contracts and the auth manager are always called on an instance.
+        $this->cache[$cacheKey] = $classReflection->getMethod($methodName, new OutOfClassScope());
 
         return true;
     }

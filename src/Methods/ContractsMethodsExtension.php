@@ -6,7 +6,6 @@ namespace Larastan\Larastan\Methods;
 
 use Illuminate\Support\Str;
 use Larastan\Larastan\Concerns;
-use Larastan\Larastan\Reflection\StaticMethodReflection;
 use PHPStan\Analyser\OutOfClassScope;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\ClassReflection;
@@ -57,9 +56,8 @@ final class ContractsMethodsExtension implements MethodsClassReflectionExtension
             return false;
         }
 
-        $this->cache[$key] = new StaticMethodReflection(
-            $concreteReflection->getMethod($methodName, new OutOfClassScope()),
-        );
+        // A contract is always called on an instance, so the concrete method keeps its own staticness.
+        $this->cache[$key] = $concreteReflection->getMethod($methodName, new OutOfClassScope());
 
         return true;
     }
