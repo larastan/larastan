@@ -22,6 +22,7 @@ function test(User $user, string $userClass, bool $flag, string $column): void
     assertType('Illuminate\Support\Collection<int, string>', $userClass::pluck('email'));
     assertType('Illuminate\Support\Collection<int, string>', User::query()->where('id', 1)->pluck('email'));
     assertType('Illuminate\Support\Collection<int, string>', Post::query()->pluck('name'));
+    assertType('Illuminate\Support\Collection<int, string>', Post::pluck('name'));
     assertType('Illuminate\Support\Collection<int, App\Casts\BackedEnumeration>', User::query()->pluck('backed_enum'));
     assertType('Illuminate\Support\Collection<int, int<0, max>|string>', User::query()->pluck($flag ? 'id' : 'email'));
     assertType('Illuminate\Support\Collection<(int|string), string>', User::query()->pluck('email', 'id'));
@@ -60,6 +61,7 @@ function testOverriddenByCustomBuilder(AccountWithColumnBuilder $account): void
     assertType('Illuminate\Support\Collection<int, string>', AccountWithColumnBuilder::pluck('id'));
     assertType('Illuminate\Support\Collection<int, string>', $account->children()->pluck('id'));
     assertType('int<0, max>', AccountWithColumnBuilder::query()->soleValue('id'));
+    assertType('int<0, max>', AccountWithColumnBuilder::soleValue('id'));
 }
 
 class AccountWithColumnBuilder extends Account

@@ -47,8 +47,18 @@ final class EloquentBuilderColumnValueExtension implements DynamicMethodReturnTy
     /** A custom builder that overrides the method keeps the return type it declares. */
     public function isSupported(MethodReflection $methodReflection): bool
     {
-        return in_array($methodReflection->getName(), self::METHODS, true)
-            && $methodReflection->getDeclaringClass()->getName() === EloquentBuilder::class;
+        $name = $methodReflection->getName();
+
+        if (! in_array($name, self::METHODS, true)) {
+            return false;
+        }
+
+        // Static model calls report the custom builder even when it inherits the method.
+        $class = $methodReflection->getDeclaringClass();
+
+        return $class->is(EloquentBuilder::class)
+            && $class->hasNativeMethod($name)
+            && $class->getNativeMethod($name)->getDeclaringClass()->getName() === EloquentBuilder::class;
     }
 
     public function getTypeFromMethodCall(
