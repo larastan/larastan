@@ -60,9 +60,9 @@ final class RelationCollectionExtension implements DynamicMethodReturnTypeExtens
         MethodCall $methodCall,
         Scope $scope,
     ): Type|null {
-        if ($methodReflection->getDeclaringClass()->is(Builder::class) && $this->columnValueExtension->isSupported($methodReflection->getName())) {
+        if ($this->columnValueExtension->isSupported($methodReflection)) {
             return $this->columnValueExtension->getTypeForModel(
-                $methodReflection->getName(),
+                $methodReflection,
                 $scope->getType($methodCall->var)->getTemplateType(Relation::class, 'TRelatedModel'),
                 $methodCall->getArgs(),
                 $scope,

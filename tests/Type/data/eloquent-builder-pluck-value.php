@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace EloquentBuilderPluckValue;
 
+use App\Account;
 use App\Post;
 use App\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 use function PHPStan\Testing\assertType;
@@ -45,4 +49,50 @@ function test(User $user, string $userClass, bool $flag, string $column): void
     assertType('mixed', User::query()->value($column));
     assertType('mixed', User::query()->value('users.email'));
     assertType('mixed', User::query()->value(DB::raw('email')));
+}
+
+function testOverriddenByCustomBuilder(AccountWithColumnBuilder $account): void
+{
+    assertType('string', AccountWithColumnBuilder::query()->value('id'));
+    assertType('string', AccountWithColumnBuilder::value('id'));
+    assertType('string', $account->children()->value('id'));
+    assertType('Illuminate\Support\Collection<int, string>', AccountWithColumnBuilder::query()->pluck('id'));
+    assertType('Illuminate\Support\Collection<int, string>', AccountWithColumnBuilder::pluck('id'));
+    assertType('Illuminate\Support\Collection<int, string>', $account->children()->pluck('id'));
+    assertType('int<0, max>', AccountWithColumnBuilder::query()->soleValue('id'));
+}
+
+class AccountWithColumnBuilder extends Account
+{
+    protected $table = 'accounts';
+
+    /** @return HasMany<AccountWithColumnBuilder, $this> */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /** @return ColumnBuilder<AccountWithColumnBuilder> */
+    public function newEloquentBuilder($query): ColumnBuilder
+    {
+        return new ColumnBuilder($query);
+    }
+}
+
+/**
+ * @template TModel of AccountWithColumnBuilder
+ * @extends Builder<TModel>
+ */
+class ColumnBuilder extends Builder
+{
+    public function value($column): string
+    {
+        return (string) parent::value($column);
+    }
+
+    /** @return Collection<int, string> */
+    public function pluck($column, $key = null): Collection
+    {
+        return parent::pluck($column, $key)->map(static fn (mixed $value): string => (string) $value)->values();
+    }
 }

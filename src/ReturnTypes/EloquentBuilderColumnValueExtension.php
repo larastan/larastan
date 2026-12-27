@@ -41,12 +41,14 @@ final class EloquentBuilderColumnValueExtension implements DynamicMethodReturnTy
 
     public function isMethodSupported(MethodReflection $methodReflection): bool
     {
-        return $this->isSupported($methodReflection->getName());
+        return $this->isSupported($methodReflection);
     }
 
-    public function isSupported(string $methodName): bool
+    /** A custom builder that overrides the method keeps the return type it declares. */
+    public function isSupported(MethodReflection $methodReflection): bool
     {
-        return in_array($methodName, self::METHODS, true);
+        return in_array($methodReflection->getName(), self::METHODS, true)
+            && $methodReflection->getDeclaringClass()->getName() === EloquentBuilder::class;
     }
 
     public function getTypeFromMethodCall(
@@ -55,7 +57,7 @@ final class EloquentBuilderColumnValueExtension implements DynamicMethodReturnTy
         Scope $scope,
     ): Type|null {
         return $this->getTypeForModel(
-            $methodReflection->getName(),
+            $methodReflection,
             $scope->getType($methodCall->var)->getTemplateType(EloquentBuilder::class, 'TModel'),
             $methodCall->getArgs(),
             $scope,
@@ -67,11 +69,12 @@ final class EloquentBuilderColumnValueExtension implements DynamicMethodReturnTy
      *
      * @param array<Arg> $args
      */
-    public function getTypeForModel(string $methodName, Type $modelType, array $args, Scope $scope): Type|null
+    public function getTypeForModel(MethodReflection $methodReflection, Type $modelType, array $args, Scope $scope): Type|null
     {
-        $columnArg = $args[0] ?? null;
+        $methodName = $methodReflection->getName();
+        $columnArg  = $args[0] ?? null;
 
-        if (! $this->isSupported($methodName) || $columnArg === null || $columnArg->unpack) {
+        if (! $this->isSupported($methodReflection) || $columnArg === null || $columnArg->unpack) {
             return null;
         }
 

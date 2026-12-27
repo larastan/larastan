@@ -58,12 +58,12 @@ final class ModelDynamicStaticMethodReturnTypeExtension implements DynamicStatic
         StaticCall $methodCall,
         Scope $scope,
     ): Type|null {
-        if ($this->isForwardedToBuilder($methodReflection) && $this->columnValueExtension->isSupported($methodReflection->getName())) {
+        if ($this->isForwardedToBuilder($methodReflection) && $this->columnValueExtension->isSupported($methodReflection)) {
             $modelType = $methodCall->class instanceof Name
                 ? $scope->resolveTypeByName($methodCall->class)
                 : $scope->getType($methodCall->class)->getObjectTypeOrClassStringObjectType();
 
-            $columnValueType = $this->columnValueExtension->getTypeForModel($methodReflection->getName(), $modelType, $methodCall->getArgs(), $scope);
+            $columnValueType = $this->columnValueExtension->getTypeForModel($methodReflection, $modelType, $methodCall->getArgs(), $scope);
 
             if ($columnValueType !== null) {
                 return $columnValueType;
