@@ -103,12 +103,4 @@ class Factory
      * @return static
      */
     public function afterMaking(\Closure $callback);
-
-    /**
-     * Add a new "after creating" callback to the model definition.
-     *
-     * @param  \Closure(TModel, \Illuminate\Database\Eloquent\Model|null): mixed  $callback
-     * @return static
-     */
-    public function afterCreating(\Closure $callback);
 }
