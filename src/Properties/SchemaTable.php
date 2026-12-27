@@ -10,6 +10,13 @@ final class SchemaTable
     /** @var array<string, SchemaColumn> */
     public array $columns = [];
 
+    /**
+     * The tables giving a foreignIdFor() column of this one its type, directly or through another table.
+     *
+     * @var array<string, true>
+     */
+    public array $references = [];
+
     public function __construct(public string $name)
     {
     }
@@ -17,6 +24,11 @@ final class SchemaTable
     public function setColumn(SchemaColumn $column): void
     {
         $this->columns[$column->name] = $column;
+    }
+
+    public function addReference(string $tableName, SchemaTable|null $table): void
+    {
+        $this->references += [$tableName => true] + ($table->references ?? []);
     }
 
     public function renameColumn(string $oldName, string $newName): void

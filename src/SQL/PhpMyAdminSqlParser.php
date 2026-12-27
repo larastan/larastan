@@ -12,10 +12,15 @@ use PhpMyAdmin\SqlParser\Parser;
 use PhpMyAdmin\SqlParser\Statements\CreateStatement;
 
 use function is_array;
+use function restore_error_handler;
+use function set_error_handler;
 use function str_replace;
 use function stripcslashes;
 use function strtolower;
 use function substr;
+
+use const E_NOTICE;
+use const E_WARNING;
 
 final class PhpMyAdminSqlParser implements SqlParser
 {
@@ -26,6 +31,11 @@ final class PhpMyAdminSqlParser implements SqlParser
     /** @inheritDoc */
     public function parseTables(string $sql): array
     {
+        // The parser can warn about SQL it does not understand, such as PostgreSQL storage parameters,
+        // before it gives up. Migrations are also read before the application is booted, when the
+        // result cache is restored, and nothing would keep the warning from being printed then.
+        set_error_handler(static fn (): bool => true, E_WARNING | E_NOTICE);
+
         try {
             $parser = new Parser($sql, true);
         } catch (LexerException | ParserException $exception) {
@@ -34,6 +44,8 @@ final class PhpMyAdminSqlParser implements SqlParser
             }
 
             throw SqlParserFailure::create('Failed to parse SQL schema with phpmyadmin/sql-parser.', $exception);
+        } finally {
+            restore_error_handler();
         }
 
         $tables = [];

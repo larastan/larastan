@@ -31,6 +31,25 @@ use function strtolower;
 /** @see https://github.com/psalm/psalm-plugin-laravel/blob/master/src/Handlers/Eloquent/Schema/SchemaAggregator.php */
 final class SchemaAggregator
 {
+    /** The methods of Blueprint, in lower case, that leave the columns as they are. */
+    public const INDEX_METHODS = [
+        'dropforeign',
+        'dropfulltext',
+        'dropindex',
+        'dropprimary',
+        'dropunique',
+        'foreign',
+        'fulltext',
+        'index',
+        'primary',
+        'rawindex',
+        'renameindex',
+        'spatialindex',
+        'unique',
+        'dropspatialindex',
+        'vectorindex',
+    ];
+
     private readonly MySqlDataTypeToPhpTypeConverter $mySqlDataTypeToPhpTypeConverter;
 
     /** @param array<string, SchemaTable> $tables */
@@ -237,7 +256,7 @@ final class SchemaAggregator
                 }
 
                 if ($firstMethodCall->name->name === 'foreignIdFor') {
-                    $type = $modelInstance === null ? null : $this->getModelReferenceType($modelInstance);
+                    $type = $modelInstance === null ? null : $this->getModelReferenceType($modelInstance, $table);
 
                     if ($unsigned && ($type === null || $type === 'int')) {
                         $type = 'non-negative-int';
@@ -458,9 +477,11 @@ final class SchemaAggregator
         }
     }
 
-    private function getModelReferenceType(Model $modelInstance): string|null
+    private function getModelReferenceType(Model $modelInstance, SchemaTable $referencingTable): string|null
     {
         $tableName = $modelInstance->getTable();
+
+        $referencingTable->addReference($tableName, $this->tables[$tableName] ?? null);
 
         if (! array_key_exists($tableName, $this->tables)) {
             return null;
@@ -545,6 +566,10 @@ final class SchemaAggregator
         array|null $secondArgArray,
         PhpParser\Node\Stmt\Expression $stmt,
     ): void {
+        if (in_array($method, self::INDEX_METHODS, true)) {
+            return;
+        }
+
         switch ($method) {
             case 'addcolumn':
                 $this->processStatementAlterMethod(
@@ -667,23 +692,6 @@ final class SchemaAggregator
             case 'drop':
                 $table->dropColumn($columnName);
 
-                return;
-
-            case 'dropforeign':
-            case 'dropfulltext':
-            case 'dropindex':
-            case 'dropprimary':
-            case 'dropunique':
-            case 'foreign':
-            case 'fulltext':
-            case 'index':
-            case 'primary':
-            case 'rawindex':
-            case 'renameindex':
-            case 'spatialindex':
-            case 'unique':
-            case 'dropspatialindex':
-            case 'vectorindex':
                 return;
 
             case 'dropmorphs':

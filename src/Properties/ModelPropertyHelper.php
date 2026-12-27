@@ -12,7 +12,6 @@ use PHPStan\Analyser\DeclarationDependencyTracker;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\PhpDoc\TypeStringResolver;
 use PHPStan\Reflection\ClassReflection;
-use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\ShouldNotHappenException;
 use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\Generic\GenericObjectType;
@@ -25,6 +24,7 @@ use ReflectionException;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
+use function array_unique;
 use function count;
 use function in_array;
 use function is_string;
@@ -37,6 +37,12 @@ class ModelPropertyHelper
     private array $tables = [];
 
     private bool $migrationsLoaded = false;
+
+    /** @var list<string>|null */
+    private array|null $migrationPaths = null;
+
+    /** @var list<string>|null */
+    private array|null $schemaPaths = null;
 
     /** @var array<string, bool> */
     private array $accessorCache = [];
@@ -52,7 +58,6 @@ class ModelPropertyHelper
         private ModelCastHelper $modelCastHelper,
         private MigrationCache $migrationCache,
         private DeclarationDependencyTracker $declarationDependencyTracker,
-        private ReflectionProvider $reflectionProvider,
     ) {
     }
 
@@ -97,6 +102,8 @@ class ModelPropertyHelper
 
         $tableName = $modelInstance->getTable();
 
+        $this->trackSchemaDependency($classReflectionOrTable, $tableName);
+
         if (! array_key_exists($tableName, $this->tables)) {
             return false;
         }
@@ -117,7 +124,11 @@ class ModelPropertyHelper
             return [];
         }
 
-        return array_keys($this->tables[$model->getTable()]->columns ?? []);
+        $tableName = $model->getTable();
+
+        $this->trackSchemaDependency($classReflection, $tableName);
+
+        return array_keys($this->tables[$tableName]->columns ?? []);
     }
 
     public function getDatabaseProperty(ClassReflection $classReflection, string $propertyName): ModelProperty
@@ -129,6 +140,8 @@ class ModelPropertyHelper
         }
 
         $tableName = $modelInstance->getTable();
+
+        $this->trackSchemaDependency($classReflection, $tableName);
 
         if (
             $propertyName === $modelInstance->getKeyName()
@@ -282,9 +295,6 @@ class ModelPropertyHelper
     {
         $this->migrationsLoaded = true;
 
-        // Every file using a model depends on Model, so the dependency is declared once, on Model itself
-        $this->trackSchemaDependency($this->reflectionProvider->getClass(Model::class));
-
         $migrationFiles = $this->migrationHelper->getMigrationFiles();
         $schemaFiles    = $this->squashedMigrationHelper->getSchemaFiles();
 
@@ -302,20 +312,58 @@ class ModelPropertyHelper
     }
 
     /**
-     * What the class declares depends on the database schema, which comes from
-     * the migrations and the schema dumps. Each file depending on the class is
-     * analysed again when one of them is created, changed or deleted.
+     * What the class declares depends on the columns of $tableName, or of every table when it is
+     * null, which come from the migrations and the schema dumps. Each file depending on the class
+     * is analysed again when they change. A column added with foreignIdFor() has the type of the
+     * key it references, so the tables of these keys are tracked too.
      */
-    public function trackSchemaDependency(ClassReflection $classReflection): void
+    public function trackSchemaDependency(ClassReflection $classReflection, string|null $tableName = null): void
     {
-        foreach ($this->migrationHelper->getMigrationDirectories() as $directory) {
-            // The pattern is matched case-sensitively, the migrations are scanned case-insensitively
-            $this->declarationDependencyTracker->trackDirectoryDependency($classReflection, $directory, '*.[pP][hH][pP]');
+        if (! $this->migrationsLoaded()) {
+            $this->loadMigrations();
         }
 
-        foreach ($this->squashedMigrationHelper->getSchemaDirectories() as $directory) {
-            $this->declarationDependencyTracker->trackDirectoryDependency($classReflection, $directory);
+        $tableName ??= '';
+        $references = array_keys($this->tables[$tableName]->references ?? []);
+
+        foreach (array_unique([$tableName, ...$references]) as $table) {
+            $this->declarationDependencyTracker->trackValueDependency(
+                $classReflection,
+                SchemaTableResultCacheValueExtension::class,
+                SchemaTableResultCacheValueExtension::createKey((string) $table, $this->getMigrationPaths(), $this->getSchemaPaths()),
+            );
         }
+    }
+
+    /**
+     * What the class declares depends on the columns of the table of $model, see
+     * trackSchemaDependency().
+     */
+    public function trackModelTableDependency(ClassReflection $classReflection, ClassReflection $model): void
+    {
+        if (! $model->is(Model::class) || $model->isAbstract()) {
+            return;
+        }
+
+        try {
+            $tableName = ModelHelper::newInstanceWithoutConstructor($model)->getTable();
+        } catch (ReflectionException) {
+            return;
+        }
+
+        $this->trackSchemaDependency($classReflection, $tableName);
+    }
+
+    /** @return list<string> */
+    private function getMigrationPaths(): array
+    {
+        return $this->migrationPaths ??= $this->migrationHelper->getMigrationPaths();
+    }
+
+    /** @return list<string> */
+    private function getSchemaPaths(): array
+    {
+        return $this->schemaPaths ??= $this->squashedMigrationHelper->getSchemaPaths();
     }
 
     private function hasDate(Model $modelInstance, string $propertyName): bool

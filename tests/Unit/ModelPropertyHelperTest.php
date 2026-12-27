@@ -14,6 +14,7 @@ use Larastan\Larastan\Properties\MigrationHelper;
 use Larastan\Larastan\Properties\ModelCastHelper;
 use Larastan\Larastan\Properties\ModelPropertyHelper;
 use Larastan\Larastan\Properties\Schema\MySqlDataTypeToPhpTypeConverter;
+use Larastan\Larastan\Properties\SchemaTableResultCacheValueExtension;
 use Larastan\Larastan\Properties\SquashedMigrationHelper;
 use Larastan\Larastan\SQL\IamcalSqlParser;
 use PHPStan\Analyser\DeclarationDependencyTracker;
@@ -35,7 +36,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use SplFileInfo;
 
+use function array_filter;
+use function array_values;
 use function class_exists;
+use function str_starts_with;
 use function sys_get_temp_dir;
 
 #[CoversClass(ModelPropertyHelper::class)]
@@ -157,30 +161,49 @@ class ModelPropertyHelperTest extends PHPStanTestCase
     }
 
     #[Test]
-    public function it_tracks_the_schema_directories_for_files_using_a_model(): void
+    public function it_tracks_only_the_table_of_the_model_for_files_using_it(): void
     {
-        $container = self::getContainer();
-        $collector = $container->getByType(ValueDependencyCollector::class);
-
-        $expected = [];
-
-        foreach ($container->getByType(MigrationHelper::class)->getMigrationDirectories() as $directory) {
-            $expected[] = ValueDependencyCollector::getId(DirectoryResultCacheValueExtension::class, $collector->getDirectoryKey($directory, '*.[pP][hH][pP]'));
-        }
-
-        foreach ($container->getByType(SquashedMigrationHelper::class)->getSchemaDirectories() as $directory) {
-            $expected[] = ValueDependencyCollector::getId(DirectoryResultCacheValueExtension::class, $collector->getDirectoryKey($directory, '*'));
-        }
-
-        self::assertCount(2, $expected);
-
-        $usingModel = $this->analyseValueDependencies(__DIR__ . '/data/model-schema-dependency.php');
-
-        foreach ($expected as $id) {
-            self::assertContains($id, $usingModel);
-        }
+        // Not the migration directories, which any edit of any migration would change
+        self::assertSame(
+            [$this->tableDependency('users')],
+            $this->schemaDependencies(__DIR__ . '/data/model-schema-dependency.php'),
+        );
 
         self::assertSame([], $this->analyseValueDependencies(__DIR__ . '/data/no-model-schema-dependency.php'));
+    }
+
+    #[Test]
+    public function it_tracks_the_tables_that_give_the_foreign_keys_of_the_model_their_type(): void
+    {
+        // App\Address has columns added with foreignIdFor(User::class) and foreignIdFor(Address::class)
+        self::assertEqualsCanonicalizing(
+            [$this->tableDependency('addresses'), $this->tableDependency('users')],
+            $this->schemaDependencies(__DIR__ . '/data/model-foreign-key-schema-dependency.php'),
+        );
+    }
+
+    private function tableDependency(string $table): string
+    {
+        $container = self::getContainer();
+
+        return ValueDependencyCollector::getId(
+            SchemaTableResultCacheValueExtension::class,
+            SchemaTableResultCacheValueExtension::createKey(
+                $table,
+                $container->getByType(MigrationHelper::class)->getMigrationPaths(),
+                $container->getByType(SquashedMigrationHelper::class)->getSchemaPaths(),
+            ),
+        );
+    }
+
+    /** @return list<string> */
+    private function schemaDependencies(string $file): array
+    {
+        return array_values(array_filter(
+            $this->analyseValueDependencies($file),
+            static fn (string $id): bool => str_starts_with($id, SchemaTableResultCacheValueExtension::class)
+                || str_starts_with($id, DirectoryResultCacheValueExtension::class),
+        ));
     }
 
     /** @return list<string> the ids of the values the analysis of the file depends on */
@@ -241,7 +264,6 @@ class ModelPropertyHelperTest extends PHPStanTestCase
             $modelCastHelper,
             new MigrationCache(sys_get_temp_dir(), false),
             self::getContainer()->getByType(DeclarationDependencyTracker::class),
-            $this->reflectionProvider,
         );
     }
 

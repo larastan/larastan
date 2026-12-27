@@ -6,6 +6,7 @@ namespace Larastan\Larastan\Properties;
 
 use Larastan\Larastan\SQL\SqlParser;
 use Larastan\Larastan\Support\RecursiveDirectoryIterator;
+use PhpParser\Node\Stmt;
 use PHPStan\DependencyInjection\AutowiredParameter;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\File\FileHelper;
@@ -54,40 +55,56 @@ class MigrationHelper
             return $tables;
         }
 
-        $schemaAggregator = new SchemaAggregator(
-            $this->reflectionProvider,
-            $this->initializerExprTypeResolver,
-            $this->sqlParser,
-            $tables,
-        );
-        $filesArray       = $this->getMigrationFiles();
+        $schemaAggregator = new SchemaAggregator($this->reflectionProvider, $this->initializerExprTypeResolver, $this->sqlParser, $tables);
 
-        if (empty($filesArray)) {
-            return $tables;
-        }
-
-        uasort($filesArray, static function (SplFileInfo $a, SplFileInfo $b) {
-            return $a->getFilename() <=> $b->getFilename();
-        });
-
-        foreach ($filesArray as $file) {
-            try {
-                $schemaAggregator->addStatements($this->parser->parseFile($file->getPathname()));
-            } catch (ParserErrorsException) {
-                continue;
-            }
+        foreach ($this->parseMigrationFiles($this->getMigrationFiles()) as $stmts) {
+            $schemaAggregator->addStatements($stmts);
         }
 
         return $schemaAggregator->tables;
     }
 
+    /**
+     * The statements of the migrations in $files by file name, in the order the migrations run.
+     *
+     * @param SplFileInfo[] $files
+     *
+     * @return iterable<string, Stmt[]>
+     */
+    public function parseMigrationFiles(array $files): iterable
+    {
+        uasort($files, static function (SplFileInfo $a, SplFileInfo $b) {
+            return $a->getFilename() <=> $b->getFilename();
+        });
+
+        foreach ($files as $file) {
+            try {
+                $stmts = $this->parser->parseFile($file->getPathname());
+            } catch (ParserErrorsException) {
+                continue;
+            }
+
+            yield $file->getFilename() => $stmts;
+        }
+    }
+
     /** @return SplFileInfo[] */
     public function getMigrationFiles(): array
+    {
+        return $this->findMigrationFiles($this->getMigrationDirectories());
+    }
+
+    /**
+     * @param list<string> $directories
+     *
+     * @return SplFileInfo[]
+     */
+    public function findMigrationFiles(array $directories): array
     {
         /** @var SplFileInfo[] $migrationFiles */
         $migrationFiles = [];
 
-        foreach ($this->getMigrationDirectories() as $directory) {
+        foreach ($directories as $directory) {
             if (! is_dir($directory)) {
                 continue;
             }
@@ -110,6 +127,17 @@ class MigrationHelper
      */
     public function getMigrationDirectories(): array
     {
+        return DirectoryResolver::resolve($this->getMigrationPaths(), $this->fileHelper);
+    }
+
+    /**
+     * The configured migration paths, or the application's migrations directory, as absolute paths.
+     * Globs are kept, so that a directory starting to match one is found.
+     *
+     * @return list<string>
+     */
+    public function getMigrationPaths(): array
+    {
         if ($this->disableMigrationScan) {
             return [];
         }
@@ -118,6 +146,6 @@ class MigrationHelper
             $this->databaseMigrationPath = [database_path('migrations')];
         }
 
-        return DirectoryResolver::resolve($this->databaseMigrationPath, $this->fileHelper);
+        return DirectoryResolver::absolutize($this->databaseMigrationPath, $this->fileHelper);
     }
 }
