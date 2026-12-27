@@ -9,7 +9,7 @@ function callsForwardedMethods(Application $app, SessionManager $session): void
 {
     $app->getCachedConfigPath();
     $session->has('key');
-    Application::inferBasePath();
+    $app::inferBasePath();
     Application::getCachedConfigPath();
     SessionManager::has('key');
 }
