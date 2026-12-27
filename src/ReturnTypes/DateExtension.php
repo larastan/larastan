@@ -17,7 +17,6 @@ use PHPStan\Type\TypeCombinator;
 
 use function get_class;
 use function in_array;
-use function now;
 use function version_compare;
 
 #[AutowiredService]
@@ -60,7 +59,7 @@ class DateExtension implements DynamicStaticMethodReturnTypeExtension
         StaticCall $methodCall,
         Scope $scope,
     ): Type {
-        $dateType = new ObjectType(get_class(now()));
+        $dateType = new ObjectType(get_class(Date::now()));
 
         if (in_array($methodReflection->getName(), ['getTestNow', 'make'], true)) {
             return TypeCombinator::addNull($dateType);

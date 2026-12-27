@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Larastan\Larastan\Types;
 
-use Illuminate\View\Factory;
+use Illuminate\Contracts\View\Factory;
+use Larastan\Larastan\Concerns\HasContainer;
 use PHPStan\Type\AcceptsResult;
 use PHPStan\Type\CompoundType;
 use PHPStan\Type\IsSuperTypeOfResult;
@@ -13,7 +14,6 @@ use PHPStan\Type\Type;
 use PHPStan\Type\VerbosityLevel;
 
 use function count;
-use function view;
 
 /**
  * The custom 'view-string' type class. It's a subset of the string type. Every string that passes the
@@ -21,6 +21,8 @@ use function view;
  */
 class ViewStringType extends StringType
 {
+    use HasContainer;
+
     public function describe(VerbosityLevel $level): string
     {
         return 'view-string';
@@ -35,8 +37,11 @@ class ViewStringType extends StringType
         $constantStrings = $type->getConstantStrings();
 
         if (count($constantStrings) === 1) {
-            /** @var Factory $view */
-            $view = view();
+            $view = $this->resolve(Factory::class);
+
+            if (! $view instanceof Factory) {
+                return AcceptsResult::createMaybe();
+            }
 
             return AcceptsResult::createFromBoolean($view->exists($constantStrings[0]->getValue()));
         }
@@ -57,8 +62,11 @@ class ViewStringType extends StringType
         $constantStrings = $type->getConstantStrings();
 
         if (count($constantStrings) === 1) {
-            /** @var Factory $view */
-            $view = view();
+            $view = $this->resolve(Factory::class);
+
+            if (! $view instanceof Factory) {
+                return IsSuperTypeOfResult::createMaybe();
+            }
 
             return IsSuperTypeOfResult::createFromBoolean($view->exists($constantStrings[0]->getValue()));
         }
