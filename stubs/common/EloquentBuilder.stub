@@ -852,6 +852,14 @@ class Builder
     public function decrement($column, $amount = 1, array $extra = []);
 
     /**
+     * Update the given columns, or the "updated at" column, to the current timestamp.
+     *
+     * @param  model-property<TModel>|array<int, model-property<TModel>>|null  $column
+     * @return int|false
+     */
+    public function touch($column = null);
+
+    /**
      * Qualify the given column name by the model's table.
      *
      * @param  model-property<TModel>|\Illuminate\Contracts\Database\Query\Expression  $column
