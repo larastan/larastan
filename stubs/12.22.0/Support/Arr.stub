@@ -1,0 +1,49 @@
+<?php
+
+namespace Illuminate\Support;
+
+class Arr
+{
+    /**
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param iterable<TKey, TValue> $array
+     * @param callable(TValue, TKey): bool $callback
+     * @return bool
+     */
+    public static function every($array, callable $callback) {}
+
+    /**
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param iterable<TKey, TValue> $array
+     * @param callable(TValue, TKey): bool $callback
+     * @return bool
+     */
+    public static function some($array, callable $callback) {}
+
+    /**
+     * @template TKey of array-key
+     * @template TValue
+     * @template TMapValue
+     *
+     * @param array<TKey, TValue> $array
+     * @param callable(TValue, TKey): TMapValue $callback
+     * @return array<TKey, TMapValue>
+     */
+    public static function map(array $array, callable $callback) {}
+
+    /**
+     * @template TKey of array-key
+     * @template TValue
+     * @template TMapWithKeysKey of array-key
+     * @template TMapWithKeysValue
+     *
+     * @param array<TKey, TValue> $array
+     * @param callable(TValue, TKey): array<TMapWithKeysKey, TMapWithKeysValue> $callback
+     * @return array<TMapWithKeysKey, TMapWithKeysValue>
+     */
+    public static function mapWithKeys(array $array, callable $callback) {}
+}
