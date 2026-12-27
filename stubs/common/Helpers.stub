@@ -205,6 +205,6 @@ function blank($value) {}
  *
  * @param  string  $key
  * @param  TDefault  $default
- * @return bool|string|TDefault
+ * @return bool|string|null|TDefault
  */
 function env($key, $default = null) {}
