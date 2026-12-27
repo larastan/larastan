@@ -12,6 +12,7 @@ use App\Role;
 use App\Tag;
 use App\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -107,6 +108,24 @@ function test(
     assertType('int<0, max>', $appUser->accounts_camel_count);
     assertType('int<0, max>', $appUser->accountsCamel_count);
     assertType('int<0, max>', $appUser->syncable_relation_count);
+
+    // Relationship aggregates
+    assertType('bool', $appUser->accounts_exists);
+    assertType('bool', $appUser->accounts_camel_exists);
+    assertType('float|int|numeric-string|null', $appUser->children_sum_unsigned_integer);
+    assertType('float|int|numeric-string|null', $appUser->children_avg_unsigned_integer);
+    assertType('int<0, max>|null', $appUser->children_min_unsigned_integer);
+    assertType('string|null', $appUser->children_max_email_verified_at);
+    assertType('string|null', $appUser->children_max_meta);
+    assertType('string|null', $appUser->children_max_enum_status);
+    assertType('int|null', $appUser->children_max_blocked);
+    assertType('float|int|numeric-string|null', $appUser->children_max_decimal);
+    assertType('float|int|numeric-string|null', $appUser->accounts_snake_sum_id);
+    assertType('float|int|numeric-string|null', $appUser->accounts_camel_sum_id);
+    assertType('string|null', $appUser->address_max_uuid);
+    assertType('*ERROR*', $appUser->accountsCamel_sum_id);
+    assertType('*ERROR*', $appUser->children_sum_missing);
+    assertType('*ERROR*', $appUser->missing_sum_id);
 
     $users = (new Post())->users();
     assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', $users->getEager());
@@ -354,6 +373,64 @@ class CustomBuilderHasManyThrough extends \Illuminate\Database\Eloquent\Relation
         assertType('App\PostBuilder<App\Post>', $this->prepareQueryBuilder());
         assertType('App\PostBuilder<App\Post>', $this->getRelationQuery());
     }
+}
+
+/** @property int $view_count */
+class AggregateRelated extends Model
+{
+}
+
+/** @property-read int $related_sum_id */
+class AggregateNames extends Model
+{
+    protected $casts = [
+        'related_avg_id' => 'float',
+    ];
+
+    /** @return HasMany<AggregateRelated, $this> */
+    public function related(): HasMany
+    {
+        return $this->hasMany(AggregateRelated::class);
+    }
+
+    /** @return HasMany<Account, $this> */
+    public function monthly_sum_accounts(): HasMany
+    {
+        return $this->hasMany(Account::class);
+    }
+
+    protected function relatedMaxId(): Attribute
+    {
+        return Attribute::make(fn ($value) => 'foo');
+    }
+}
+
+abstract class AbstractAggregate extends Model
+{
+    /** @return HasMany<Account, $this> */
+    public function accounts(): HasMany
+    {
+        return $this->hasMany(Account::class);
+    }
+
+    public function testAggregates(): void
+    {
+        assertType('float|int|numeric-string|null', $this->accounts_sum_id);
+    }
+}
+
+function aggregateNames(AggregateNames $model): void
+{
+    // The name of the relation or the column contains the name of an aggregate
+    assertType('App\AccountCollection<int, App\Account>', $model->monthly_sum_accounts);
+    assertType('float|int|numeric-string|null', $model->monthly_sum_accounts_sum_id);
+    assertType('float|int|numeric-string|null', $model->related_sum_view_count);
+    assertType('mixed', $model->related_max_view_count);
+
+    // Casts, annotations and accessors of the model itself win
+    assertType('float|null', $model->related_avg_id);
+    assertType('int', $model->related_sum_id);
+    assertType('*ERROR*', $model->related_max_id); // Doesn't have generic type, so we treat as it doesnt exist
 }
 
 function firstWhereCallbacks(User $user, string|null $operator): void

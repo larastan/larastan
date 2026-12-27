@@ -37,7 +37,6 @@ use PHPStan\Reflection\MissingMethodFromReflectionException;
 use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Reflection\ParametersAcceptorSelector;
 use PHPStan\Reflection\ReflectionProvider;
-use PHPStan\ShouldNotHappenException;
 use PHPStan\Type\Accessory\AccessoryNumericStringType;
 use PHPStan\Type\ArrayType;
 use PHPStan\Type\BenevolentUnionType;
@@ -268,7 +267,6 @@ class ModelCastHelper
     /**
      * @return array<string, string>
      *
-     * @throws ShouldNotHappenException
      * @throws MissingMethodFromReflectionException
      */
     private function getModelCasts(ClassReflection $modelClassReflection): array
@@ -282,7 +280,8 @@ class ModelCastHelper
         try {
             $modelInstance = ModelHelper::newInstanceWithoutConstructor($modelClassReflection);
         } catch (ReflectionException) {
-            throw new ShouldNotHappenException();
+            // The casts of a model that cannot be instantiated, such as an abstract one, are unknown.
+            return $this->modelCasts[$className] = [];
         }
 
         if (

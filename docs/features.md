@@ -383,6 +383,26 @@ A relationship without the generic annotations above only exposes the `Model` bo
 dotted path cannot be walked past it. The callback then receives `Builder<Model>` and is not
 checked against any particular model, rather than being checked against the declaring one.
 
+Attributes added by `withCount()`, `withExists()`, `withSum()`, `withAvg()`, `withMin()` and
+`withMax()`, or by the matching `load*()` methods, have these types:
+
+```php
+$user->posts_count; // int<0, max>
+$user->posts_exists; // bool
+$user->posts_sum_votes; // float|int|numeric-string|null
+$user->posts_avg_votes; // float|int|numeric-string|null
+$user->posts_max_created_at; // string|null
+```
+
+The column has to be known on the related model, from the migrations or a `@property` annotation.
+`withMin()` and `withMax()` attributes have the type of the database column, because Laravel does not
+apply the casts of the related model to them. For a decimal or float column that is
+`float|int|numeric-string|null`, as the database driver decides how the number is returned. Casts of
+the model itself, such as `'posts_max_created_at' => 'datetime'`, are applied.
+
+The attributes are recognized by their name. The calls are not followed, so aliases are not recognized
+and Larastan does not check that the aggregate was loaded.
+
 Relations registered with `Model::resolveRelationUsing()` are recognized when the
 [`resolveDynamicRelations`](custom-config-parameters.md#resolvedynamicrelations) option is enabled.
 
