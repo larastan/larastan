@@ -400,6 +400,35 @@ PHP);
         ], $columns);
     }
 
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function droppedForeignIds(): iterable
+    {
+        yield 'explicit column' => ["ModelWithoutDefaultForeignKey::class, 'editor_id'", ['user_id']];
+        yield 'reversed named arguments' => ["column: 'editor_id', model: \App\User::class", ['user_id']];
+        yield 'null column' => ['\App\User::class, null', ['editor_id']];
+        yield 'empty column' => ["\App\User::class, ''", ['editor_id']];
+        yield 'unknown column' => ['\App\User::class, $column', ['user_id', 'editor_id']];
+    }
+
+    /** @param list<string> $remaining */
+    #[Test]
+    #[DataProvider('droppedForeignIds')]
+    public function it_drops_only_the_resolved_foreign_id(string $arguments, array $remaining): void
+    {
+        $aggregator = $this->aggregateMigration(sprintf(<<<'PHP'
+            Schema::create('posts', function (Blueprint $table) {
+                $table->foreignId('user_id')->constrained();
+                $table->foreignId('editor_id')->constrained('users');
+            });
+
+            Schema::table('posts', function (Blueprint $table) {
+                $table->dropConstrainedForeignIdFor(%s);
+            });
+        PHP, $arguments));
+
+        self::assertSame($remaining, array_keys($aggregator->tables['posts']->columns));
+    }
+
     #[Test]
     public function it_records_the_tables_giving_foreign_id_for_columns_their_type(): void
     {

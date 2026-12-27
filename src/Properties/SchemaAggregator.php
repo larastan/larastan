@@ -233,10 +233,40 @@ final class SchemaAggregator
                 continue;
             }
 
-            $firstArg  = $firstMethodCall->getArgs()[0]->value ?? null;
-            $secondArg = $firstMethodCall->getArgs()[1]->value ?? null;
+            $args      = $firstMethodCall->getArgs();
+            $firstArg  = $args[0]->value ?? null;
+            $secondArg = $args[1]->value ?? null;
 
-            if (in_array($firstMethodCall->name->name, ['foreignIdFor', 'foreignUuidFor', 'foreignUlidFor', 'dropConstrainedForeignIdFor'], true)) {
+            $droppingForeignId = $firstMethodCall->name->name === 'dropConstrainedForeignIdFor';
+
+            if ($droppingForeignId) {
+                if (! isset($args[0]) || $args[0]->unpack || ($args[1]->unpack ?? false)) {
+                    continue;
+                }
+
+                if ($args[0]->name?->toString() === 'column') {
+                    [$firstArg, $secondArg] = [$secondArg, $firstArg];
+                }
+
+                if ($firstArg === null) {
+                    continue;
+                }
+
+                if ($secondArg !== null && ! ($secondArg instanceof PhpParser\Node\Expr\ConstFetch && $secondArg->name->toLowerString() === 'null')) {
+                    $columnName = $this->resolveName($secondArg);
+
+                    if ($columnName === null) {
+                        continue;
+                    }
+
+                    if ($columnName !== '' && $columnName !== '0') {
+                        $table->dropColumn($columnName);
+                        continue;
+                    }
+                }
+            }
+
+            if ($droppingForeignId || in_array($firstMethodCall->name->name, ['foreignIdFor', 'foreignUuidFor', 'foreignUlidFor'], true)) {
                 if (
                     $firstArg instanceof PhpParser\Node\Expr\ClassConstFetch
                     && $firstArg->class instanceof PhpParser\Node\Name
@@ -251,15 +281,8 @@ final class SchemaAggregator
                 $modelInstance = $this->getModelInstance($modelClass);
                 $columnName    = $modelInstance?->getForeignKey() ?? Str::snake(class_basename($modelClass)) . '_id';
 
-                if ($firstMethodCall->name->name === 'dropConstrainedForeignIdFor') {
-                    if ($secondArg !== null) {
-                        $columnName = $this->resolveName($secondArg);
-                    }
-
-                    if ($columnName !== null) {
-                        $table->dropColumn($columnName);
-                    }
-
+                if ($droppingForeignId) {
+                    $table->dropColumn($columnName);
                     continue;
                 }
 
@@ -283,7 +306,7 @@ final class SchemaAggregator
             }
 
             if (strtolower($firstMethodCall->name->name) === 'dropcolumn') {
-                $droppedColumns = $firstArg instanceof PhpParser\Node\Expr\Array_ ? $firstArg->items : $firstMethodCall->getArgs();
+                $droppedColumns = $firstArg instanceof PhpParser\Node\Expr\Array_ ? $firstArg->items : $args;
 
                 foreach ($droppedColumns as $droppedColumn) {
                     $columnName = $this->resolveName($droppedColumn->value);
