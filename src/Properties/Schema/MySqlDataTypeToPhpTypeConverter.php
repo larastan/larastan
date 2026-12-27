@@ -24,7 +24,8 @@ final class MySqlDataTypeToPhpTypeConverter
         return match ($type) {
             'CHAR', 'VARCHAR', 'TINYTEXT', 'TEXT', 'MEDIUMTEXT', 'LONGTEXT', 'BINARY', 'VARBINARY', 'DATE', 'DATETIME', 'TIMESTAMP', 'TIME', 'TINYBLOB', 'BLOB', 'MEDIUMBLOB', 'JSON' => 'string',
             'CHARACTER', 'CHARACTER VARYING', 'CLOB', 'UUID', 'JSONB', 'INET', 'CIDR', 'MACADDR' => 'string',
-            'BIT', 'TINYINT', 'SMALLINT', 'MEDIUMINT', 'INT', 'INTEGER', 'BIGINT', 'YEAR' => in_array('unsigned', $options, true) ? 'non-negative-int' : 'int',
+            'BIT', 'TINYINT', 'SMALLINT', 'MEDIUMINT', 'INT', 'INTEGER', 'BIGINT' => in_array('unsigned', $options, true) ? 'non-negative-int' : 'int',
+            'YEAR' => 'int|numeric-string',
             'DECIMAL', 'DEC', 'NUMERIC', 'FIXED', 'FLOAT', 'DOUBLE', 'DOUBLE PRECISION', 'REAL' => 'float',
             'BOOL', 'BOOLEAN' => 'bool',
             'ENUM' => (static function () use ($values): string {
