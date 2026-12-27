@@ -6,6 +6,7 @@ namespace Larastan\Larastan\Properties;
 
 use Larastan\Larastan\SQL\SqlParser;
 use Larastan\Larastan\Support\RecursiveDirectoryIterator;
+use PhpParser\Node\Stmt;
 use PHPStan\DependencyInjection\AutowiredParameter;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\File\FileHelper;
@@ -54,43 +55,37 @@ class MigrationHelper
             return $tables;
         }
 
-        return $this->aggregateTables($this->getMigrationFiles(), $tables);
+        $schemaAggregator = new SchemaAggregator($this->reflectionProvider, $this->initializerExprTypeResolver, $this->sqlParser, $tables);
+
+        foreach ($this->parseMigrationFiles($this->getMigrationFiles()) as $stmts) {
+            $schemaAggregator->addStatements($stmts);
+        }
+
+        return $schemaAggregator->tables;
     }
 
     /**
-     * Applies the migrations in $files, in the order of their file names, to $tables.
+     * The statements of the migrations in $files by file name, in the order the migrations run.
      *
-     * @param SplFileInfo[]              $files
-     * @param array<string, SchemaTable> $tables
+     * @param SplFileInfo[] $files
      *
-     * @return array<string, SchemaTable>
+     * @return iterable<string, Stmt[]>
      */
-    public function aggregateTables(array $files, array $tables = []): array
+    public function parseMigrationFiles(array $files): iterable
     {
-        if (empty($files)) {
-            return $tables;
-        }
-
-        $schemaAggregator = new SchemaAggregator(
-            $this->reflectionProvider,
-            $this->initializerExprTypeResolver,
-            $this->sqlParser,
-            $tables,
-        );
-
         uasort($files, static function (SplFileInfo $a, SplFileInfo $b) {
             return $a->getFilename() <=> $b->getFilename();
         });
 
         foreach ($files as $file) {
             try {
-                $schemaAggregator->addStatements($this->parser->parseFile($file->getPathname()));
+                $stmts = $this->parser->parseFile($file->getPathname());
             } catch (ParserErrorsException) {
                 continue;
             }
-        }
 
-        return $schemaAggregator->tables;
+            yield $file->getFilename() => $stmts;
+        }
     }
 
     /** @return SplFileInfo[] */

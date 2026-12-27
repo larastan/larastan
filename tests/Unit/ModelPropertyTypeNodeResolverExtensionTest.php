@@ -12,10 +12,7 @@ use PHPStan\Analyser\ValueDependencyCollector;
 use PHPStan\Collectors\Registry as CollectorRegistry;
 use PHPStan\File\FileHelper;
 use PHPStan\Rules\DirectRegistry as DirectRuleRegistry;
-use PHPStan\Rules\FunctionCallParametersCheck;
 use PHPStan\Rules\Methods\CallMethodsRule;
-use PHPStan\Rules\Methods\MethodCallCheck;
-use PHPStan\Rules\NonStringableDynamicAccessCheck;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -31,13 +28,7 @@ class ModelPropertyTypeNodeResolverExtensionTest extends PHPStanTestCase
             $file,
             [$file => true],
             // The columns are tracked when the argument is checked against the parameter
-            new DirectRuleRegistry([
-                new CallMethodsRule(
-                    $container->getByType(MethodCallCheck::class),
-                    $container->getByType(FunctionCallParametersCheck::class),
-                    $container->getByType(NonStringableDynamicAccessCheck::class),
-                ),
-            ]),
+            new DirectRuleRegistry([$container->getByType(CallMethodsRule::class)]),
             new CollectorRegistry([]),
             null,
         );

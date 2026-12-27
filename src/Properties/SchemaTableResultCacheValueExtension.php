@@ -9,13 +9,11 @@ use PHPStan\DependencyInjection\AutowiredParameter;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\File\FileHelper;
 
-use function array_key_exists;
 use function array_map;
 use function count;
 use function explode;
 use function hash;
 use function implode;
-use function ksort;
 use function rtrim;
 use function serialize;
 use function str_starts_with;
@@ -23,9 +21,9 @@ use function strlen;
 use function substr;
 
 /**
- * The value behind a model's dependency on its database table: the columns the migrations and the
- * schema dumps give the table. A change that leaves the columns of a table as they were, such as a
- * comment, a new index or a migration of another table, re-analyses nothing.
+ * The value behind a model's dependency on its database table: what the migrations and the schema
+ * dumps say about the table, see SchemaFingerprinter. A comment, a new index or a migration of
+ * another table re-analyses nothing.
  *
  * The key is the table name, the migration paths and the schema dump paths, separated by NUL bytes.
  * The paths are part of the key because the value is computed again when the result cache is
@@ -37,19 +35,17 @@ use function substr;
 #[AutowiredService]
 final class SchemaTableResultCacheValueExtension implements ResultCacheValueExtension
 {
-    private const MISSING_TABLE = 'missing';
-
     private const PATH_SEPARATOR = "\x1F";
 
-    /** @var array<string, array<string, SchemaTable>> */
-    private array $tables = [];
+    /** @var array<string, array<string, list<string>>> */
+    private array $fingerprints = [];
 
     private string $workingDirectory;
 
     public function __construct(
         private MigrationHelper $migrationHelper,
         private SquashedMigrationHelper $squashedMigrationHelper,
-        private MigrationCache $migrationCache,
+        private SchemaFingerprinter $schemaFingerprinter,
         private FileHelper $fileHelper,
         #[AutowiredParameter(ref: '%currentWorkingDirectory%')]
         string $workingDirectory,
@@ -70,53 +66,18 @@ final class SchemaTableResultCacheValueExtension implements ResultCacheValueExte
         ]);
     }
 
-    /**
-     * The tables the migrations and the schema dumps in these paths give.
-     *
-     * @param list<string> $migrationPaths
-     * @param list<string> $schemaPaths
-     *
-     * @return array<string, SchemaTable>
-     */
-    public function getTables(array $migrationPaths, array $schemaPaths): array
-    {
-        $id = self::createKey('', $migrationPaths, $schemaPaths);
-
-        if (array_key_exists($id, $this->tables)) {
-            return $this->tables[$id];
-        }
-
-        $migrationFiles = $this->migrationHelper->findMigrationFiles(DirectoryResolver::resolve($migrationPaths, $this->fileHelper));
-        $schemaFiles    = $this->squashedMigrationHelper->findSchemaFiles(DirectoryResolver::resolve($schemaPaths, $this->fileHelper));
-
-        return $this->tables[$id] = $this->migrationCache->remember(
-            $migrationFiles,
-            $schemaFiles,
-            // First the tables from the schema dumps, then the migrations change them further
-            fn () => $this->migrationHelper->aggregateTables(
-                $migrationFiles,
-                $this->squashedMigrationHelper->tablesFromSchemaFiles($schemaFiles),
-            ),
-        );
-    }
-
     public function getValue(string $key): string
     {
         [$table, $migrationPaths, $schemaPaths] = self::splitKey($key);
 
-        $tables = $this->getTables($migrationPaths, $schemaPaths);
+        $fingerprints = $this->getFingerprints($migrationPaths, $schemaPaths);
 
         if ($table === '') {
-            ksort($tables);
-
-            return hash('xxh128', serialize($tables));
+            return hash('xxh128', serialize($fingerprints));
         }
 
-        if (! array_key_exists($table, $tables)) {
-            return self::MISSING_TABLE;
-        }
-
-        return hash('xxh128', serialize($tables[$table]));
+        // The statements under an empty name can be about any table
+        return hash('xxh128', serialize([$fingerprints[$table] ?? [], $fingerprints[''] ?? []]));
     }
 
     public function keyToResultCache(string $key): string
@@ -138,6 +99,20 @@ final class SchemaTableResultCacheValueExtension implements ResultCacheValueExte
             $table,
             DirectoryResolver::absolutize($migrationPaths, $this->fileHelper),
             DirectoryResolver::absolutize($schemaPaths, $this->fileHelper),
+        );
+    }
+
+    /**
+     * @param list<string> $migrationPaths
+     * @param list<string> $schemaPaths
+     *
+     * @return array<string, list<string>>
+     */
+    private function getFingerprints(array $migrationPaths, array $schemaPaths): array
+    {
+        return $this->fingerprints[self::createKey('', $migrationPaths, $schemaPaths)] ??= $this->schemaFingerprinter->fingerprint(
+            $this->migrationHelper->findMigrationFiles(DirectoryResolver::resolve($migrationPaths, $this->fileHelper)),
+            $this->squashedMigrationHelper->findSchemaFiles(DirectoryResolver::resolve($schemaPaths, $this->fileHelper)),
         );
     }
 

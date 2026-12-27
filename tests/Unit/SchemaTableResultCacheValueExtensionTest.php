@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use Larastan\Larastan\Properties\MigrationCache;
 use Larastan\Larastan\Properties\MigrationHelper;
+use Larastan\Larastan\Properties\SchemaFingerprinter;
 use Larastan\Larastan\Properties\SchemaTableResultCacheValueExtension;
 use Larastan\Larastan\Properties\SquashedMigrationHelper;
 use PHPStan\File\FileHelper;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Unit\data\ModelNeedingApplication;
 
 use function array_map;
 use function file_put_contents;
 use function glob;
-use function implode;
 use function is_dir;
 use function mkdir;
 use function rmdir;
@@ -25,6 +26,7 @@ use function sys_get_temp_dir;
 use function uniqid;
 use function unlink;
 
+#[CoversClass(SchemaFingerprinter::class)]
 #[CoversClass(SchemaTableResultCacheValueExtension::class)]
 class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 {
@@ -43,51 +45,132 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
         rmdir($this->directory . '/migrations');
 
         if (is_dir($this->directory . '/schema')) {
+            array_map('unlink', glob($this->directory . '/schema/*') ?: []);
             rmdir($this->directory . '/schema');
         }
 
         rmdir($this->directory);
     }
 
-    #[Test]
-    public function it_keeps_the_value_of_a_table_when_its_columns_stay_the_same(): void
+    /** @return iterable<string, array{string, string}> */
+    public static function editsKeepingTheColumns(): iterable
     {
-        $this->writeMigration('2020_01_01_000000_create_users_table.php', 'users', ["\$table->string('email');"]);
-        $this->writeMigration('2020_01_01_000001_create_posts_table.php', 'posts', ["\$table->string('title');"]);
+        $create = "Schema::create('users', function (Blueprint \$table) { \$table->string('email'); });";
 
-        $users = $this->valueOf('users');
-        $posts = $this->valueOf('posts');
+        yield 'comments and formatting' => [
+            $create,
+            "// The users\nSchema::create(\"users\", function (Blueprint \$table) {\n    /* sign in */ \$table\n        ->string('email');\n    // end\n});",
+        ];
+
+        yield 'migration of another table' => [$create, $create . " Schema::create('posts', function (Blueprint \$table) { \$table->id(); });"];
+
+        yield 'indexes' => [
+            $create,
+            $create . " Schema::table('users', function (Blueprint \$table) { \$table->index('email')->algorithm('hash'); if (true) { \$table->dropUnique('email'); } });",
+        ];
+
+        yield 'index in an arrow function' => [$create, $create . " Schema::table('users', fn (Blueprint \$table) => \$table->unique('email'));"];
+        yield 'table name that is not read' => [$create, $create . ' Schema::dropIfExists($name);'];
+    }
+
+    #[DataProvider('editsKeepingTheColumns')]
+    #[Test]
+    public function it_keeps_the_value_of_a_table_when_its_columns_stay_the_same(string $before, string $after): void
+    {
+        $this->writeMigration('2020_01_01_000000_users.php', $before);
+
+        $value = $this->valueOf('users');
+
+        $this->writeMigration('2020_01_01_000000_users.php', $after);
+
+        self::assertSame($value, $this->valueOf('users'));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function editsChangingTheColumns(): iterable
+    {
+        $create = "Schema::create('users', function (Blueprint \$table) { \$table->string('email'); });";
+        $people = "Schema::create('people', function (Blueprint \$table) { \$table->string('email'); });";
+
+        yield 'new table' => ['', $create];
+        yield 'changed column' => [$create, "Schema::create('users', function (Blueprint \$table) { \$table->string('email')->nullable(); });"];
+        yield 'new column next to an index' => [$create, $create . " Schema::table('users', function (Blueprint \$table) { \$table->index('email'); \$table->id(); });"];
+        yield 'another connection' => [$create, $create . " Schema::connection('mysql')->table('users', fn (Blueprint \$table) => \$table->id());"];
+        yield 'nested statement' => [$create, $create . " DB::transaction(function () { Schema::table('users', fn (Blueprint \$table) => \$table->id()); });"];
+        yield 'dropped table' => [$create, $create . " Schema::drop('users');"];
+        yield 'raw statement' => ['', "DB::statement('CREATE TABLE `users` (`id` int NOT NULL)');"];
+
+        // The class can be edited or not be loadable, so the statement counts for every table
+        yield 'table named with a constant' => [$create, $create . ' Schema::table(\\App\\User::TABLE, fn (Blueprint $table) => $table->id());'];
+
+        yield 'table renamed from a changed one' => [
+            $people . " Schema::rename('people', 'users');",
+            "Schema::create('people', function (Blueprint \$table) { \$table->string('name'); }); Schema::rename('people', 'users');",
+        ];
+
+        yield 'table renamed in a closure from a changed one' => [
+            $people . " Schema::table('people', function (Blueprint \$table) { \$table->rename('users'); });",
+            "Schema::create('people', function (Blueprint \$table) { \$table->string('name'); }); Schema::table('people', function (Blueprint \$table) { \$table->rename('users'); });",
+        ];
+
+        yield 'table renamed from one named with a constant' => [
+            $people . " Schema::table(\\App\\User::TABLE, function (Blueprint \$table) { \$table->rename('users'); });",
+            "Schema::create('people', function (Blueprint \$table) { \$table->string('name'); }); Schema::table(\\App\\User::TABLE, function (Blueprint \$table) { \$table->rename('users'); });",
+        ];
+    }
+
+    #[DataProvider('editsChangingTheColumns')]
+    #[Test]
+    public function it_changes_the_value_of_a_table_when_its_columns_change(string $before, string $after): void
+    {
+        $this->writeMigration('2020_01_01_000000_users.php', $before);
+
+        $value = $this->valueOf('users');
         $all   = $this->valueOf('');
 
-        // A comment, an index and a new migration for another table
-        $this->writeMigration('2020_01_01_000000_create_users_table.php', 'users', ['// The address the user signs in with', "\$table->string('email')->index();"]);
-        $this->writeMigration('2020_01_01_000001_create_posts_table.php', 'posts', ["\$table->string('title');", "\$table->text('body');"]);
+        $this->writeMigration('2020_01_01_000000_users.php', $after);
 
-        self::assertSame($users, $this->valueOf('users'));
-        self::assertNotSame($posts, $this->valueOf('posts'));
+        self::assertNotSame($value, $this->valueOf('users'));
         self::assertNotSame($all, $this->valueOf(''));
     }
 
     #[Test]
-    public function it_changes_the_value_of_a_table_when_a_column_changes(): void
+    public function it_ignores_the_down_method(): void
     {
-        $this->writeMigration('2020_01_01_000000_create_users_table.php', 'users', ["\$table->string('email');"]);
+        $this->writeMigration('2020_01_01_000000_users.php', "Schema::create('users', fn (Blueprint \$table) => \$table->id());");
 
-        $before = $this->valueOf('users');
+        $value = $this->valueOf('users');
 
-        $this->writeMigration('2020_01_01_000000_create_users_table.php', 'users', ["\$table->string('email')->nullable();"]);
+        $this->writeMigration('2020_01_01_000000_users.php', "Schema::create('users', fn (Blueprint \$table) => \$table->id());", "Schema::drop('users');");
 
-        self::assertNotSame($before, $this->valueOf('users'));
+        self::assertSame($value, $this->valueOf('users'));
     }
 
     #[Test]
-    public function it_changes_the_value_of_a_missing_table_when_a_migration_creates_it(): void
+    public function it_changes_the_value_of_a_table_when_its_schema_dump_changes(): void
     {
-        $before = $this->valueOf('users');
+        mkdir($this->directory . '/schema');
+        file_put_contents($this->directory . '/schema/mysql.sql', 'CREATE TABLE `users` (`id` int NOT NULL); CREATE TABLE `posts` (`id` int NOT NULL);');
 
-        $this->writeMigration('2020_01_01_000000_create_users_table.php', 'users', ["\$table->string('email');"]);
+        $users = $this->valueOf('users');
+        $posts = $this->valueOf('posts');
 
-        self::assertNotSame($before, $this->valueOf('users'));
+        file_put_contents($this->directory . '/schema/mysql.sql', 'CREATE TABLE `users` (`id` int NULL); CREATE TABLE `posts` (`id` int NOT NULL);');
+
+        self::assertNotSame($users, $this->valueOf('users'));
+        self::assertSame($posts, $this->valueOf('posts'));
+    }
+
+    #[Test]
+    public function it_does_not_need_the_models_the_migrations_name(): void
+    {
+        // Reading the columns calls getTable(), which can need the application. It is not booted when the result cache is restored.
+        $this->writeMigration('2020_01_01_000000_posts.php', sprintf(
+            "Schema::create('posts', fn (Blueprint \$table) => \$table->foreignIdFor(\\%s::class));",
+            ModelNeedingApplication::class,
+        ));
+
+        self::assertNotSame($this->valueOf('users'), $this->valueOf('posts'));
     }
 
     #[Test]
@@ -98,7 +181,7 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
         $before = $this->createExtension()->getValue($key);
 
         mkdir($this->directory . '/modules/users/migrations', 0777, true);
-        $this->writeMigration('2020_01_01_000000_create_users_table.php', 'users', ["\$table->string('email');"], 'modules/users/migrations');
+        $this->writeMigration('2020_01_01_000000_create_users_table.php', "Schema::create('users', fn (Blueprint \$table) => \$table->id());", directory: 'modules/users/migrations');
 
         try {
             self::assertNotSame($before, $this->createExtension()->getValue($key));
@@ -147,14 +230,13 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
         return new SchemaTableResultCacheValueExtension(
             $container->getByType(MigrationHelper::class),
             $container->getByType(SquashedMigrationHelper::class),
-            new MigrationCache(sys_get_temp_dir(), false),
+            $container->getByType(SchemaFingerprinter::class),
             $fileHelper,
             $this->directory,
         );
     }
 
-    /** @param list<string> $statements */
-    private function writeMigration(string $fileName, string $table, array $statements, string $directory = 'migrations'): void
+    private function writeMigration(string $fileName, string $up, string $down = '', string $directory = 'migrations'): void
     {
         file_put_contents($this->directory . '/' . $directory . '/' . $fileName, sprintf(
             <<<'MIGRATION'
@@ -162,20 +244,24 @@ class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 
                 use Illuminate\Database\Migrations\Migration;
                 use Illuminate\Database\Schema\Blueprint;
+                use Illuminate\Support\Facades\DB;
                 use Illuminate\Support\Facades\Schema;
 
                 return new class extends Migration
                 {
                     public function up(): void
                     {
-                        Schema::create('%s', function (Blueprint $table) {
-                            %s
-                        });
+                        %s
+                    }
+
+                    public function down(): void
+                    {
+                        %s
                     }
                 };
                 MIGRATION,
-            $table,
-            implode("\n", $statements),
+            $up,
+            $down,
         ));
     }
 

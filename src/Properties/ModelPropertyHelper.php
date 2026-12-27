@@ -24,6 +24,7 @@ use ReflectionException;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
+use function array_unique;
 use function count;
 use function in_array;
 use function is_string;
@@ -55,7 +56,7 @@ class ModelPropertyHelper
         private MigrationHelper $migrationHelper,
         private SquashedMigrationHelper $squashedMigrationHelper,
         private ModelCastHelper $modelCastHelper,
-        private SchemaTableResultCacheValueExtension $schemaTables,
+        private MigrationCache $migrationCache,
         private DeclarationDependencyTracker $declarationDependencyTracker,
     ) {
     }
@@ -294,21 +295,44 @@ class ModelPropertyHelper
     {
         $this->migrationsLoaded = true;
 
-        $this->tables = $this->schemaTables->getTables($this->getMigrationPaths(), $this->getSchemaPaths());
+        $migrationFiles = $this->migrationHelper->getMigrationFiles();
+        $schemaFiles    = $this->squashedMigrationHelper->getSchemaFiles();
+
+        $this->tables = $this->migrationCache->remember(
+            $migrationFiles,
+            $schemaFiles,
+            function () {
+                // First try to create tables from squashed migrations, if there are any
+                // Then scan the normal migration files for further changes to tables.
+                $tables = $this->squashedMigrationHelper->initializeTables();
+
+                return $this->migrationHelper->initializeTables($tables);
+            },
+        );
     }
 
     /**
      * What the class declares depends on the columns of $tableName, or of every table when it is
      * null, which come from the migrations and the schema dumps. Each file depending on the class
-     * is analysed again when they change.
+     * is analysed again when they change. A column added with foreignIdFor() has the type of the
+     * key it references, so the tables of these keys are tracked too.
      */
     public function trackSchemaDependency(ClassReflection $classReflection, string|null $tableName = null): void
     {
-        $this->declarationDependencyTracker->trackValueDependency(
-            $classReflection,
-            SchemaTableResultCacheValueExtension::class,
-            SchemaTableResultCacheValueExtension::createKey($tableName ?? '', $this->getMigrationPaths(), $this->getSchemaPaths()),
-        );
+        if (! $this->migrationsLoaded()) {
+            $this->loadMigrations();
+        }
+
+        $tableName ??= '';
+        $references = array_keys($this->tables[$tableName]->references ?? []);
+
+        foreach (array_unique([$tableName, ...$references]) as $table) {
+            $this->declarationDependencyTracker->trackValueDependency(
+                $classReflection,
+                SchemaTableResultCacheValueExtension::class,
+                SchemaTableResultCacheValueExtension::createKey((string) $table, $this->getMigrationPaths(), $this->getSchemaPaths()),
+            );
+        }
     }
 
     /**

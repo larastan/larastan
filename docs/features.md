@@ -288,7 +288,7 @@ DB::connection('mysql')->unprepared('CREATE TABLE `logs` (`id` int NOT NULL)');
 
 Only string literals are read. A variable or other expression is skipped, and a string the active parser cannot read does not change the schema.
 
-The result cache analyses a file using a model again when the columns the migrations and the schema dumps give the model's table change, a directory that starts matching a glob in `databaseMigrationsPath` or `squashedMigrationsPath` included. An edit that leaves the columns as they were, such as a comment, an index or a migration of another table, analyses nothing again.
+The result cache analyses a file using a model again when the statements about the model's table in the migrations and the schema dumps change, a directory that starts matching a glob in `databaseMigrationsPath` or `squashedMigrationsPath` included. The tables referenced with `foreignIdFor()` count too, since they give these columns their type. Comments, formatting, `down()` methods, statements that only add or drop indexes and migrations of other tables analyse nothing again. A statement naming its table with a class constant counts for every table.
 
 ## Environment file
 

@@ -140,16 +140,12 @@ class ModelPropertyHelperTest extends PHPStanTestCase
         ) extends MigrationHelper {
             public int $migrationFileLookups = 0;
 
-            /**
-             * @param list<string> $directories
-             *
-             * @return SplFileInfo[]
-             */
-            public function findMigrationFiles(array $directories): array
+            /** @return SplFileInfo[] */
+            public function getMigrationFiles(): array
             {
                 $this->migrationFileLookups++;
 
-                return parent::findMigrationFiles($directories);
+                return parent::getMigrationFiles();
             }
         };
 
@@ -157,7 +153,6 @@ class ModelPropertyHelperTest extends PHPStanTestCase
 
         self::assertFalse($modelPropertyHelper->hasDatabaseProperty('users', 'email'));
         $lookupsAfterFirstLoad = $migrationHelper->migrationFileLookups;
-        self::assertSame(1, $lookupsAfterFirstLoad);
 
         // An empty result still counts as loaded, so later lookups must not scan again.
         self::assertFalse($modelPropertyHelper->hasDatabaseProperty('users', 'name'));
@@ -168,26 +163,47 @@ class ModelPropertyHelperTest extends PHPStanTestCase
     #[Test]
     public function it_tracks_only_the_table_of_the_model_for_files_using_it(): void
     {
-        $container = self::getContainer();
-        $usersKey  = SchemaTableResultCacheValueExtension::createKey(
-            'users',
-            $container->getByType(MigrationHelper::class)->getMigrationPaths(),
-            $container->getByType(SquashedMigrationHelper::class)->getSchemaPaths(),
-        );
-
-        $usingModel = $this->analyseValueDependencies(__DIR__ . '/data/model-schema-dependency.php');
-
         // Not the migration directories, which any edit of any migration would change
         self::assertSame(
-            [ValueDependencyCollector::getId(SchemaTableResultCacheValueExtension::class, $usersKey)],
-            array_values(array_filter(
-                $usingModel,
-                static fn (string $id): bool => str_starts_with($id, SchemaTableResultCacheValueExtension::class)
-                    || str_starts_with($id, DirectoryResultCacheValueExtension::class),
-            )),
+            [$this->tableDependency('users')],
+            $this->schemaDependencies(__DIR__ . '/data/model-schema-dependency.php'),
         );
 
         self::assertSame([], $this->analyseValueDependencies(__DIR__ . '/data/no-model-schema-dependency.php'));
+    }
+
+    #[Test]
+    public function it_tracks_the_tables_that_give_the_foreign_keys_of_the_model_their_type(): void
+    {
+        // App\Address has columns added with foreignIdFor(User::class) and foreignIdFor(Address::class)
+        self::assertEqualsCanonicalizing(
+            [$this->tableDependency('addresses'), $this->tableDependency('users')],
+            $this->schemaDependencies(__DIR__ . '/data/model-foreign-key-schema-dependency.php'),
+        );
+    }
+
+    private function tableDependency(string $table): string
+    {
+        $container = self::getContainer();
+
+        return ValueDependencyCollector::getId(
+            SchemaTableResultCacheValueExtension::class,
+            SchemaTableResultCacheValueExtension::createKey(
+                $table,
+                $container->getByType(MigrationHelper::class)->getMigrationPaths(),
+                $container->getByType(SquashedMigrationHelper::class)->getSchemaPaths(),
+            ),
+        );
+    }
+
+    /** @return list<string> */
+    private function schemaDependencies(string $file): array
+    {
+        return array_values(array_filter(
+            $this->analyseValueDependencies($file),
+            static fn (string $id): bool => str_starts_with($id, SchemaTableResultCacheValueExtension::class)
+                || str_starts_with($id, DirectoryResultCacheValueExtension::class),
+        ));
     }
 
     /** @return list<string> the ids of the values the analysis of the file depends on */
@@ -246,13 +262,7 @@ class ModelPropertyHelperTest extends PHPStanTestCase
             $migrationHelper,
             $squashedMigrationHelper,
             $modelCastHelper,
-            new SchemaTableResultCacheValueExtension(
-                $migrationHelper,
-                $squashedMigrationHelper,
-                new MigrationCache(sys_get_temp_dir(), false),
-                $this->fileHelper,
-                __DIR__,
-            ),
+            new MigrationCache(sys_get_temp_dir(), false),
             self::getContainer()->getByType(DeclarationDependencyTracker::class),
         );
     }

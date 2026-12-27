@@ -401,6 +401,30 @@ PHP);
     }
 
     #[Test]
+    public function it_records_the_tables_giving_foreign_id_for_columns_their_type(): void
+    {
+        $aggregator = $this->aggregateMigration(<<<'PHP'
+            Schema::create('countries', function (Blueprint $table) {
+                $table->string('code', 2)->primary();
+            });
+
+            Schema::create('users', function (Blueprint $table) {
+                $table->foreignIdFor(Country::class, 'id')->primary();
+            });
+
+            Schema::create('cities', function (Blueprint $table) {
+                $table->foreignIdFor(\App\User::class);
+            });
+
+            Schema::drop('users');
+        PHP);
+
+        self::assertSame('string', $aggregator->tables['cities']->columns['user_id']->readableType);
+        self::assertSame(['users', 'countries'], array_keys($aggregator->tables['cities']->references));
+        self::assertSame([], $aggregator->tables['countries']->references);
+    }
+
+    #[Test]
     public function it_reads_foreign_id_for_columns_of_unknown_models(): void
     {
         $aggregator = $this->aggregateMigration(<<<'PHP'
