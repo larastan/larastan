@@ -290,6 +290,17 @@ Only string literals are read. A variable or other expression is skipped, and a 
 
 The result cache analyses a file using a model again when the statements about the model's table in the migrations and the schema dumps change, a directory that starts matching a glob in `databaseMigrationsPath` or `squashedMigrationsPath` included. The tables referenced with `foreignIdFor()` count too, since they give these columns their type. Comments, formatting, `down()` methods, statements that only add or drop indexes and migrations of other tables analyse nothing again. A statement naming its table with a class constant counts for every table.
 
+The property types also describe the values that `pluck()`, `value()`, `valueOrFail()` and `soleValue()` read from a column, whether they are called on a builder, statically on the model or on a relation. Eloquent applies the model's casts and accessors to these values.
+
+```php
+User::query()->pluck('email');       // Collection<int, string>
+User::query()->pluck('email', 'id'); // Collection<array-key, string>
+User::value('email');                // string|null
+$user->posts()->soleValue('title');  // string
+```
+
+The column must be a literal name of a model property. Qualified names like `users.email`, aliases and raw expressions keep the previous `mixed` types. A method that a custom builder overrides keeps the return type it declares. The keys of `pluck()` stay `array-key` when a key column is given, because Eloquent does not cast them.
+
 ## Environment file
 
 Larastan boots your application and resolves services from its container, so the types of a file can depend on the environment file the application loads, for example when `APP_KEY` decides which services are registered. When that file (`$app->environmentFilePath()`) is created, changed or deleted, the result cache analyses the files again.
