@@ -77,6 +77,11 @@ class MacroMethodsClassReflectionExtension implements MethodsClassReflectionExte
         $found = $this->macroHelper->findMacro($classReflection, $methodName);
 
         if ($found) {
+            if ($found instanceof Macro && $found->requiresInstance() && $this->staticCallsUnbindMacros($classReflection)) {
+                // A static call would fail at runtime, so this is an instance method.
+                $found->setIsStatic(false);
+            }
+
             $this->methods[$classReflection->getName() . '-' . $methodName] = $found;
 
             return true;
@@ -106,9 +111,30 @@ class MacroMethodsClassReflectionExtension implements MethodsClassReflectionExte
 
     private function usesMacroableCall(ClassReflection $classReflection): bool
     {
+        return $this->isDeclaredByMacroable($classReflection, '__call');
+    }
+
+    /**
+     * Macroable::__callStatic() unbinds $this from a macro's closure before calling
+     * it, so on such a class a closure that uses $this only works on an instance.
+     * Facades keep their own __callStatic(), which forwards to an instance. Contracts
+     * resolved to a macroable class are only ever called on an instance.
+     */
+    private function staticCallsUnbindMacros(ClassReflection $classReflection): bool
+    {
+        if ($classReflection->isInterface()) {
+            return true;
+        }
+
+        return $classReflection->hasNativeMethod('__callStatic')
+            && $this->isDeclaredByMacroable($classReflection, '__callStatic');
+    }
+
+    private function isDeclaredByMacroable(ClassReflection $classReflection, string $methodName): bool
+    {
         $this->macroableFileName ??= $this->reflectionProvider->getClass(Macroable::class)->getFileName();
 
-        return $classReflection->getNativeReflection()->getMethod('__call')->getFileName() === $this->macroableFileName;
+        return $classReflection->getNativeReflection()->getMethod($methodName)->getFileName() === $this->macroableFileName;
     }
 
     private function forwardsCallsAfterMacros(ClassReflection $classReflection): bool
