@@ -27,21 +27,8 @@ final class EloquentBuilderMethodReflection implements MethodReflection
         Type|null $returnType = null,
         private bool $isVariadic = false,
         private bool $isForwardedQueryBuilderMethod = false,
-        private bool $isStatic = false,
     ) {
         $this->returnType = $returnType ?? new ObjectType(Builder::class);
-    }
-
-    /**
-     * The same method, called statically on a model: Model::__callStatic()
-     * forwards it to a new builder.
-     */
-    public function asStatic(): self
-    {
-        $method           = clone $this;
-        $method->isStatic = true;
-
-        return $method;
     }
 
     public function isForwardedQueryBuilderMethod(): bool
@@ -56,7 +43,7 @@ final class EloquentBuilderMethodReflection implements MethodReflection
 
     public function isStatic(): bool
     {
-        return $this->isStatic;
+        return false;
     }
 
     public function isPrivate(): bool
