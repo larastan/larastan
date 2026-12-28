@@ -29,11 +29,11 @@ final class SquashedMigrationHelper
     public function __construct(
         #[AutowiredParameter(ref: '%squashedMigrationsPath%')]
         private array $schemaPaths,
-        private FileHelper $fileHelper,
-        private MySqlDataTypeToPhpTypeConverter $converter,
-        private SqlParser $sqlParser,
+        private readonly FileHelper $fileHelper,
+        private readonly MySqlDataTypeToPhpTypeConverter $converter,
+        private readonly SqlParser $sqlParser,
         #[AutowiredParameter]
-        private bool $disableSchemaScan,
+        private readonly bool $disableSchemaScan,
     ) {
     }
 

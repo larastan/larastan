@@ -31,9 +31,9 @@ final class CollectExtension implements DynamicFunctionReturnTypeExtension
      * empty collection are inferred from how it is used, so the extension must not fix them.
      */
     public function __construct(
-        private CollectionHelper $collectionHelper,
+        private readonly CollectionHelper $collectionHelper,
         #[AutowiredParameter(ref: '%featureToggles.unresolvedTemplateArguments%')]
-        private bool $inferFromUsage,
+        private readonly bool $inferFromUsage,
     ) {
     }
 

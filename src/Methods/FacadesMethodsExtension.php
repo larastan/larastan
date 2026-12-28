@@ -28,7 +28,7 @@ final class FacadesMethodsExtension implements MethodsClassReflectionExtension
     /** @var array<class-string, object|null> */
     private array $facadeRoots = [];
 
-    public function __construct(private ReflectionProvider $reflectionProvider)
+    public function __construct(private readonly ReflectionProvider $reflectionProvider)
     {
     }
 

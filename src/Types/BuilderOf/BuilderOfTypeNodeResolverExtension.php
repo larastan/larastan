@@ -24,7 +24,7 @@ final class BuilderOfTypeNodeResolverExtension implements TypeNodeResolverExtens
 {
     private TypeNodeResolver $typeNodeResolver;
 
-    public function __construct(private BuilderHelper $builderHelper)
+    public function __construct(private readonly BuilderHelper $builderHelper)
     {
     }
 

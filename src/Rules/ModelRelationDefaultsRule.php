@@ -24,8 +24,8 @@ use function array_merge;
 final class ModelRelationDefaultsRule implements Rule
 {
     public function __construct(
-        private RelationExistenceHelper $relationExistenceHelper,
-        private InitializerExprTypeResolver $initializerExprTypeResolver,
+        private readonly RelationExistenceHelper $relationExistenceHelper,
+        private readonly InitializerExprTypeResolver $initializerExprTypeResolver,
     ) {
     }
 

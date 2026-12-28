@@ -17,16 +17,16 @@ use PHPStan\Type\Type;
 
 final class EloquentBuilderMethodReflection implements MethodReflection
 {
-    private Type $returnType;
+    private readonly Type $returnType;
 
     /** @param list<ParameterReflection> $parameters */
     public function __construct(
-        private string $methodName,
-        private ClassReflection $classReflection,
-        private array $parameters,
+        private readonly string $methodName,
+        private readonly ClassReflection $classReflection,
+        private readonly array $parameters,
         Type|null $returnType = null,
-        private bool $isVariadic = false,
-        private bool $isForwardedQueryBuilderMethod = false,
+        private readonly bool $isVariadic = false,
+        private readonly bool $isForwardedQueryBuilderMethod = false,
     ) {
         $this->returnType = $returnType ?? new ObjectType(Builder::class);
     }

@@ -24,8 +24,8 @@ use function in_array;
 final class EloquentBuilderExtension implements DynamicMethodReturnTypeExtension
 {
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
-        private CollectionHelper $collectionHelper,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly CollectionHelper $collectionHelper,
     ) {
     }
 

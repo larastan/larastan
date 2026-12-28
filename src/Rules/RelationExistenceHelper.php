@@ -26,7 +26,7 @@ use function strtolower;
 #[AutowiredService]
 final class RelationExistenceHelper
 {
-    public function __construct(private ModelRuleHelper $modelRuleHelper)
+    public function __construct(private readonly ModelRuleHelper $modelRuleHelper)
     {
     }
 

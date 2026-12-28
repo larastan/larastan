@@ -27,7 +27,7 @@ use function ltrim;
 #[Conditional(attribute: new AutowiredService(), if: '%checkOctaneCompatibility%')]
 class OctaneCompatibilityRule implements Rule
 {
-    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

@@ -25,7 +25,7 @@ use function in_array;
 #[Conditional(attribute: new AutowiredService(), if: '%checkConfigTypes%')]
 class ConfigRepositoryDynamicMethodReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    public function __construct(private ConfigHelper $configHelper)
+    public function __construct(private readonly ConfigHelper $configHelper)
     {
     }
 

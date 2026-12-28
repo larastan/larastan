@@ -18,7 +18,7 @@ use function count;
 #[AutowiredService]
 final class UsedViewFunctionCollector implements Collector
 {
-    public function __construct(private ReflectionProvider $reflectionProvider, private CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private readonly ReflectionProvider $reflectionProvider, private readonly CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

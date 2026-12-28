@@ -18,7 +18,7 @@ use PHPStan\Type\ObjectType;
 #[AutowiredService]
 final class UsedEmailSendViewCollector implements Collector
 {
-    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

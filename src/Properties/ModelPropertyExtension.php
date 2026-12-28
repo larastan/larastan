@@ -14,7 +14,7 @@ use PHPStan\Reflection\PropertyReflection;
 final class ModelPropertyExtension implements PropertiesClassReflectionExtension
 {
     public function __construct(
-        private ModelPropertyHelper $modelPropertyHelper,
+        private readonly ModelPropertyHelper $modelPropertyHelper,
     ) {
     }
 

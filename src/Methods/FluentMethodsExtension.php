@@ -22,7 +22,7 @@ use function str_starts_with;
 #[AutowiredService]
 class FluentMethodsExtension implements MethodsClassReflectionExtension
 {
-    public function __construct(private MacroHelper $macroHelper)
+    public function __construct(private readonly MacroHelper $macroHelper)
     {
     }
 

@@ -36,13 +36,13 @@ final class SchemaFingerprinter
     /** The statements whose table is not known from the syntax. They can change any table. */
     private const ANY_TABLE = '';
 
-    private NodeFinder $nodeFinder;
+    private readonly NodeFinder $nodeFinder;
 
     public function __construct(
-        private MigrationHelper $migrationHelper,
-        private SquashedMigrationHelper $squashedMigrationHelper,
+        private readonly MigrationHelper $migrationHelper,
+        private readonly SquashedMigrationHelper $squashedMigrationHelper,
         #[AutowiredParameter(ref: '@sqlParser')]
-        private SqlParser $sqlParser,
+        private readonly SqlParser $sqlParser,
     ) {
         $this->nodeFinder = new NodeFinder();
     }

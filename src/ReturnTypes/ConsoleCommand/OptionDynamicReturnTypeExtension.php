@@ -22,7 +22,7 @@ use function in_array;
 #[AutowiredService]
 class OptionDynamicReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    public function __construct(private ConsoleApplicationResolver $consoleApplicationResolver, private ConsoleApplicationHelper $consoleApplicationHelper)
+    public function __construct(private readonly ConsoleApplicationResolver $consoleApplicationResolver, private readonly ConsoleApplicationHelper $consoleApplicationHelper)
     {
     }
 

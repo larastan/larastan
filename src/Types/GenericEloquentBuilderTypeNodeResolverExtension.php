@@ -37,7 +37,7 @@ class GenericEloquentBuilderTypeNodeResolverExtension implements TypeNodeResolve
      */
     private array $classKind = [];
 
-    public function __construct(private ReflectionProvider $provider)
+    public function __construct(private readonly ReflectionProvider $provider)
     {
     }
 

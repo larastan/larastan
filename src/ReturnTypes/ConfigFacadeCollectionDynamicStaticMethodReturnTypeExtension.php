@@ -24,7 +24,7 @@ use function count;
 #[Conditional(attribute: new AutowiredService(), if: '%checkConfigTypes%')]
 class ConfigFacadeCollectionDynamicStaticMethodReturnTypeExtension implements DynamicStaticMethodReturnTypeExtension
 {
-    public function __construct(private ConfigHelper $configHelper)
+    public function __construct(private readonly ConfigHelper $configHelper)
     {
     }
 

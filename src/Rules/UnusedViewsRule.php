@@ -37,7 +37,7 @@ final class UnusedViewsRule implements Rule
     /** @var list<string>|null */
     private array|null $viewsUsedInOtherViews = null;
 
-    public function __construct(private UsedViewInAnotherViewCollector $usedViewInAnotherViewCollector, private ViewFileHelper $viewFileHelper)
+    public function __construct(private readonly UsedViewInAnotherViewCollector $usedViewInAnotherViewCollector, private readonly ViewFileHelper $viewFileHelper)
     {
     }
 

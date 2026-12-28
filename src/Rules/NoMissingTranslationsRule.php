@@ -42,11 +42,11 @@ final class NoMissingTranslationsRule implements Rule
 {
     /** @param string[] $translationDirectories */
     public function __construct(
-        private UsedTranslationViewCollector $usedTranslationViewCollector,
-        private ViewFileHelper $viewFileHelper,
-        private Filesystem $filesystem,
+        private readonly UsedTranslationViewCollector $usedTranslationViewCollector,
+        private readonly ViewFileHelper $viewFileHelper,
+        private readonly Filesystem $filesystem,
         #[AutowiredParameter]
-        private array $translationDirectories,
+        private readonly array $translationDirectories,
     ) {
     }
 

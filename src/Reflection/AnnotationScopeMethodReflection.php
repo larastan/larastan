@@ -19,7 +19,7 @@ final class AnnotationScopeMethodReflection implements MethodReflection
     private array|null $variants = null;
 
     /** @param  list<AnnotationScopeMethodParameterReflection> $parameters */
-    public function __construct(private string $name, private ClassReflection $declaringClass, private Type $returnType, private array $parameters, private bool $isStatic, private bool $isVariadic)
+    public function __construct(private readonly string $name, private readonly ClassReflection $declaringClass, private readonly Type $returnType, private readonly array $parameters, private readonly bool $isStatic, private readonly bool $isVariadic)
     {
     }
 

@@ -19,7 +19,7 @@ use function count;
 #[AutowiredService]
 class HasArgumentDynamicReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    public function __construct(private ConsoleApplicationResolver $consoleApplicationResolver)
+    public function __construct(private readonly ConsoleApplicationResolver $consoleApplicationResolver)
     {
     }
 

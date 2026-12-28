@@ -105,7 +105,7 @@ class NoUnnecessaryCollectionCallRule implements Rule
         array $onlyMethods,
         #[AutowiredParameter(ref: '%noUnnecessaryCollectionCallExcept%')]
         array $excludeMethods,
-        private CallArgumentsHelper $callArgumentsHelper,
+        private readonly CallArgumentsHelper $callArgumentsHelper,
     ) {
         $allMethods = array_merge(
             self::RISKY_METHODS,

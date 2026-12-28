@@ -124,16 +124,16 @@ final class ConfigParser
 
     /** @param list<non-empty-string> $configPaths */
     public function __construct(
-        private FileHelper $fileHelper,
+        private readonly FileHelper $fileHelper,
         #[AutowiredParameter(ref: '@currentPhpVersionRichParser')]
-        private Parser $parser,
-        private FileTypeMapper $fileTypeMapper,
-        private ScopeFactory $scopeFactory,
-        private NodeScopeResolver $nodeScopeResolver,
+        private readonly Parser $parser,
+        private readonly FileTypeMapper $fileTypeMapper,
+        private readonly ScopeFactory $scopeFactory,
+        private readonly NodeScopeResolver $nodeScopeResolver,
         #[AutowiredParameter(ref: '%configDirectories%')]
         array $configPaths,
         #[AutowiredParameter]
-        private bool $treatPhpDocTypesAsCertain,
+        private readonly bool $treatPhpDocTypesAsCertain,
     ) {
         foreach ($configPaths as $configPath) {
             $configPath = $this->fileHelper->absolutizePath($configPath);

@@ -18,7 +18,7 @@ use function array_slice;
 #[AutowiredService]
 final class UsedEmailAlternativeSyntaxViewCollector implements Collector
 {
-    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

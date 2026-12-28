@@ -41,10 +41,10 @@ final class MacroClosureBodyResolver
     private array $inProgress = [];
 
     public function __construct(
-        private ScopeFactory $scopeFactory,
+        private readonly ScopeFactory $scopeFactory,
         #[AutowiredParameter(ref: '@cachedRichParser')]
-        private Parser $parser,
-        private ReflectionProvider $reflectionProvider,
+        private readonly Parser $parser,
+        private readonly ReflectionProvider $reflectionProvider,
     ) {
     }
 

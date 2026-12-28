@@ -36,7 +36,7 @@ use function count;
 #[AutowiredService]
 class GenericEloquentCollectionTypeNodeResolverExtension implements TypeNodeResolverExtension
 {
-    public function __construct(private TypeNodeResolver $typeNodeResolver)
+    public function __construct(private readonly TypeNodeResolver $typeNodeResolver)
     {
     }
 

@@ -29,7 +29,7 @@ use function sprintf;
 #[Conditional(attribute: new AutowiredService(), if: '%noImplicitQueryBuilderCall%')]
 class NoImplicitQueryBuilderCallRule implements MultipleNodeTypesRule
 {
-    public function __construct(private ModelForwardsCallsExtension $modelForwardsCallsExtension)
+    public function __construct(private readonly ModelForwardsCallsExtension $modelForwardsCallsExtension)
     {
     }
 

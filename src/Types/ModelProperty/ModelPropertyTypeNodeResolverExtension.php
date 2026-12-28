@@ -32,8 +32,8 @@ final class ModelPropertyTypeNodeResolverExtension implements TypeNodeResolverEx
         protected TypeNodeResolver $baseResolver,
         #[AutowiredParameter(ref: '%checkModelProperties%')]
         protected bool $active,
-        private ModelPropertyHelper $modelPropertyHelper,
-        private ReflectionProvider $reflectionProvider,
+        private readonly ModelPropertyHelper $modelPropertyHelper,
+        private readonly ReflectionProvider $reflectionProvider,
     ) {
     }
 

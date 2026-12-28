@@ -31,7 +31,7 @@ class DynamicWithMethodsExtension implements MethodsClassReflectionExtension
         ViewContract::class,
     ];
 
-    public function __construct(private MacroHelper $macroHelper)
+    public function __construct(private readonly MacroHelper $macroHelper)
     {
     }
 

@@ -35,11 +35,11 @@ final class DynamicRelationHelper
     private array|null $registeredResolvers = null;
 
     public function __construct(
-        private MacroClosureBodyResolver $closureBodyResolver,
-        private ClosureTypeFactory $closureTypeFactory,
-        private DeclarationDependencyTracker $declarationDependencyTracker,
+        private readonly MacroClosureBodyResolver $closureBodyResolver,
+        private readonly ClosureTypeFactory $closureTypeFactory,
+        private readonly DeclarationDependencyTracker $declarationDependencyTracker,
         #[AutowiredParameter]
-        private bool $resolveDynamicRelations = false,
+        private readonly bool $resolveDynamicRelations = false,
     ) {
     }
 

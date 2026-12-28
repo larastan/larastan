@@ -20,7 +20,7 @@ use PHPStan\Type\StaticType;
 #[AutowiredService]
 class QueryBuilderMethodsExtension implements MethodsClassReflectionExtension
 {
-    public function __construct(private MacroHelper $macroHelper, private BuilderHelper $builderHelper)
+    public function __construct(private readonly MacroHelper $macroHelper, private readonly BuilderHelper $builderHelper)
     {
     }
 

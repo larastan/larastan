@@ -54,9 +54,9 @@ final class SchemaAggregator
 
     /** @param array<string, SchemaTable> $tables */
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
-        private InitializerExprTypeResolver $initializerExprTypeResolver,
-        private SqlParser $sqlParser,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly InitializerExprTypeResolver $initializerExprTypeResolver,
+        private readonly SqlParser $sqlParser,
         public array $tables = [],
     ) {
         $this->mySqlDataTypeToPhpTypeConverter = new MySqlDataTypeToPhpTypeConverter();

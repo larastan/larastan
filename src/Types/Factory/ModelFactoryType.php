@@ -11,7 +11,7 @@ use PHPStan\Type\Type;
 
 class ModelFactoryType extends ObjectType
 {
-    private TrinaryLogic $isSingleModel;
+    private readonly TrinaryLogic $isSingleModel;
 
     public function __construct(
         string $className,
