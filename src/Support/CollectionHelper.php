@@ -121,7 +121,7 @@ final class CollectionHelper
         foreach ($classReflections as $classReflection) {
             $attributes = array_values(array_filter(
                 $classReflection->getNativeReflection()->getAttributes(),
-                static fn ($attribute) => $attribute->getName() === 'Illuminate\Database\Eloquent\Attributes\CollectedBy',
+                static fn ($attribute): bool => $attribute->getName() === 'Illuminate\Database\Eloquent\Attributes\CollectedBy',
             ));
             $expr       = ($attributes[0] ?? null)?->getArgumentsExpressions()[0] ?? null;
 

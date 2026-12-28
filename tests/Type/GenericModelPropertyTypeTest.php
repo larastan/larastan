@@ -72,7 +72,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
     public static function dataIsSuperTypeOf(): iterable
     {
         yield 'existing column' => [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new ConstantStringType('email'),
             ],
@@ -80,7 +80,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield 'unknown column' => [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new ConstantStringType('foo'),
             ],
@@ -88,7 +88,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield 'arbitrary string' => [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new StringType(),
             ],
@@ -96,7 +96,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield 'non-empty string' => [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 TypeCombinator::intersect(new StringType(), new AccessoryNonEmptyStringType()),
             ],
@@ -104,7 +104,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield 'integer' => [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new IntegerType(),
             ],
@@ -162,7 +162,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
     public static function dataUnion(): iterable
     {
         yield [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new GenericModelPropertyType(new ObjectType(Account::class), $container->getByType(ModelPropertyHelper::class)),
             ],
@@ -171,7 +171,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new StringType(),
             ],
@@ -180,7 +180,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new ConstantStringType('email'),
             ],
@@ -223,7 +223,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
     public static function dataIntersect(): iterable
     {
         yield [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new GenericModelPropertyType(new ObjectType(Account::class), $container->getByType(ModelPropertyHelper::class)),
             ],
@@ -232,7 +232,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new StringType(),
             ],
@@ -241,7 +241,7 @@ class GenericModelPropertyTypeTest extends PHPStanTestCase
         ];
 
         yield [
-            static fn ($container) => [
+            static fn ($container): array => [
                 new GenericModelPropertyType(new ObjectType(User::class), $container->getByType(ModelPropertyHelper::class)),
                 new ConstantStringType('email'),
             ],

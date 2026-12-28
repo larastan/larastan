@@ -61,7 +61,7 @@ class NoPublicModelScopeAndAccessorRule implements Rule
                     ->identifier('larastan.noPublicModelScopeMethod')
                     ->line($node->getStartLine())
                     ->file($scope->getFile())
-                    ->fixNode($node->getOriginalNode(), static function (Node $node) {
+                    ->fixNode($node->getOriginalNode(), static function (Node $node): Node {
                         $node->flags &= ~Modifiers::PUBLIC;
                         $node->flags &= ~Modifiers::PRIVATE;
                         $node->flags |= Modifiers::PROTECTED;
@@ -85,7 +85,7 @@ class NoPublicModelScopeAndAccessorRule implements Rule
                     ->identifier('larastan.noPublicModelAccessorMethod')
                     ->line($node->getStartLine())
                     ->file($scope->getFile())
-                    ->fixNode($node->getOriginalNode(), static function (Node $node) {
+                    ->fixNode($node->getOriginalNode(), static function (Node $node): Node {
                         $node->flags &= ~Modifiers::PUBLIC;
                         $node->flags &= ~Modifiers::PRIVATE;
                         $node->flags |= Modifiers::PROTECTED;

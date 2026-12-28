@@ -7,6 +7,7 @@ namespace Larastan\Larastan\Rules;
 use Illuminate\Database\Eloquent\Model;
 use Larastan\Larastan\Properties\ModelPropertyHelper;
 use PhpParser\Node;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Property;
@@ -64,7 +65,7 @@ class ModelAppendsRule implements Rule
 
         $appends = $value->items;
 
-        return array_reduce($appends, function ($errors, $appended) use ($classReflection, $scope) {
+        return array_reduce($appends, function (array $errors, ArrayItem $appended) use ($classReflection, $scope) {
             if (! $appended->value instanceof String_) {
                 return $errors;
             }

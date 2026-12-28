@@ -44,7 +44,7 @@ final class FacadesMethodsExtension implements MethodsClassReflectionExtension
             return $this->cache[$key] !== false;
         }
 
-        $result = RecursionGuard::run($key, function () use ($classReflection, $methodName, $key) {
+        $result = RecursionGuard::run($key, function () use ($classReflection, $methodName, $key): bool {
             if (ReflectionHelper::hasMethodTag($classReflection, $methodName)) {
                 return false;
             }

@@ -400,7 +400,7 @@ class BuilderHelper
         foreach ($classReflections as $classReflection) {
             $attributes = array_values(array_filter(
                 $classReflection->getNativeReflection()->getAttributes(),
-                static fn ($attribute) => $attribute->getName() === 'Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder',
+                static fn ($attribute): bool => $attribute->getName() === 'Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder',
             ));
 
             if ($attributes === []) {

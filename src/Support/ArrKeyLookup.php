@@ -54,7 +54,7 @@ final class ArrKeyLookup
 
             $results[] = $literal[0]->yes() || ! str_contains($value, '.')
                 ? [$literal]
-                : [$literal, self::lookup($scope, $array, array_map(static fn ($segment) => new String_($segment), explode('.', $value)))];
+                : [$literal, self::lookup($scope, $array, array_map(static fn ($segment): String_ => new String_($segment), explode('.', $value)))];
         }
 
         return $results;

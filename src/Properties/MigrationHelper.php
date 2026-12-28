@@ -73,7 +73,7 @@ class MigrationHelper
      */
     public function parseMigrationFiles(array $files): iterable
     {
-        uasort($files, static function (SplFileInfo $a, SplFileInfo $b) {
+        uasort($files, static function (SplFileInfo $a, SplFileInfo $b): int {
             return $a->getFilename() <=> $b->getFilename();
         });
 
