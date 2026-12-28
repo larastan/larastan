@@ -97,10 +97,10 @@ class BuilderHelper
     private array $builderNameCache = [];
 
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
+        private readonly ReflectionProvider $reflectionProvider,
         #[AutowiredParameter(ref: '%checkModelProperties%')]
-        private bool $checkProperties,
-        private MacroHelper $macroHelper,
+        private readonly bool $checkProperties,
+        private readonly MacroHelper $macroHelper,
     ) {
     }
 

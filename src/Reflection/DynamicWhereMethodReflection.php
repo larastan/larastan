@@ -16,7 +16,7 @@ use PHPStan\Type\Type;
 
 final class DynamicWhereMethodReflection implements Reflection\MethodReflection
 {
-    public function __construct(private Reflection\ClassReflection $classReflection, private string $methodName)
+    public function __construct(private readonly Reflection\ClassReflection $classReflection, private readonly string $methodName)
     {
     }
 

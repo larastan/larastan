@@ -41,7 +41,7 @@ final class Macro implements MethodReflection
         'validateWithBag' => ValidationException::class,
     ];
 
-    public function __construct(private ClassReflection $classReflection, private string $methodName, private ClosureType $closureType)
+    public function __construct(private readonly ClassReflection $classReflection, private readonly string $methodName, private readonly ClosureType $closureType)
     {
     }
 

@@ -21,7 +21,7 @@ use function count;
 #[AutowiredService]
 final class HigherOrderCollectionProxyExtension implements MethodsClassReflectionExtension
 {
-    public function __construct(private HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
+    public function __construct(private readonly HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
     {
     }
 
@@ -57,7 +57,7 @@ final class HigherOrderCollectionProxyExtension implements MethodsClassReflectio
 
         return new class ($classReflection, $methodName, $modelMethodReflection, $returnType) implements MethodReflection
         {
-            public function __construct(private ClassReflection $classReflection, private string $methodName, private MethodReflection $modelMethodReflection, private Type\Type $returnType)
+            public function __construct(private readonly ClassReflection $classReflection, private readonly string $methodName, private readonly MethodReflection $modelMethodReflection, private readonly Type\Type $returnType)
             {
             }
 

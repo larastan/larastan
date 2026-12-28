@@ -18,7 +18,7 @@ use function in_array;
 #[AutowiredService]
 final class UsedTranslationFacadeCollector implements Collector
 {
-    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

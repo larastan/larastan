@@ -31,7 +31,7 @@ use function str_starts_with;
 #[AutowiredService]
 class OptionalMethodsExtension implements MethodsClassReflectionExtension
 {
-    public function __construct(private MacroHelper $macroHelper)
+    public function __construct(private readonly MacroHelper $macroHelper)
     {
     }
 

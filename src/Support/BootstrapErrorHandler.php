@@ -40,8 +40,8 @@ final class BootstrapErrorHandler
     private const FRAMEWORK_TITLE = 'Laravel framework bootstrap failed';
 
     public function __construct(
-        private OutputInterface|null $output = null,
-        private bool|null $decorated = null,
+        private readonly OutputInterface|null $output = null,
+        private readonly bool|null $decorated = null,
     ) {
     }
 

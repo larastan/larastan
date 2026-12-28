@@ -20,7 +20,7 @@ use function count;
 #[Conditional(attribute: new AutowiredService(), if: '%checkConfigTypes%')]
 class ConfigFunctionDynamicFunctionReturnTypeExtension implements DynamicFunctionReturnTypeExtension
 {
-    public function __construct(private ConfigHelper $configHelper)
+    public function __construct(private readonly ConfigHelper $configHelper)
     {
     }
 

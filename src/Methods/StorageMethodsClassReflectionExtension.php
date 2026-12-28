@@ -18,7 +18,7 @@ use PHPStan\Reflection\ReflectionProvider;
 #[AutowiredService]
 class StorageMethodsClassReflectionExtension implements MethodsClassReflectionExtension
 {
-    public function __construct(private ReflectionProvider $reflectionProvider)
+    public function __construct(private readonly ReflectionProvider $reflectionProvider)
     {
     }
 

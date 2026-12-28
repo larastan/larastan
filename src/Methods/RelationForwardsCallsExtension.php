@@ -30,9 +30,9 @@ final class RelationForwardsCallsExtension implements MethodsClassReflectionExte
     private array $cache = [];
 
     public function __construct(
-        private BuilderHelper $builderHelper,
-        private ReflectionProvider $reflectionProvider,
-        private MacroHelper $macroHelper,
+        private readonly BuilderHelper $builderHelper,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly MacroHelper $macroHelper,
     ) {
     }
 

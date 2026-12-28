@@ -25,7 +25,7 @@ use function count;
 #[AutowiredService]
 final class ConsoleApplicationHelper
 {
-    public function __construct(private ConsoleApplicationResolver $consoleApplicationResolver)
+    public function __construct(private readonly ConsoleApplicationResolver $consoleApplicationResolver)
     {
     }
 

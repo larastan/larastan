@@ -32,7 +32,7 @@ use function array_values;
 #[AutowiredService]
 final class CallArgumentsHelper
 {
-    public function __construct(private ReflectionProvider $reflectionProvider)
+    public function __construct(private readonly ReflectionProvider $reflectionProvider)
     {
     }
 

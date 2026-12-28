@@ -36,10 +36,10 @@ use function in_array;
 final class ModelDynamicStaticMethodReturnTypeExtension implements DynamicStaticMethodReturnTypeExtension
 {
     public function __construct(
-        private BuilderHelper $builderHelper,
-        private CollectionHelper $collectionHelper,
-        private ReflectionProvider $reflectionProvider,
-        private EloquentBuilderColumnValueExtension $columnValueExtension,
+        private readonly BuilderHelper $builderHelper,
+        private readonly CollectionHelper $collectionHelper,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly EloquentBuilderColumnValueExtension $columnValueExtension,
     ) {
     }
 

@@ -33,7 +33,7 @@ final class EloquentBuilderForwardsCallsExtension implements MethodsClassReflect
     /** @var array<string, MethodReflection|null> */
     private array $cache = [];
 
-    public function __construct(private BuilderHelper $builderHelper, private ReflectionProvider $reflectionProvider)
+    public function __construct(private readonly BuilderHelper $builderHelper, private readonly ReflectionProvider $reflectionProvider)
     {
     }
 

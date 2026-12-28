@@ -21,7 +21,7 @@ use function count;
 #[AutowiredService]
 class HigherOrderCollectionProxyHelper
 {
-    public function __construct(private ReflectionProvider $reflectionProvider)
+    public function __construct(private readonly ReflectionProvider $reflectionProvider)
     {
     }
 

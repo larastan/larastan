@@ -17,7 +17,7 @@ use PHPStan\Type;
 #[AutowiredService]
 final class HigherOrderCollectionProxyPropertyExtension implements PropertiesClassReflectionExtension
 {
-    public function __construct(private HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
+    public function __construct(private readonly HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
     {
     }
 
@@ -53,7 +53,7 @@ final class HigherOrderCollectionProxyPropertyExtension implements PropertiesCla
 
         return new class ($classReflection, $returnType) implements PropertyReflection
         {
-            public function __construct(private ClassReflection $classReflection, private Type\Type $returnType)
+            public function __construct(private readonly ClassReflection $classReflection, private readonly Type\Type $returnType)
             {
             }
 

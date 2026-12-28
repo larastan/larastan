@@ -74,12 +74,12 @@ class ModelCastHelper
     private array $modelCasts = [];
 
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
+        private readonly ReflectionProvider $reflectionProvider,
         #[AutowiredParameter(ref: '@currentPhpVersionSimpleDirectParser')]
-        private Parser $parser,
+        private readonly Parser $parser,
         #[AutowiredParameter]
-        private bool $parseModelCastsMethod,
-        private ScopeFactory $scopeFactory,
+        private readonly bool $parseModelCastsMethod,
+        private readonly ScopeFactory $scopeFactory,
     ) {
     }
 

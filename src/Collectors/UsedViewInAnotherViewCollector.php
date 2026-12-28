@@ -29,7 +29,7 @@ final class UsedViewInAnotherViewCollector
      */
     private const COMPONENT_TAG_REGEX = '/<\/?x-([a-zA-Z0-9][a-zA-Z0-9._-]*)/';
 
-    public function __construct(private ViewParser $viewParser, private ViewFileHelper $viewFileHelper)
+    public function __construct(private readonly ViewParser $viewParser, private readonly ViewFileHelper $viewFileHelper)
     {
     }
 

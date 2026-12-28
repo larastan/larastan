@@ -19,7 +19,7 @@ use function count;
 #[AutowiredService]
 final class ConfigHelper
 {
-    public function __construct(private ConfigParser $configParser)
+    public function __construct(private readonly ConfigParser $configParser)
     {
     }
 

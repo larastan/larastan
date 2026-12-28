@@ -46,9 +46,9 @@ final class MigrationCache
 
     public function __construct(
         #[AutowiredParameter(ref: '%tmpDir%')]
-        private string $cacheDirectory,
+        private readonly string $cacheDirectory,
         #[AutowiredParameter(ref: '%enableMigrationCache%')]
-        private bool $enabled = false,
+        private readonly bool $enabled = false,
     ) {
     }
 

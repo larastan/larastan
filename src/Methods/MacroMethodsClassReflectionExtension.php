@@ -54,7 +54,7 @@ class MacroMethodsClassReflectionExtension implements MethodsClassReflectionExte
 
     private string|null $macroableFileName = null;
 
-    public function __construct(private MacroHelper $macroHelper, private ReflectionProvider $reflectionProvider)
+    public function __construct(private readonly MacroHelper $macroHelper, private readonly ReflectionProvider $reflectionProvider)
     {
     }
 

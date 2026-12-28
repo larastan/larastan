@@ -52,12 +52,12 @@ class ModelPropertyHelper
     private GenericObjectType|null $genericAttributeType = null;
 
     public function __construct(
-        private TypeStringResolver $stringResolver,
-        private MigrationHelper $migrationHelper,
-        private SquashedMigrationHelper $squashedMigrationHelper,
-        private ModelCastHelper $modelCastHelper,
-        private MigrationCache $migrationCache,
-        private DeclarationDependencyTracker $declarationDependencyTracker,
+        private readonly TypeStringResolver $stringResolver,
+        private readonly MigrationHelper $migrationHelper,
+        private readonly SquashedMigrationHelper $squashedMigrationHelper,
+        private readonly ModelCastHelper $modelCastHelper,
+        private readonly MigrationCache $migrationCache,
+        private readonly DeclarationDependencyTracker $declarationDependencyTracker,
     ) {
     }
 

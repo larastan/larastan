@@ -22,7 +22,7 @@ class AppExtension implements DynamicFunctionReturnTypeExtension
     private ObjectType|null $applicationType = null;
 
     public function __construct(
-        private AppMakeHelper $appMakeHelper,
+        private readonly AppMakeHelper $appMakeHelper,
     ) {
     }
 

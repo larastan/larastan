@@ -28,7 +28,7 @@ final class CollectionOfTypeNodeResolverExtension implements TypeNodeResolverExt
     private TypeNodeResolver $typeNodeResolver;
 
     public function __construct(
-        private CollectionHelper $collectionHelper,
+        private readonly CollectionHelper $collectionHelper,
     ) {
     }
 

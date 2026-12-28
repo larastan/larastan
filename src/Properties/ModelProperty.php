@@ -11,7 +11,7 @@ use PHPStan\Type\Type;
 
 class ModelProperty implements PropertyReflection
 {
-    public function __construct(private ClassReflection $declaringClass, private Type $readableType, private Type $writableType, private bool $writeable = true)
+    public function __construct(private readonly ClassReflection $declaringClass, private readonly Type $readableType, private readonly Type $writableType, private readonly bool $writeable = true)
     {
     }
 

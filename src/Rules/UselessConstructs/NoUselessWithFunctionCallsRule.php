@@ -20,7 +20,7 @@ use function strtolower;
 #[AutowiredService]
 class NoUselessWithFunctionCallsRule implements Rule
 {
-    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

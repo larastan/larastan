@@ -31,9 +31,9 @@ use function str_contains;
 class GenericModelPropertyType extends StringType
 {
     public function __construct(
-        private Type $type,
-        private ModelPropertyHelper $modelPropertyHelper,
-        private ClassReflection|null $declaringClass = null,
+        private readonly Type $type,
+        private readonly ModelPropertyHelper $modelPropertyHelper,
+        private readonly ClassReflection|null $declaringClass = null,
     ) {
         parent::__construct();
     }

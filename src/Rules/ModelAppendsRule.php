@@ -34,7 +34,7 @@ use function sprintf;
 class ModelAppendsRule implements Rule
 {
     public function __construct(
-        private ModelPropertyHelper $modelPropertyHelper,
+        private readonly ModelPropertyHelper $modelPropertyHelper,
     ) {
     }
 

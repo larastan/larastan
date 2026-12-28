@@ -27,9 +27,9 @@ use function in_array;
 final class RelationCollectionExtension implements DynamicMethodReturnTypeExtension
 {
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
-        private CollectionHelper $collectionHelper,
-        private EloquentBuilderColumnValueExtension $columnValueExtension,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly CollectionHelper $collectionHelper,
+        private readonly EloquentBuilderColumnValueExtension $columnValueExtension,
     ) {
     }
 

@@ -9,7 +9,7 @@ use ReflectionNamedType;
 /** @internal */
 final class ReflectionTypeContainer extends ReflectionNamedType
 {
-    public function __construct(private string $type)
+    public function __construct(private readonly string $type)
     {
     }
 

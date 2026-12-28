@@ -22,7 +22,7 @@ use function sprintf;
 #[AutowiredService]
 final class UndefinedArgumentOrOptionRule implements Rule
 {
-    public function __construct(private ConsoleApplicationResolver $consoleApplicationResolver)
+    public function __construct(private readonly ConsoleApplicationResolver $consoleApplicationResolver)
     {
     }
 

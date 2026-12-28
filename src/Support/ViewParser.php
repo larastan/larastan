@@ -20,7 +20,7 @@ final class ViewParser
 
     public function __construct(
         #[AutowiredParameter(ref: '@currentPhpVersionSimpleDirectParser')]
-        private Parser $parser,
+        private readonly Parser $parser,
     ) {
     }
 

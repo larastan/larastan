@@ -26,7 +26,7 @@ use function strtolower;
 #[AutowiredService]
 class RelationExistenceRule implements MultipleNodeTypesRule
 {
-    public function __construct(private RelationExistenceHelper $relationExistenceHelper, private CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private readonly RelationExistenceHelper $relationExistenceHelper, private readonly CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

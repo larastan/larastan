@@ -45,9 +45,9 @@ use function version_compare;
 final class CollectionHelper
 {
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
+        private readonly ReflectionProvider $reflectionProvider,
         #[AutowiredParameter]
-        private bool $pivotTypesInCollections = false,
+        private readonly bool $pivotTypesInCollections = false,
     ) {
     }
 

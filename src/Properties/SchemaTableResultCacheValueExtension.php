@@ -40,13 +40,13 @@ final class SchemaTableResultCacheValueExtension implements ResultCacheValueExte
     /** @var array<string, array<string, list<string>>> */
     private array $fingerprints = [];
 
-    private string $workingDirectory;
+    private readonly string $workingDirectory;
 
     public function __construct(
-        private MigrationHelper $migrationHelper,
-        private SquashedMigrationHelper $squashedMigrationHelper,
-        private SchemaFingerprinter $schemaFingerprinter,
-        private FileHelper $fileHelper,
+        private readonly MigrationHelper $migrationHelper,
+        private readonly SquashedMigrationHelper $squashedMigrationHelper,
+        private readonly SchemaFingerprinter $schemaFingerprinter,
+        private readonly FileHelper $fileHelper,
         #[AutowiredParameter(ref: '%currentWorkingDirectory%')]
         string $workingDirectory,
     ) {

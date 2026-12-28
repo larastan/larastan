@@ -32,9 +32,9 @@ use function ucfirst;
 class CheckDispatchArgumentTypesCompatibleWithClassConstructorRule implements Rule
 {
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
-        private FunctionCallParametersCheck $check,
-        private string $dispatchableClass,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly FunctionCallParametersCheck $check,
+        private readonly string $dispatchableClass,
     ) {
     }
 

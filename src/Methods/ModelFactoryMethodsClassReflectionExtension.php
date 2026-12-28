@@ -29,8 +29,8 @@ use function array_key_exists;
 class ModelFactoryMethodsClassReflectionExtension implements MethodsClassReflectionExtension
 {
     public function __construct(
-        private ReflectionProvider $reflectionProvider,
-        private MacroHelper $macroHelper,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly MacroHelper $macroHelper,
     ) {
     }
 
@@ -86,7 +86,7 @@ class ModelFactoryMethodsClassReflectionExtension implements MethodsClassReflect
 
         return new class ($classReflection, $methodName) implements MethodReflection
         {
-            public function __construct(private ClassReflection $classReflection, private string $methodName)
+            public function __construct(private readonly ClassReflection $classReflection, private readonly string $methodName)
             {
             }
 

@@ -29,18 +29,18 @@ class MigrationHelper
 {
     public function __construct(
         #[AutowiredParameter(ref: '@migrationsParser')]
-        private Parser $parser,
+        private readonly Parser $parser,
         /** @var string[] */
         #[AutowiredParameter(ref: '%databaseMigrationsPath%')]
         private array $databaseMigrationPath,
-        private FileHelper $fileHelper,
+        private readonly FileHelper $fileHelper,
         #[AutowiredParameter]
-        private bool $disableMigrationScan,
+        private readonly bool $disableMigrationScan,
         #[AutowiredParameter(ref: '@reflectionProvider')]
-        private ReflectionProvider $reflectionProvider,
-        private InitializerExprTypeResolver $initializerExprTypeResolver,
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly InitializerExprTypeResolver $initializerExprTypeResolver,
         #[AutowiredParameter(ref: '@sqlParser')]
-        private SqlParser $sqlParser,
+        private readonly SqlParser $sqlParser,
     ) {
     }
 

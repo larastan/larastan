@@ -16,9 +16,9 @@ final class DynamicMethodReflection implements MethodReflection
 {
     /** @param list<ParametersAcceptor> $variants */
     public function __construct(
-        private ClassReflection $classReflection,
-        private string $methodName,
-        private array $variants,
+        private readonly ClassReflection $classReflection,
+        private readonly string $methodName,
+        private readonly array $variants,
     ) {
     }
 

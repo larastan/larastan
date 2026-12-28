@@ -13,7 +13,7 @@ use PHPStan\Type\Type;
 
 class StaticMethodReflection implements MethodReflection
 {
-    public function __construct(private MethodReflection $methodReflection)
+    public function __construct(private readonly MethodReflection $methodReflection)
     {
     }
 

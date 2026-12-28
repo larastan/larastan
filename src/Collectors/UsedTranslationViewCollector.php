@@ -44,7 +44,7 @@ final class UsedTranslationViewCollector
     /mix
     REGEXP;
 
-    public function __construct(private ViewParser $viewParser, private ViewFileHelper $viewFileHelper)
+    public function __construct(private readonly ViewParser $viewParser, private readonly ViewFileHelper $viewFileHelper)
     {
     }
 

@@ -51,7 +51,7 @@ final class ModelForwardsCallsExtension implements MethodsClassReflectionExtensi
     /** @var array<string, MethodReflection|null> */
     private array $cache = [];
 
-    public function __construct(private BuilderHelper $builderHelper, private ReflectionProvider $reflectionProvider, private EloquentBuilderForwardsCallsExtension $eloquentBuilderForwardsCallsExtension, private DynamicRelationHelper $dynamicRelationHelper)
+    public function __construct(private readonly BuilderHelper $builderHelper, private readonly ReflectionProvider $reflectionProvider, private readonly EloquentBuilderForwardsCallsExtension $eloquentBuilderForwardsCallsExtension, private readonly DynamicRelationHelper $dynamicRelationHelper)
     {
     }
 
@@ -97,11 +97,11 @@ final class ModelForwardsCallsExtension implements MethodsClassReflectionExtensi
 
             return new class ($classReflection, $methodName, $methodReflection) implements MethodReflection
             {
-                private ClassReflection $classReflection;
+                private readonly ClassReflection $classReflection;
 
-                private string $methodName;
+                private readonly string $methodName;
 
-                private MethodReflection $methodReflection;
+                private readonly MethodReflection $methodReflection;
 
                 public function __construct(ClassReflection $classReflection, string $methodName, MethodReflection $methodReflection)
                 {
