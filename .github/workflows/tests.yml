@@ -58,7 +58,10 @@ jobs:
 
       - name: "Install lowest dependencies from composer.json"
         if: "matrix.dependencies == 'lowest'"
-        run: "composer update --with='laravel/framework:${{ matrix.laravel }}' --no-interaction --no-progress --prefer-lowest"
+        # PHPStan needs array_last() on PHP < 8.5, which the polyfill added in 1.33.
+        run: >-
+          composer update --with='laravel/framework:${{ matrix.laravel }}'
+          --with='symfony/polyfill-php85:>=1.33' --no-interaction --no-progress --prefer-lowest
 
       - name: "Install highest dependencies from composer.json"
         if: "matrix.dependencies == 'highest'"
