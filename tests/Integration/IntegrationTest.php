@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Throwable;
 
 use function count;
+use function dirname;
 use function implode;
 use function Orchestra\Testbench\laravel_version_compare;
 use function sprintf;
@@ -682,7 +683,7 @@ class IntegrationTest extends PHPStanTestCase
     public static function getAdditionalConfigFiles(): array
     {
         return [
-            __DIR__ . '/../Type/data/config-check-model-properties.neon',
+            dirname(__DIR__) . '/Type/data/config-check-model-properties.neon',
         ];
     }
 }

@@ -8,6 +8,8 @@ use Generator;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function dirname;
+
 class DynamicRelationsTest extends TypeInferenceTestCase
 {
     public static function dataFileAsserts(): Generator
@@ -28,8 +30,8 @@ class DynamicRelationsTest extends TypeInferenceTestCase
     public static function getAdditionalConfigFiles(): array
     {
         return [
-            __DIR__ . '/../phpstan-tests.neon',
-            __DIR__ . '/data/config-dynamic-relations.neon',
+            dirname(__DIR__) . '/phpstan-tests.neon',
+            dirname(__DIR__) . '/Type/data/config-dynamic-relations.neon',
         ];
     }
 }

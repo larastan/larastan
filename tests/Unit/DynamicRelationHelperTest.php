@@ -20,6 +20,8 @@ use PHPStan\Testing\PHPStanTestCase;
 use PHPStan\Type\ClosureTypeFactory;
 use PHPUnit\Framework\Attributes\Test;
 
+use function dirname;
+
 class DynamicRelationHelperTest extends PHPStanTestCase
 {
     #[Test]
@@ -85,8 +87,8 @@ class DynamicRelationHelperTest extends PHPStanTestCase
     public static function getAdditionalConfigFiles(): array
     {
         return [
-            __DIR__ . '/../phpstan-tests.neon',
-            __DIR__ . '/../Type/data/config-dynamic-relations.neon',
+            dirname(__DIR__) . '/phpstan-tests.neon',
+            dirname(__DIR__) . '/Type/data/config-dynamic-relations.neon',
         ];
     }
 }

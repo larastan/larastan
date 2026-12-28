@@ -16,6 +16,8 @@ use PHPStan\Rules\Methods\CallMethodsRule;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
+use function dirname;
+
 class ModelPropertyTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
     #[Test]
@@ -50,6 +52,6 @@ class ModelPropertyTypeNodeResolverExtensionTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../Type/data/config-check-model-properties.neon'];
+        return [dirname(__DIR__) . '/Type/data/config-check-model-properties.neon'];
     }
 }
