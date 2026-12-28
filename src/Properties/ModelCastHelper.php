@@ -204,7 +204,7 @@ class ModelCastHelper
             $methodReflection = $classReflection->getNativeMethod('set');
             $parameters       = $methodReflection->getVariants()[0]->getParameters();
 
-            $valueParameter = Arr::first($parameters, static fn (ParameterReflection $parameterReflection) => $parameterReflection->getName() === 'value');
+            $valueParameter = Arr::first($parameters, static fn (ParameterReflection $parameterReflection): bool => $parameterReflection->getName() === 'value');
 
             if ($valueParameter) {
                 return $valueParameter->getType();

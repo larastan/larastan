@@ -152,7 +152,7 @@ class ApplicationResolverTest extends TestCase
         try {
             self::assertNotFalse(file_put_contents($firstPath, '<?php return ["providers" => []];'));
             $lock->start();
-            self::assertTrue($lock->waitUntil(static fn ($type, $output) => str_contains($output, 'READY')));
+            self::assertTrue($lock->waitUntil(static fn ($type, $output): bool => str_contains($output, 'READY')));
 
             set_error_handler(static function (int $severity, string $message): never {
                 throw new ErrorException($message, 0, $severity);
@@ -200,7 +200,7 @@ class ApplicationResolverTest extends TestCase
         $process->setInput($input);
         $process->start();
         self::assertTrue(
-            $process->waitUntil(static fn ($type, $output) => str_contains($output, 'MANIFEST:')),
+            $process->waitUntil(static fn ($type, $output): bool => str_contains($output, 'MANIFEST:')),
             $process->getErrorOutput(),
         );
 
@@ -213,7 +213,7 @@ class ApplicationResolverTest extends TestCase
     {
         $input->write("SPAWN\n");
         self::assertTrue(
-            $worker->waitUntil(static fn ($type, $output) => str_contains($output, 'CHILD:')),
+            $worker->waitUntil(static fn ($type, $output): bool => str_contains($output, 'CHILD:')),
             $worker->getErrorOutput(),
         );
 

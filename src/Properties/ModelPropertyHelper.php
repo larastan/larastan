@@ -182,7 +182,7 @@ class ModelPropertyHelper
                     $readableType = $writableType = new StringType();
                 } else {
                     $readableType = $writableType = TypeCombinator::union(...array_map(
-                        static fn ($option) => new ConstantStringType($option),
+                        static fn ($option): ConstantStringType => new ConstantStringType($option),
                         $column->options,
                     ));
                 }
