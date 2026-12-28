@@ -75,7 +75,7 @@ class NoAuthHelperInRequestScopeRule implements Rule
             return [
                 RuleErrorBuilder::message(sprintf($message, 'this'))
                     ->identifier('larastan.noAuthHelperInRequestScope')
-                    ->fixNode($node, static function (Node $node) use ($methodName) {
+                    ->fixNode($node, static function (Node $node) use ($methodName): NotIdentical|MethodCall|Identical {
                         $variable = new Node\Expr\Variable('this');
 
                         return match ($methodName) {
@@ -101,7 +101,7 @@ class NoAuthHelperInRequestScopeRule implements Rule
         return [
             RuleErrorBuilder::message(sprintf($message, 'request'))
                 ->identifier('larastan.noAuthHelperInRequestScope')
-                ->fixNode($node, static function (Node $node) use ($methodName) {
+                ->fixNode($node, static function (Node $node) use ($methodName): NotIdentical|MethodCall|Identical {
                     $variable = new Node\Expr\Variable('request');
 
                     return match ($methodName) {

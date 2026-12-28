@@ -77,7 +77,7 @@ final class ModelFactoryDynamicStaticMethodReturnTypeExtension implements Dynami
         }
 
         return TypeCombinator::union(...array_map(
-            function (ClassReflection $classReflection) use ($scope, $isSingleModel) {
+            function (ClassReflection $classReflection) use ($scope, $isSingleModel): ErrorType|ModelFactoryType {
                 $factoryReflection = $this->getFactoryReflection($classReflection, $scope);
 
                 if ($factoryReflection === null) {

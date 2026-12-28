@@ -301,7 +301,7 @@ class ModelPropertyHelper
         $this->tables = $this->migrationCache->remember(
             $migrationFiles,
             $schemaFiles,
-            function () {
+            function (): array {
                 // First try to create tables from squashed migrations, if there are any
                 // Then scan the normal migration files for further changes to tables.
                 $tables = $this->squashedMigrationHelper->initializeTables();
