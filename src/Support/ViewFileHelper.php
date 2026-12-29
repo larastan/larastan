@@ -49,7 +49,7 @@ final class ViewFileHelper
             ...array_values($finder->getHints()),
         );
 
-        $this->viewDirectories = $viewDirectories; // @phpstan-ignore-line
+        $this->viewDirectories = $viewDirectories; // @phpstan-ignore assign.propertyType
     }
 
     /**

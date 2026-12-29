@@ -308,14 +308,14 @@ class ModelCastHelper
             $modelCasts = array_merge(
                 $modelCasts,
                 array_combine(
-                    array_map(static fn ($key) => $key->getValue(), $castsMethodReturnType->getKeyTypes()), // @phpstan-ignore-line
+                    array_map(static fn ($key) => $key->getValue(), $castsMethodReturnType->getKeyTypes()), // @phpstan-ignore method.notFound
                     array_map(static function (Type $value) {
                         if ($value->isConstantValue()->yes()) {
-                            return str_replace('\\\\', '\\', (string) $value->getValue()); // @phpstan-ignore-line
+                            return str_replace('\\\\', '\\', (string) $value->getValue()); // @phpstan-ignore method.notFound
                         }
 
                         return $value->describe(VerbosityLevel::value());
-                    }, $castsMethodReturnType->getValueTypes()), // @phpstan-ignore-line
+                    }, $castsMethodReturnType->getValueTypes()), // @phpstan-ignore method.notFound
                 ),
             );
         }

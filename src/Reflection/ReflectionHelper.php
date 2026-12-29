@@ -44,7 +44,7 @@ final class ReflectionHelper
             }
         }
 
-        /** @phpstan-ignore-next-line */
+        /** @phpstan-ignore phpstanApi.constructor, phpstanApi.method */
         return (new MixinPropertiesClassReflectionExtension([$classReflection->getName()]))
             ->hasProperty($classReflection, $propertyName);
     }
@@ -75,7 +75,7 @@ final class ReflectionHelper
             }
         }
 
-        /** @phpstan-ignore-next-line */
+        /** @phpstan-ignore phpstanApi.constructor, phpstanApi.method */
         return (new MixinMethodsClassReflectionExtension([$classReflection->getName()]))
             ->hasMethod($classReflection, $methodName);
     }

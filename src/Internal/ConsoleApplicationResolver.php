@@ -55,7 +55,7 @@ final class ConsoleApplicationResolver
             $commands[$name] = $command;
         }
 
-        return $this->commandsByClass[$className] = $commands; // @phpstan-ignore-line
+        return $this->commandsByClass[$className] = $commands; // @phpstan-ignore assign.propertyType, return.type
     }
 
     /**
