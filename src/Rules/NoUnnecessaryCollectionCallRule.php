@@ -117,13 +117,13 @@ class NoUnnecessaryCollectionCallRule implements Rule
             ],
         );
 
-        if (! empty($onlyMethods)) {
+        if ($onlyMethods !== []) {
             $this->shouldHandle = array_map(Str::lower(...), $onlyMethods);
         } else {
             $this->shouldHandle = $allMethods;
         }
 
-        if (empty($excludeMethods)) {
+        if ($excludeMethods === []) {
             return;
         }
 

@@ -52,7 +52,7 @@ final class SquashedMigrationHelper
      */
     public function tablesFromSchemaFiles(array $filesArray): array
     {
-        if (empty($filesArray)) {
+        if ($filesArray === []) {
             return [];
         }
 
@@ -150,7 +150,7 @@ final class SquashedMigrationHelper
             return [];
         }
 
-        if (empty($this->schemaPaths)) {
+        if ($this->schemaPaths === []) {
             $this->schemaPaths = [database_path('schema')];
         }
 
