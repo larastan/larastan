@@ -30,7 +30,7 @@ use function unlink;
 
 #[CoversClass(SchemaFingerprinter::class)]
 #[CoversClass(SchemaTableResultCacheValueExtension::class)]
-class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
+final class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 {
     private string $directory;
 

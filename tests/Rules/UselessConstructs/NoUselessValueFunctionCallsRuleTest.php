@@ -10,7 +10,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoUselessValueFunctionCallsRule> */
-class NoUselessValueFunctionCallsRuleTest extends RuleTestCase
+final class NoUselessValueFunctionCallsRuleTest extends RuleTestCase
 {
     public function testNoFalsePositives(): void
     {

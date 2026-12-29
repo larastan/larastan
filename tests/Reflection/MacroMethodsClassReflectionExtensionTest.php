@@ -20,7 +20,7 @@ use PHPStan\Type\ObjectType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
+final class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
 {
     private ReflectionProvider $reflectionProvider;
 

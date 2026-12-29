@@ -9,7 +9,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoPublicModelScopeAndAccessorRule> */
-class NoPublicModelScopeAndAccessorRuleTest extends RuleTestCase
+final class NoPublicModelScopeAndAccessorRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

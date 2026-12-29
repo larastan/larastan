@@ -9,7 +9,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<UniqueJobDeclaresUniqueForRule> */
-class UniqueJobDeclaresUniqueForRuleTest extends RuleTestCase
+final class UniqueJobDeclaresUniqueForRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

@@ -18,7 +18,7 @@ use function uniqid;
 use function unlink;
 
 #[CoversClass(DirectoryResolver::class)]
-class DirectoryResolverTest extends PHPStanTestCase
+final class DirectoryResolverTest extends PHPStanTestCase
 {
     private FileHelper $fileHelper;
 

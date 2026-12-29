@@ -14,7 +14,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<EnvironmentFileDependencyRule> */
-class EnvironmentFileDependencyRuleTest extends RuleTestCase
+final class EnvironmentFileDependencyRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

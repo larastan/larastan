@@ -9,7 +9,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<BatchableJobChecksCancellationRule> */
-class BatchableJobChecksCancellationRuleTest extends RuleTestCase
+final class BatchableJobChecksCancellationRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

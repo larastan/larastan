@@ -11,7 +11,7 @@ use PHPStan\Testing\RuleTestCase;
 use const DIRECTORY_SEPARATOR;
 
 /** @extends RuleTestCase<NoModelMakeRule> */
-class NoModelMakeRuleTest extends RuleTestCase
+final class NoModelMakeRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

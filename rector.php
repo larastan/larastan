@@ -11,6 +11,7 @@ use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
+use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
@@ -30,6 +31,7 @@ return RectorConfig::configure()
         ClassPropertyAssignToConstructorPromotionRector::class,
         ClosureDelegatingCallToFirstClassCallableRector::class,
         ClosureReturnTypeRector::class,
+        FinalizeTestCaseClassRector::class,
         PrivatizeFinalClassMethodRector::class,
         PrivatizeFinalClassPropertyRector::class,
         ReadOnlyClassRector::class,
@@ -45,6 +47,10 @@ return RectorConfig::configure()
         __DIR__ . '/tests/enum-definition.php',
     ])
     ->withSkip([
+        FinalizeTestCaseClassRector::class => [
+            // extended by other integration tests
+            __DIR__ . '/tests/Integration/IntegrationTest.php',
+        ],
         StringClassNameToClassConstantRector::class => [
             // class names in expected error messages
             __DIR__ . '/tests',

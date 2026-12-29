@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\Test;
 use function class_exists;
 
 #[CoversClass(ModelCastHelper::class)]
-class ModelCastHelperTest extends PHPStanTestCase
+final class ModelCastHelperTest extends PHPStanTestCase
 {
     private ReflectionProvider $reflectionProvider;
 

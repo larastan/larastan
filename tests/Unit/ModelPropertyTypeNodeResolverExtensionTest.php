@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 use function dirname;
 
-class ModelPropertyTypeNodeResolverExtensionTest extends PHPStanTestCase
+final class ModelPropertyTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
     #[Test]
     public function it_tracks_the_table_of_the_model_for_callers_of_a_method_with_a_model_property_parameter(): void

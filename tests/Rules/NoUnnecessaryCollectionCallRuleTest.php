@@ -11,7 +11,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoUnnecessaryCollectionCallRule> */
-class NoUnnecessaryCollectionCallRuleTest extends RuleTestCase
+final class NoUnnecessaryCollectionCallRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

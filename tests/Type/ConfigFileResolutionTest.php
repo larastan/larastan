@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use function array_column;
 use function sprintf;
 
-class ConfigFileResolutionTest extends TypeInferenceTestCase
+final class ConfigFileResolutionTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

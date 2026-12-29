@@ -7,7 +7,7 @@ namespace Tests\Type;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class EnvFunctionTypeTest extends TypeInferenceTestCase
+final class EnvFunctionTypeTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

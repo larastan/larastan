@@ -13,7 +13,7 @@ use function Orchestra\Testbench\laravel_version_compare;
 use function str_replace;
 
 /** @extends RuleTestCase<JobDispatchedInTransactionUsesAfterCommitRule> */
-class JobDispatchedInTransactionUsesAfterCommitRuleTest extends RuleTestCase
+final class JobDispatchedInTransactionUsesAfterCommitRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

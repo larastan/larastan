@@ -14,7 +14,7 @@ use PHPStan\Type\StringType;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-class ViewStringTypeTest extends TestCase
+final class ViewStringTypeTest extends TestCase
 {
     private ContainerContract $originalContainer;
 

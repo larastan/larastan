@@ -19,7 +19,7 @@ use function sys_get_temp_dir;
 use function touch;
 use function uniqid;
 
-class MigrationCacheTest extends TestCase
+final class MigrationCacheTest extends TestCase
 {
     private string $cacheDir;
     private MigrationCache $cache;

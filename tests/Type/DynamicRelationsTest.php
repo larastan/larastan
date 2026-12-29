@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function dirname;
 
-class DynamicRelationsTest extends TypeInferenceTestCase
+final class DynamicRelationsTest extends TypeInferenceTestCase
 {
     public static function dataFileAsserts(): Generator
     {

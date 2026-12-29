@@ -10,7 +10,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<UndefinedArgumentOrOptionRule> */
-class UndefinedArgumentOrOptionRuleTest extends RuleTestCase
+final class UndefinedArgumentOrOptionRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

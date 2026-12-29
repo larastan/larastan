@@ -11,7 +11,7 @@ use PHPStan\Testing\RuleTestCase;
 use function Orchestra\Testbench\laravel_version_compare;
 
 /** @extends RuleTestCase<ConfigCollectionRule> */
-class ConfigCollectionRuleTest extends RuleTestCase
+final class ConfigCollectionRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

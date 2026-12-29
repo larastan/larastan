@@ -32,7 +32,7 @@ use PHPStan\Type\UnionType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-class ModelFactoryDynamicStaticMethodReturnTypeExtensionTest extends PHPStanTestCase
+final class ModelFactoryDynamicStaticMethodReturnTypeExtensionTest extends PHPStanTestCase
 {
     private ReflectionProvider $reflectionProvider;
 

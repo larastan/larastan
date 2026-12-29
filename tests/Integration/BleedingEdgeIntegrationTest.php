@@ -10,7 +10,7 @@ use ReflectionClass;
 use function array_merge;
 use function dirname;
 
-class BleedingEdgeIntegrationTest extends IntegrationTest
+final class BleedingEdgeIntegrationTest extends IntegrationTest
 {
     /** @return iterable<mixed> */
     public static function dataIntegrationTests(): iterable

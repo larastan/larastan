@@ -12,7 +12,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<ModelRelationDefaultsRule> */
-class ModelRelationDefaultsRuleTest extends RuleTestCase
+final class ModelRelationDefaultsRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

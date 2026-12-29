@@ -8,7 +8,7 @@ use Generator;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class PivotTypesInCollectionsTest extends TypeInferenceTestCase
+final class PivotTypesInCollectionsTest extends TypeInferenceTestCase
 {
     public static function dataFileAsserts(): Generator
     {

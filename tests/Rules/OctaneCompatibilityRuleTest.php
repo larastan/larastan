@@ -10,7 +10,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<OctaneCompatibilityRule> */
-class OctaneCompatibilityRuleTest extends RuleTestCase
+final class OctaneCompatibilityRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {
