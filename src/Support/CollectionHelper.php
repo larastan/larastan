@@ -42,12 +42,12 @@ use function ltrim;
 use function version_compare;
 
 #[AutowiredService]
-final class CollectionHelper
+final readonly class CollectionHelper
 {
     public function __construct(
-        private readonly ReflectionProvider $reflectionProvider,
+        private ReflectionProvider $reflectionProvider,
         #[AutowiredParameter]
-        private readonly bool $pivotTypesInCollections = false,
+        private bool $pivotTypesInCollections = false,
     ) {
     }
 

@@ -13,10 +13,10 @@ use PHPStan\Type\DynamicStaticMethodReturnTypeExtension;
 use PHPStan\Type\Type;
 
 #[AutowiredService]
-final class AppMakeDynamicReturnTypeExtension implements DynamicStaticMethodReturnTypeExtension
+final readonly class AppMakeDynamicReturnTypeExtension implements DynamicStaticMethodReturnTypeExtension
 {
     public function __construct(
-        private readonly AppMakeHelper $appMakeHelper,
+        private AppMakeHelper $appMakeHelper,
     ) {
     }
 

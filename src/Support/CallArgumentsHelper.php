@@ -30,9 +30,9 @@ use function array_values;
  * @internal
  */
 #[AutowiredService]
-final class CallArgumentsHelper
+final readonly class CallArgumentsHelper
 {
-    public function __construct(private readonly ReflectionProvider $reflectionProvider)
+    public function __construct(private ReflectionProvider $reflectionProvider)
     {
     }
 

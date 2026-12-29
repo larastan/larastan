@@ -19,9 +19,9 @@ use PHPStan\Type;
 use function count;
 
 #[AutowiredService]
-final class HigherOrderCollectionProxyExtension implements MethodsClassReflectionExtension
+final readonly class HigherOrderCollectionProxyExtension implements MethodsClassReflectionExtension
 {
-    public function __construct(private readonly HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
+    public function __construct(private HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
     {
     }
 

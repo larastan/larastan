@@ -24,12 +24,12 @@ use function in_array;
 
 /** @internal */
 #[AutowiredService]
-final class RelationCollectionExtension implements DynamicMethodReturnTypeExtension
+final readonly class RelationCollectionExtension implements DynamicMethodReturnTypeExtension
 {
     public function __construct(
-        private readonly ReflectionProvider $reflectionProvider,
-        private readonly CollectionHelper $collectionHelper,
-        private readonly EloquentBuilderColumnValueExtension $columnValueExtension,
+        private ReflectionProvider $reflectionProvider,
+        private CollectionHelper $collectionHelper,
+        private EloquentBuilderColumnValueExtension $columnValueExtension,
     ) {
     }
 

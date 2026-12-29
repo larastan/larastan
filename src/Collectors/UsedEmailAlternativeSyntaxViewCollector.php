@@ -16,9 +16,9 @@ use function array_slice;
 
 /** @implements Collector<Node\Expr\New_, list<string>> */
 #[AutowiredService]
-final class UsedEmailAlternativeSyntaxViewCollector implements Collector
+final readonly class UsedEmailAlternativeSyntaxViewCollector implements Collector
 {
-    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

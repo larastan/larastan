@@ -17,9 +17,9 @@ use function count;
 
 /** @internal */
 #[AutowiredService]
-final class ConfigHelper
+final readonly class ConfigHelper
 {
-    public function __construct(private readonly ConfigParser $configParser)
+    public function __construct(private ConfigParser $configParser)
     {
     }
 

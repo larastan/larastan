@@ -31,18 +31,18 @@ use function serialize;
  * @internal
  */
 #[AutowiredService]
-final class SchemaFingerprinter
+final readonly class SchemaFingerprinter
 {
     /** The statements whose table is not known from the syntax. They can change any table. */
     private const ANY_TABLE = '';
 
-    private readonly NodeFinder $nodeFinder;
+    private NodeFinder $nodeFinder;
 
     public function __construct(
-        private readonly MigrationHelper $migrationHelper,
-        private readonly SquashedMigrationHelper $squashedMigrationHelper,
+        private MigrationHelper $migrationHelper,
+        private SquashedMigrationHelper $squashedMigrationHelper,
         #[AutowiredParameter(ref: '@sqlParser')]
-        private readonly SqlParser $sqlParser,
+        private SqlParser $sqlParser,
     ) {
         $this->nodeFinder = new NodeFinder();
     }

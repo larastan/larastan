@@ -11,10 +11,10 @@ use PHPStan\Reflection\PropertyReflection;
 
 /** @internal */
 #[AutowiredService]
-final class ModelAccessorExtension implements PropertiesClassReflectionExtension
+final readonly class ModelAccessorExtension implements PropertiesClassReflectionExtension
 {
     public function __construct(
-        private readonly ModelPropertyHelper $modelPropertyHelper,
+        private ModelPropertyHelper $modelPropertyHelper,
     ) {
     }
 

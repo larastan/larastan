@@ -49,9 +49,9 @@ use function lcfirst;
 use function str_contains;
 
 #[AutowiredService]
-final class ModelSerializationDynamicMethodReturnTypeExtension implements DynamicMethodReturnTypeExtension
+final readonly class ModelSerializationDynamicMethodReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    public function __construct(private readonly ModelPropertyHelper $properties, private readonly ModelCastHelper $casts, private readonly ReflectionProvider $reflectionProvider)
+    public function __construct(private ModelPropertyHelper $properties, private ModelCastHelper $casts, private ReflectionProvider $reflectionProvider)
     {
     }
 

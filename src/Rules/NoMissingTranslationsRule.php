@@ -38,15 +38,15 @@ use const DIRECTORY_SEPARATOR;
 
 /** @implements Rule<CollectedDataNode> */
 #[Conditional(attribute: new AutowiredService(), if: '%checkMissingTranslations%')]
-final class NoMissingTranslationsRule implements Rule
+final readonly class NoMissingTranslationsRule implements Rule
 {
     /** @param string[] $translationDirectories */
     public function __construct(
-        private readonly UsedTranslationViewCollector $usedTranslationViewCollector,
-        private readonly ViewFileHelper $viewFileHelper,
-        private readonly Filesystem $filesystem,
+        private UsedTranslationViewCollector $usedTranslationViewCollector,
+        private ViewFileHelper $viewFileHelper,
+        private Filesystem $filesystem,
         #[AutowiredParameter]
-        private readonly array $translationDirectories,
+        private array $translationDirectories,
     ) {
     }
 

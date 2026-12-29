@@ -23,7 +23,7 @@ use const PREG_OFFSET_CAPTURE;
 use const PREG_SET_ORDER;
 
 #[AutowiredService]
-final class UsedTranslationViewCollector
+final readonly class UsedTranslationViewCollector
 {
     /** @see https://regex101.com/r/xFN4fv/1 */
     private const TRANSLATION_REGEX = <<<'REGEXP'
@@ -44,7 +44,7 @@ final class UsedTranslationViewCollector
     /mix
     REGEXP;
 
-    public function __construct(private readonly ViewParser $viewParser, private readonly ViewFileHelper $viewFileHelper)
+    public function __construct(private ViewParser $viewParser, private ViewFileHelper $viewFileHelper)
     {
     }
 

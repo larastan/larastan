@@ -13,9 +13,9 @@ use PHPStan\Type\Generic\TemplateTypeMap;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 
-final class ModelScopeMethodReflection implements MethodReflection
+final readonly class ModelScopeMethodReflection implements MethodReflection
 {
-    public function __construct(private readonly string $methodName, private readonly ClassReflection $classReflection, private readonly ClassReflection $relation)
+    public function __construct(private string $methodName, private ClassReflection $classReflection, private ClassReflection $relation)
     {
     }
 

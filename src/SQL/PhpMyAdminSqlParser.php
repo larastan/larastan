@@ -22,9 +22,9 @@ use function substr;
 use const E_NOTICE;
 use const E_WARNING;
 
-final class PhpMyAdminSqlParser implements SqlParser
+final readonly class PhpMyAdminSqlParser implements SqlParser
 {
-    public function __construct(private readonly SqlParser|null $fallbackParser = null)
+    public function __construct(private SqlParser|null $fallbackParser = null)
     {
     }
 

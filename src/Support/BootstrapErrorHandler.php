@@ -34,14 +34,14 @@ use function trim;
 use const ENT_QUOTES;
 use const PHP_EOL;
 
-final class BootstrapErrorHandler
+final readonly class BootstrapErrorHandler
 {
     private const USER_TITLE      = 'Application bootstrap failed';
     private const FRAMEWORK_TITLE = 'Laravel framework bootstrap failed';
 
     public function __construct(
-        private readonly OutputInterface|null $output = null,
-        private readonly bool|null $decorated = null,
+        private OutputInterface|null $output = null,
+        private bool|null $decorated = null,
     ) {
     }
 

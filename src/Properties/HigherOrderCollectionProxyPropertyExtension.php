@@ -15,9 +15,9 @@ use PHPStan\TrinaryLogic;
 use PHPStan\Type;
 
 #[AutowiredService]
-final class HigherOrderCollectionProxyPropertyExtension implements PropertiesClassReflectionExtension
+final readonly class HigherOrderCollectionProxyPropertyExtension implements PropertiesClassReflectionExtension
 {
-    public function __construct(private readonly HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
+    public function __construct(private HigherOrderCollectionProxyHelper $higherOrderCollectionProxyHelper)
     {
     }
 

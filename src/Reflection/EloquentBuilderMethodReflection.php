@@ -15,18 +15,18 @@ use PHPStan\Type\Generic\TemplateTypeMap;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 
-final class EloquentBuilderMethodReflection implements MethodReflection
+final readonly class EloquentBuilderMethodReflection implements MethodReflection
 {
-    private readonly Type $returnType;
+    private Type $returnType;
 
     /** @param list<ParameterReflection> $parameters */
     public function __construct(
-        private readonly string $methodName,
-        private readonly ClassReflection $classReflection,
-        private readonly array $parameters,
+        private string $methodName,
+        private ClassReflection $classReflection,
+        private array $parameters,
         Type|null $returnType = null,
-        private readonly bool $isVariadic = false,
-        private readonly bool $isForwardedQueryBuilderMethod = false,
+        private bool $isVariadic = false,
+        private bool $isForwardedQueryBuilderMethod = false,
     ) {
         $this->returnType = $returnType ?? new ObjectType(Builder::class);
     }

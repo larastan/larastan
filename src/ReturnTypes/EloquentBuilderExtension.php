@@ -21,11 +21,11 @@ use PHPStan\Type\Type;
 use function in_array;
 
 #[AutowiredService]
-final class EloquentBuilderExtension implements DynamicMethodReturnTypeExtension
+final readonly class EloquentBuilderExtension implements DynamicMethodReturnTypeExtension
 {
     public function __construct(
-        private readonly ReflectionProvider $reflectionProvider,
-        private readonly CollectionHelper $collectionHelper,
+        private ReflectionProvider $reflectionProvider,
+        private CollectionHelper $collectionHelper,
     ) {
     }
 

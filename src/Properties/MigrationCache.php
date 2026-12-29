@@ -37,7 +37,7 @@ use const LOCK_UN;
 use const PHP_VERSION;
 
 #[AutowiredService]
-final class MigrationCache
+final readonly class MigrationCache
 {
     private const CACHE_PREFIX = 'larastan_migrations_';
 
@@ -46,9 +46,9 @@ final class MigrationCache
 
     public function __construct(
         #[AutowiredParameter(ref: '%tmpDir%')]
-        private readonly string $cacheDirectory,
+        private string $cacheDirectory,
         #[AutowiredParameter(ref: '%enableMigrationCache%')]
-        private readonly bool $enabled = false,
+        private bool $enabled = false,
     ) {
     }
 
