@@ -133,7 +133,7 @@ class OctaneCompatibilityRule implements Rule
         });
 
         if (count($nodes) > 0) {
-            return array_map([$this, 'dependencyInjectionError'], $nodes);
+            return array_map($this->dependencyInjectionError(...), $nodes);
         }
 
         return [];
@@ -206,7 +206,7 @@ class OctaneCompatibilityRule implements Rule
         });
 
         if (count($nodes) > 0) {
-            return array_map([$this, 'dependencyInjectionError'], $nodes);
+            return array_map($this->dependencyInjectionError(...), $nodes);
         }
 
         return [];
