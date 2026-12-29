@@ -16,7 +16,7 @@ use function Orchestra\Testbench\laravel_version_compare;
 use function sort;
 use function sprintf;
 
-class ConfigDynamicReturnTypeExtensionTest extends TypeInferenceTestCase
+final class ConfigDynamicReturnTypeExtensionTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

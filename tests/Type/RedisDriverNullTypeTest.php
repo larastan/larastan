@@ -7,7 +7,7 @@ namespace Type;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class RedisDriverNullTypeTest extends TypeInferenceTestCase
+final class RedisDriverNullTypeTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

@@ -9,7 +9,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<DeferrableServiceProviderMissingProvidesRule> */
-class DeferrableServiceProviderMissingProvidesRuleTest extends RuleTestCase
+final class DeferrableServiceProviderMissingProvidesRuleTest extends RuleTestCase
 {
     public function testNoFalsePositivesDirectExistingMethod(): void
     {

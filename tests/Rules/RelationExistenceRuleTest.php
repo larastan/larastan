@@ -12,7 +12,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<RelationExistenceRule> */
-class RelationExistenceRuleTest extends RuleTestCase
+final class RelationExistenceRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

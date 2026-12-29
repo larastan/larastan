@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function array_fill;
 
-class RelationOfTypeNodeResolverExtensionTest extends PHPStanTestCase
+final class RelationOfTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
     private RelationOfTypeNodeResolverExtension $extension;
 

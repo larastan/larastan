@@ -11,7 +11,7 @@ use PHPStan\Testing\CompositeRule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<CompositeRule> */
-class ArrKeyExistenceRuleTest extends RuleTestCase
+final class ArrKeyExistenceRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

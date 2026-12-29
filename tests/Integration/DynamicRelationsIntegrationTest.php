@@ -6,7 +6,7 @@ namespace Tests\Integration;
 
 use function array_merge;
 
-class DynamicRelationsIntegrationTest extends IntegrationTest
+final class DynamicRelationsIntegrationTest extends IntegrationTest
 {
     /** @return iterable<mixed> */
     public static function dataIntegrationTests(): iterable

@@ -14,7 +14,7 @@ use function Orchestra\Testbench\laravel_version_compare;
 use function str_replace;
 
 /** @extends RuleTestCase<NoImplicitQueryBuilderCallRule> */
-class NoImplicitQueryBuilderCallRuleTest extends RuleTestCase
+final class NoImplicitQueryBuilderCallRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

@@ -26,7 +26,7 @@ use function lang_path;
 use function view;
 
 /** @extends RuleTestCase<NoMissingTranslationsRule> */
-class NoMissingTranslationsRuleTest extends RuleTestCase
+final class NoMissingTranslationsRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

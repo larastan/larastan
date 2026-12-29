@@ -16,7 +16,7 @@ use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-class DynamicWithMethodsExtensionTest extends PHPStanTestCase
+final class DynamicWithMethodsExtensionTest extends PHPStanTestCase
 {
     private ReflectionProvider $reflectionProvider;
 

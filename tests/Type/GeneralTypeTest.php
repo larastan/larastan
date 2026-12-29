@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Orchestra\Testbench\laravel_version_compare;
 
-class GeneralTypeTest extends TypeInferenceTestCase
+final class GeneralTypeTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

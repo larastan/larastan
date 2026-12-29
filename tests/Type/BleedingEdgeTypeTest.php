@@ -10,7 +10,7 @@ use ReflectionClass;
 
 use function dirname;
 
-class BleedingEdgeTypeTest extends TypeInferenceTestCase
+final class BleedingEdgeTypeTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

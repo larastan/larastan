@@ -19,7 +19,7 @@ use PHPStan\Type\StringType;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class CollectionOfTypeNodeResolverExtensionTest extends PHPStanTestCase
+final class CollectionOfTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
     private CollectionOfTypeNodeResolverExtension $extension;
     private NameScope $nameScope;

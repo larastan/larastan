@@ -27,7 +27,7 @@ use function array_reverse;
 use function implode;
 use function sprintf;
 
-class GenericModelPropertyTypeTest extends PHPStanTestCase
+final class GenericModelPropertyTypeTest extends PHPStanTestCase
 {
     #[DataProvider('dataEquals')]
     public function testEquals(GenericModelPropertyType $left, GenericModelPropertyType $right, bool $expected): void

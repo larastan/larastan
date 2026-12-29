@@ -7,7 +7,7 @@ namespace Tests\Type;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class CollectionDynamicReturnTypeExtensionTest extends TypeInferenceTestCase
+final class CollectionDynamicReturnTypeExtensionTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

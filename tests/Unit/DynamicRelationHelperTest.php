@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 use function dirname;
 
-class DynamicRelationHelperTest extends PHPStanTestCase
+final class DynamicRelationHelperTest extends PHPStanTestCase
 {
     #[Test]
     public function it_finds_the_relations_registered_for_a_model_and_its_parents_only_when_enabled(): void

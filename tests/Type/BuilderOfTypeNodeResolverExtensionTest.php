@@ -22,7 +22,7 @@ use PHPStan\Type\LateResolvableType;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class BuilderOfTypeNodeResolverExtensionTest extends PHPStanTestCase
+final class BuilderOfTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
     private BuilderOfTypeNodeResolverExtension $extension;
     private NameScope $nameScope;

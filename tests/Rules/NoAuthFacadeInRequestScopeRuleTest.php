@@ -9,7 +9,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoAuthFacadeInRequestScopeRule> */
-class NoAuthFacadeInRequestScopeRuleTest extends RuleTestCase
+final class NoAuthFacadeInRequestScopeRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

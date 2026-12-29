@@ -8,7 +8,7 @@ use Generator;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class ModelCastsParsingTest extends TypeInferenceTestCase
+final class ModelCastsParsingTest extends TypeInferenceTestCase
 {
     public static function dataFileAsserts(): Generator
     {

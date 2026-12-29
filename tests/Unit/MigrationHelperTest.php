@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use function array_keys;
 use function class_exists;
 
-class MigrationHelperTest extends PHPStanTestCase
+final class MigrationHelperTest extends PHPStanTestCase
 {
     private Parser $parser;
 

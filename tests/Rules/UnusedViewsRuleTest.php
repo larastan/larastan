@@ -25,7 +25,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<UnusedViewsRule> */
-class UnusedViewsRuleTest extends RuleTestCase
+final class UnusedViewsRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

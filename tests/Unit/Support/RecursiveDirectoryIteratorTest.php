@@ -28,7 +28,7 @@ use function unlink;
 
 use const DIRECTORY_SEPARATOR;
 
-class RecursiveDirectoryIteratorTest extends TestCase
+final class RecursiveDirectoryIteratorTest extends TestCase
 {
     private string $directory;
 

@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use const DIRECTORY_SEPARATOR;
 
 /** @extends RuleTestCase<NoEnvCallsOutsideOfConfigRule> */
-class NoEnvCallsOutsideOfConfigRuleTest extends RuleTestCase
+final class NoEnvCallsOutsideOfConfigRuleTest extends RuleTestCase
 {
     private string|null $singleReflectionFile = null;
 

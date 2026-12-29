@@ -12,7 +12,7 @@ use function version_compare;
 
 use const PHP_VERSION;
 
-class MethodsClassReflectionExtensionTest extends TypeInferenceTestCase
+final class MethodsClassReflectionExtensionTest extends TypeInferenceTestCase
 {
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable

@@ -43,7 +43,7 @@ use function str_starts_with;
 use function sys_get_temp_dir;
 
 #[CoversClass(ModelPropertyHelper::class)]
-class ModelPropertyHelperTest extends PHPStanTestCase
+final class ModelPropertyHelperTest extends PHPStanTestCase
 {
     private ReflectionProvider $reflectionProvider;
 

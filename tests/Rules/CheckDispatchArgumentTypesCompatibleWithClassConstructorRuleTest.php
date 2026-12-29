@@ -12,7 +12,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<CheckDispatchArgumentTypesCompatibleWithClassConstructorRule> */
-class CheckDispatchArgumentTypesCompatibleWithClassConstructorRuleTest extends RuleTestCase
+final class CheckDispatchArgumentTypesCompatibleWithClassConstructorRuleTest extends RuleTestCase
 {
     private string $dispatchableClass;
 

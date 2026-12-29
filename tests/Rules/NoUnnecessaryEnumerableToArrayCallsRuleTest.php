@@ -9,7 +9,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoUnnecessaryEnumerableToArrayCallsRule> */
-class NoUnnecessaryEnumerableToArrayCallsRuleTest extends RuleTestCase
+final class NoUnnecessaryEnumerableToArrayCallsRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {

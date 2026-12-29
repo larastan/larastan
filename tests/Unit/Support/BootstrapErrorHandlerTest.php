@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 use function getcwd;
 
-class BootstrapErrorHandlerTest extends TestCase
+final class BootstrapErrorHandlerTest extends TestCase
 {
     public function testHandleUserCodeError(): void
     {

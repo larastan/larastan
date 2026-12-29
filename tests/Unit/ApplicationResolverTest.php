@@ -39,7 +39,7 @@ use const PHP_BINARY;
 use const PHP_OS_FAMILY;
 
 #[CoversClass(ApplicationResolver::class)]
-class ApplicationResolverTest extends TestCase
+final class ApplicationResolverTest extends TestCase
 {
     private string $skeleton;
 

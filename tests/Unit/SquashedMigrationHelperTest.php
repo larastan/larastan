@@ -18,7 +18,7 @@ use function array_map;
 use function database_path;
 
 #[CoversClass(SquashedMigrationHelper::class)]
-class SquashedMigrationHelperTest extends PHPStanTestCase
+final class SquashedMigrationHelperTest extends PHPStanTestCase
 {
     #[Test]
     public function it_can_parse_schema_dump_for_a_basic_schema(): void

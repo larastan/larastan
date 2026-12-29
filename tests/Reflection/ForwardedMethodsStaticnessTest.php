@@ -16,7 +16,7 @@ use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-class ForwardedMethodsStaticnessTest extends PHPStanTestCase
+final class ForwardedMethodsStaticnessTest extends PHPStanTestCase
 {
     #[Test]
     #[DataProvider('forwardedMethodProvider')]

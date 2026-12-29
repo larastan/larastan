@@ -16,7 +16,7 @@ use function sprintf;
 
 use const PHP_VERSION_ID;
 
-class SchemaAggregatorTest extends PHPStanTestCase
+final class SchemaAggregatorTest extends PHPStanTestCase
 {
     /** @return iterable<string, array{string}> */
     public static function tableConstants(): iterable
