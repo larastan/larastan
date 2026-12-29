@@ -21,11 +21,11 @@ use function array_merge;
 
 /** @implements Rule<InClassNode> */
 #[AutowiredService]
-final class ModelRelationDefaultsRule implements Rule
+final readonly class ModelRelationDefaultsRule implements Rule
 {
     public function __construct(
-        private readonly RelationExistenceHelper $relationExistenceHelper,
-        private readonly InitializerExprTypeResolver $initializerExprTypeResolver,
+        private RelationExistenceHelper $relationExistenceHelper,
+        private InitializerExprTypeResolver $initializerExprTypeResolver,
     ) {
     }
 

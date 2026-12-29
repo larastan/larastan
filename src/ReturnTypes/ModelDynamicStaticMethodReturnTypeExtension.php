@@ -33,13 +33,13 @@ use function in_array;
 
 /** @internal */
 #[AutowiredService]
-final class ModelDynamicStaticMethodReturnTypeExtension implements DynamicStaticMethodReturnTypeExtension
+final readonly class ModelDynamicStaticMethodReturnTypeExtension implements DynamicStaticMethodReturnTypeExtension
 {
     public function __construct(
-        private readonly BuilderHelper $builderHelper,
-        private readonly CollectionHelper $collectionHelper,
-        private readonly ReflectionProvider $reflectionProvider,
-        private readonly EloquentBuilderColumnValueExtension $columnValueExtension,
+        private BuilderHelper $builderHelper,
+        private CollectionHelper $collectionHelper,
+        private ReflectionProvider $reflectionProvider,
+        private EloquentBuilderColumnValueExtension $columnValueExtension,
     ) {
     }
 

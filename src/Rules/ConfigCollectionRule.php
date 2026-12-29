@@ -24,9 +24,9 @@ use function sprintf;
 
 /** @implements Rule<StaticCall> */
 #[Conditional(attribute: new AutowiredService(), if: '%checkConfigTypes%')]
-final class ConfigCollectionRule implements Rule
+final readonly class ConfigCollectionRule implements Rule
 {
-    public function __construct(private readonly ConfigHelper $configHelper, private readonly CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private ConfigHelper $configHelper, private CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

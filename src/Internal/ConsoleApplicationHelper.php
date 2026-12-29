@@ -23,9 +23,9 @@ use Symfony\Component\Console\Input\InputOption;
 use function count;
 
 #[AutowiredService]
-final class ConsoleApplicationHelper
+final readonly class ConsoleApplicationHelper
 {
-    public function __construct(private readonly ConsoleApplicationResolver $consoleApplicationResolver)
+    public function __construct(private ConsoleApplicationResolver $consoleApplicationResolver)
     {
     }
 

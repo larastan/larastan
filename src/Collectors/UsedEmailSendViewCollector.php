@@ -16,9 +16,9 @@ use PHPStan\Type\ObjectType;
 
 /** @implements Collector<Node\Expr\CallLike, string> */
 #[AutowiredService]
-final class UsedEmailSendViewCollector implements Collector
+final readonly class UsedEmailSendViewCollector implements Collector
 {
-    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

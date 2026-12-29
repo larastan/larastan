@@ -15,9 +15,9 @@ use PHPStan\Type\ObjectType;
 
 /** @implements Collector<Node\Expr\MethodCall, string> */
 #[AutowiredService]
-final class UsedViewMakeCollector implements Collector
+final readonly class UsedViewMakeCollector implements Collector
 {
-    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

@@ -27,9 +27,9 @@ use PHPStan\Type\TypeUtils;
 use function in_array;
 
 #[AutowiredService]
-final class RelationshipQueryCallbackExtension implements MethodParameterClosureTypeExtension, StaticMethodParameterClosureTypeExtension
+final readonly class RelationshipQueryCallbackExtension implements MethodParameterClosureTypeExtension, StaticMethodParameterClosureTypeExtension
 {
-    public function __construct(private readonly BuilderHelper $builderHelper)
+    public function __construct(private BuilderHelper $builderHelper)
     {
     }
 

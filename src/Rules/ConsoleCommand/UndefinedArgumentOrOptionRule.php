@@ -20,9 +20,9 @@ use function sprintf;
 
 /** @implements Rule<MethodCall> */
 #[AutowiredService]
-final class UndefinedArgumentOrOptionRule implements Rule
+final readonly class UndefinedArgumentOrOptionRule implements Rule
 {
-    public function __construct(private readonly ConsoleApplicationResolver $consoleApplicationResolver)
+    public function __construct(private ConsoleApplicationResolver $consoleApplicationResolver)
     {
     }
 

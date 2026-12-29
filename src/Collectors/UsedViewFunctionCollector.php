@@ -16,9 +16,9 @@ use function count;
 
 /** @implements Collector<Node\Expr\FuncCall, string> */
 #[AutowiredService]
-final class UsedViewFunctionCollector implements Collector
+final readonly class UsedViewFunctionCollector implements Collector
 {
-    public function __construct(private readonly ReflectionProvider $reflectionProvider, private readonly CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private ReflectionProvider $reflectionProvider, private CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

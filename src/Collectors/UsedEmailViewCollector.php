@@ -20,9 +20,9 @@ use function in_array;
 
 /** @implements Collector<Node\Expr\MethodCall, string> */
 #[AutowiredService]
-final class UsedEmailViewCollector implements Collector
+final readonly class UsedEmailViewCollector implements Collector
 {
-    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

@@ -16,9 +16,9 @@ use function in_array;
 
 /** @implements Collector<Node\Expr\MethodCall, string> */
 #[AutowiredService]
-final class UsedTranslationTranslatorCollector implements Collector
+final readonly class UsedTranslationTranslatorCollector implements Collector
 {
-    public function __construct(private readonly CallArgumentsHelper $callArgumentsHelper)
+    public function __construct(private CallArgumentsHelper $callArgumentsHelper)
     {
     }
 

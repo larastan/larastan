@@ -12,13 +12,13 @@ use PHPStan\TrinaryLogic;
 use PHPStan\Type\Type;
 
 /** A public instance method that exists only because the class handles it in `__call`. */
-final class DynamicMethodReflection implements MethodReflection
+final readonly class DynamicMethodReflection implements MethodReflection
 {
     /** @param list<ParametersAcceptor> $variants */
     public function __construct(
-        private readonly ClassReflection $classReflection,
-        private readonly string $methodName,
-        private readonly array $variants,
+        private ClassReflection $classReflection,
+        private string $methodName,
+        private array $variants,
     ) {
     }
 

@@ -15,10 +15,10 @@ use PHPStan\Type\Type;
 use function in_array;
 
 #[AutowiredService]
-final class ApplicationMakeDynamicReturnTypeExtension implements DynamicMethodReturnTypeExtension
+final readonly class ApplicationMakeDynamicReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
     public function __construct(
-        private readonly AppMakeHelper $appMakeHelper,
+        private AppMakeHelper $appMakeHelper,
     ) {
     }
 
