@@ -97,17 +97,11 @@ final class ModelForwardsCallsExtension implements MethodsClassReflectionExtensi
 
             return new class ($classReflection, $methodName, $methodReflection) implements MethodReflection
             {
-                private readonly ClassReflection $classReflection;
-
-                private readonly string $methodName;
-
-                private readonly MethodReflection $methodReflection;
-
-                public function __construct(ClassReflection $classReflection, string $methodName, MethodReflection $methodReflection)
-                {
-                    $this->classReflection  = $classReflection;
-                    $this->methodName       = $methodName;
-                    $this->methodReflection = $methodReflection;
+                public function __construct(
+                    private readonly ClassReflection $classReflection,
+                    private readonly string $methodName,
+                    private readonly MethodReflection $methodReflection,
+                ) {
                 }
 
                 public function getDeclaringClass(): ClassReflection
