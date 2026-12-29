@@ -34,6 +34,14 @@ Run code style checks:
 
     composer test:cs
 
+Apply the [Rector](https://getrector.com) rules from `rector.php`, then fix the code style with `./vendor/bin/phpcbf`:
+
+    composer rector
+
+Only show what would change:
+
+    composer rector -- --dry-run
+
 Run all tests:
 
     composer test
