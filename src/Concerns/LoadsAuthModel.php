@@ -25,7 +25,7 @@ trait LoadsAuthModel
 
         return array_reduce(
             $guard === null ? array_keys($guards) : [$guard],
-            static function (array $carry, $guardName) use ($guards, $providers) {
+            static function (array $carry, $guardName) use ($guards, $providers): array {
                 $provider = $guards[$guardName]['provider'] ?? null;
 
                 if (! $provider) {

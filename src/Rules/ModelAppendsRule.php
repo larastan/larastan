@@ -65,7 +65,7 @@ class ModelAppendsRule implements Rule
 
         $appends = $value->items;
 
-        return array_reduce($appends, function (array $errors, ArrayItem $appended) use ($classReflection, $scope) {
+        return array_reduce($appends, function (array $errors, ArrayItem $appended) use ($classReflection, $scope): array {
             if (! $appended->value instanceof String_) {
                 return $errors;
             }
