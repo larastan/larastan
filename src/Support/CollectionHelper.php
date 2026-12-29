@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larastan\Larastan\Support;
 
+use Illuminate\Database\Eloquent\Attributes\CollectedBy;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Support\Collection;
@@ -121,7 +122,7 @@ final readonly class CollectionHelper
         foreach ($classReflections as $classReflection) {
             $attributes = array_values(array_filter(
                 $classReflection->getNativeReflection()->getAttributes(),
-                static fn ($attribute): bool => $attribute->getName() === 'Illuminate\Database\Eloquent\Attributes\CollectedBy',
+                static fn ($attribute): bool => $attribute->getName() === CollectedBy::class,
             ));
             $expr       = ($attributes[0] ?? null)?->getArgumentsExpressions()[0] ?? null;
 

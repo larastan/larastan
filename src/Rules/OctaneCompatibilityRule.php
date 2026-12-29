@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Larastan\Larastan\Rules;
 
+use Illuminate\Config\Repository as ConfigRepository;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Request;
 use Larastan\Larastan\Support\CallArgumentsHelper;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
@@ -34,9 +37,9 @@ class OctaneCompatibilityRule implements Rule
     private const FORBIDDEN_SERVICES = [
         'request',
         'config',
-        'Illuminate\Http\Request',
-        'Illuminate\Contracts\Config\Repository',
-        'Illuminate\Config\Repository',
+        Request::class,
+        Repository::class,
+        ConfigRepository::class,
     ];
 
     public function getNodeType(): string
