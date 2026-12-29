@@ -148,7 +148,7 @@ final class NoMissingTranslationsRule implements Rule
      *
      * @return string[]
      */
-    protected function keys(array $array, string $prefix): array
+    private function keys(array $array, string $prefix): array
     {
         $results = [];
 

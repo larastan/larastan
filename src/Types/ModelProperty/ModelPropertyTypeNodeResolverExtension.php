@@ -26,14 +26,14 @@ use function count;
  * Ensures a 'model-property' type in PHPDoc is recognised to be of type ModelPropertyType.
  */
 #[AutowiredService]
-final class ModelPropertyTypeNodeResolverExtension implements TypeNodeResolverExtension
+final readonly class ModelPropertyTypeNodeResolverExtension implements TypeNodeResolverExtension
 {
     public function __construct(
-        protected TypeNodeResolver $baseResolver,
+        private TypeNodeResolver $baseResolver,
         #[AutowiredParameter(ref: '%checkModelProperties%')]
-        protected bool $active,
-        private readonly ModelPropertyHelper $modelPropertyHelper,
-        private readonly ReflectionProvider $reflectionProvider,
+        private bool $active,
+        private ModelPropertyHelper $modelPropertyHelper,
+        private ReflectionProvider $reflectionProvider,
     ) {
     }
 

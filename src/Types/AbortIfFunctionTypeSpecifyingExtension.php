@@ -20,9 +20,9 @@ final class AbortIfFunctionTypeSpecifyingExtension implements FunctionTypeSpecif
 {
     private TypeSpecifier $typeSpecifier;
 
-    protected string $methodName;
+    private readonly string $methodName;
 
-    public function __construct(protected bool $negate, string $methodName)
+    public function __construct(private readonly bool $negate, string $methodName)
     {
         $this->methodName = $methodName . '_' . ($negate === false ? 'if' : 'unless');
     }

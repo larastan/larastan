@@ -113,7 +113,7 @@ final class ViewFileHelper
     }
 
     /** @return SplFileInfo[] */
-    protected function getViews(string $path): array
+    private function getViews(string $path): array
     {
         $absolutePath = $this->fileHelper->absolutizePath($path);
 
