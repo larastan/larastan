@@ -65,7 +65,7 @@ class DateExtension implements DynamicStaticMethodReturnTypeExtension
         }
 
         if (in_array($methodReflection->getName(), ['createFromFormat', 'createSafe'], true)) {
-            /** @phpstan-ignore-next-line ternary.alwaysTrue */
+            /** @phpstan-ignore ternary.alwaysTrue, ternary.alwaysFalse */
             return version_compare(LARAVEL_VERSION, '12.0.0', '>=')
                 ? TypeCombinator::addNull($dateType)
                 : TypeCombinator::union($dateType, new ConstantBooleanType(false));
