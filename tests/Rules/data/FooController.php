@@ -113,6 +113,11 @@ function dummyTranslationView()
     return view('translations');
 }
 
+function dummyRouteNamesView()
+{
+    return view('route-names');
+}
+
 class SomeClass {
     function someView(): void
     {

@@ -526,6 +526,38 @@ parameters:
         - resources/translations
 ```
 
+## NoUndefinedRouteNamesRule
+
+Finds route names that do not exist in your application. Laravel throws a `RouteNotFoundException` for them, but only when the code runs.
+
+The names are checked in calls such as `route()`, `to_route()`, `redirect()->route()` and `URL::signedRoute()`, and in `route('name')` calls in Blade views. Names that are not one constant string, like `route($name)`, and route parameters are not checked.
+
+The routes are those of the booted application, including the routes of packages and of service providers. If you use `php artisan route:cache`, the cached routes are used.
+
+> **NOTE**: Routes that are only registered in some environments are reported when they are missing in the environment Larastan runs in. Names that are checked with `Route::has('name')` in the same file are not reported.
+
+### Examples
+
+For the following code:
+```php
+return redirect()->route('employees.indx');
+```
+
+Larastan may report the following error:
+```
+Route "employees.indx" is not defined.
+```
+
+### Configuration
+
+This rule is disabled by default.
+To enable, add the following to your `phpstan.neon` file:
+
+```neon
+parameters:
+    checkUndefinedRouteNames: true
+```
+
 ## NoEnvCallsOutsideOfConfig
 
 Checks for `env` calls outside the `config` directory, which return `null` when the config is cached.
