@@ -30,7 +30,8 @@
         "orchestra/canvas": "^v9.2.2 || ^10.0.1 || ^11",
         "orchestra/testbench-core": "^9.12.0 || ^10.1 || ^11",
         "phpstan/phpstan-deprecation-rules": "^2.0.1",
-        "phpunit/phpunit": "^10.5.35 || ^11.5.15 || ^12.5.8 || ^13.3.0"
+        "phpunit/phpunit": "^10.5.35 || ^11.5.15 || ^12.5.8 || ^13.3.0",
+        "rector/rector": "^2.9.3"
     },
     "suggest": {
         "orchestra/testbench": "Using Larastan for analysing a package needs Testbench",
@@ -115,6 +116,7 @@
         }
     },
     "scripts": {
+        "rector": "rector process",
         "test:cs": "phpcs",
         "test:types": "phpstan analyse --ansi --memory-limit 300M",
         "test:unit": "phpunit --colors=always -d memory_limit=1408M",
