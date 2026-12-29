@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larastan\Larastan\ReturnTypes;
 
 use Illuminate\Foundation\Testing\TestCase;
+use Mockery\MockInterface;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
 use PHPStan\DependencyInjection\AutowiredService;
@@ -41,7 +42,7 @@ final class TestCaseExtension implements DynamicMethodReturnTypeExtension
         MethodCall $methodCall,
         Scope $scope,
     ): Type {
-        $defaultReturnType = new ObjectType('Mockery\\MockInterface');
+        $defaultReturnType = new ObjectType(MockInterface::class);
 
         if (count($methodCall->args) === 0) {
             return new ErrorType();

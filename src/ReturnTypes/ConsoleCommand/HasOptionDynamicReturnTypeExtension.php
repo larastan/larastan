@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larastan\Larastan\ReturnTypes\ConsoleCommand;
 
+use Illuminate\Console\Command;
 use Larastan\Larastan\Internal\ConsoleApplicationResolver;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
@@ -25,7 +26,7 @@ class HasOptionDynamicReturnTypeExtension implements DynamicMethodReturnTypeExte
 
     public function getClass(): string
     {
-        return 'Illuminate\Console\Command';
+        return Command::class;
     }
 
     public function isMethodSupported(MethodReflection $methodReflection): bool

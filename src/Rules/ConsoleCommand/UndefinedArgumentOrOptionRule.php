@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larastan\Larastan\Rules\ConsoleCommand;
 
+use Illuminate\Console\Command;
 use Larastan\Larastan\Internal\ConsoleApplicationResolver;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
@@ -48,11 +49,11 @@ final class UndefinedArgumentOrOptionRule implements Rule
             return [];
         }
 
-        if (! (new ObjectType('Illuminate\Console\Command'))->isSuperTypeOf(new ObjectType($classReflection->getName()))->yes()) {
+        if (! (new ObjectType(Command::class))->isSuperTypeOf(new ObjectType($classReflection->getName()))->yes()) {
             return [];
         }
 
-        if (! (new ObjectType('Illuminate\Console\Command'))->isSuperTypeOf($scope->getType($node->var))->yes()) {
+        if (! (new ObjectType(Command::class))->isSuperTypeOf($scope->getType($node->var))->yes()) {
             return [];
         }
 
