@@ -100,8 +100,6 @@ final class UnusedViewsRule implements Rule
      */
     private static function filterExistingViews(Factory $factory, array $views): array
     {
-        return array_filter($views, static function (string $view) use ($factory): bool {
-            return $factory->exists($view);
-        });
+        return array_filter($views, $factory->exists(...));
     }
 }

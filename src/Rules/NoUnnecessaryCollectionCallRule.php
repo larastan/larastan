@@ -117,21 +117,17 @@ class NoUnnecessaryCollectionCallRule implements Rule
             ],
         );
 
-        if (! empty($onlyMethods)) {
-            $this->shouldHandle = array_map(static function (string $methodName): string {
-                return Str::lower($methodName);
-            }, $onlyMethods);
+        if ($onlyMethods !== []) {
+            $this->shouldHandle = array_map(Str::lower(...), $onlyMethods);
         } else {
             $this->shouldHandle = $allMethods;
         }
 
-        if (empty($excludeMethods)) {
+        if ($excludeMethods === []) {
             return;
         }
 
-        $this->shouldHandle = array_diff($this->shouldHandle, array_map(static function (string $methodName): string {
-            return Str::lower($methodName);
-        }, $excludeMethods));
+        $this->shouldHandle = array_diff($this->shouldHandle, array_map(Str::lower(...), $excludeMethods));
     }
 
     public function getNodeType(): string

@@ -35,7 +35,6 @@ use Throwable;
 use function array_key_exists;
 use function array_keys;
 use function explode;
-use function get_class;
 use function in_array;
 use function is_array;
 use function is_callable;
@@ -112,7 +111,7 @@ final class MacroHelper
                     if (is_string($macroDefinition[0])) {
                         $macroClassName = $macroDefinition[0];
                     } else {
-                        $macroClassName = get_class($macroDefinition[0]);
+                        $macroClassName = $macroDefinition[0]::class;
                     }
 
                     if ($macroClassName === false || ! $this->reflectionProvider->hasClass($macroClassName) || ! $this->reflectionProvider->getClass($macroClassName)->hasNativeMethod($macroDefinition[1])) {
