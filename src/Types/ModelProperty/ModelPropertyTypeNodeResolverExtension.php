@@ -29,9 +29,9 @@ use function count;
 final class ModelPropertyTypeNodeResolverExtension implements TypeNodeResolverExtension
 {
     public function __construct(
-        protected TypeNodeResolver $baseResolver,
+        private TypeNodeResolver $baseResolver,
         #[AutowiredParameter(ref: '%checkModelProperties%')]
-        protected bool $active,
+        private bool $active,
         private readonly ModelPropertyHelper $modelPropertyHelper,
         private readonly ReflectionProvider $reflectionProvider,
     ) {

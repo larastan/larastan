@@ -16,7 +16,7 @@ use function array_key_exists;
 final class ViewParser
 {
     /** @var array<string, Stmt[]> */
-    protected array $nodes = [];
+    private array $nodes = [];
 
     public function __construct(
         #[AutowiredParameter(ref: '@currentPhpVersionSimpleDirectParser')]
@@ -35,7 +35,7 @@ final class ViewParser
     }
 
     /** @return Stmt[] */
-    protected function parseFile(string $path): array
+    private function parseFile(string $path): array
     {
         try {
             return $this->parser->parseFile($path);
