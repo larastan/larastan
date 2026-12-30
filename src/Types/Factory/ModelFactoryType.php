@@ -28,4 +28,35 @@ class ModelFactoryType extends ObjectType
     {
         return $this->isSingleModel;
     }
+
+    public function equals(Type $type): bool
+    {
+        return $type instanceof self
+            && parent::equals($type)
+            && $this->isSingleModel->equals($type->isSingleModel);
+    }
+
+    public function tryUnion(Type $otherType): Type|null
+    {
+        if ($otherType instanceof self && parent::equals($otherType)) {
+            $otherIsSingleModel = $otherType->isSingleModel;
+        } elseif ($otherType->equals(new ObjectType($this->getClassName(), $this->getSubtractedType()))) {
+            // A factory supplied by the caller may already have a count.
+            $otherIsSingleModel = TrinaryLogic::createMaybe();
+        } else {
+            return parent::tryUnion($otherType);
+        }
+
+        return new self(
+            $this->getClassName(),
+            $this->getSubtractedType(),
+            $this->getClassReflection(),
+            TrinaryLogic::extremeIdentity($this->isSingleModel, $otherIsSingleModel),
+        );
+    }
+
+    protected function describeAdditionalCacheKey(): string
+    {
+        return $this->isSingleModel->describe();
+    }
 }

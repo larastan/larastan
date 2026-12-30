@@ -14,6 +14,7 @@ use App\Shapes\Shape;
 use App\Shapes\Square;
 use App\Shapes\Wedge;
 use App\User;
+use Database\Factories\UserFactory;
 
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -119,6 +120,35 @@ function test(?int $foo): void {
     assertType('Database\Factories\Shapes\TriangleFactory', Wedge::factory());
     assertType('Database\Factories\Shapes\ShapeFactory', Rhombus::factory());
     assertType('Database\Factories\Shapes\RectangleFactory', Cube::factory());
+}
+
+function testFactoryUnion(?UserFactory $factory, bool $condition): void
+{
+    $factory ??= User::factory()->count(1);
+    assertType('App\User|Illuminate\Database\Eloquent\Collection<int, App\User>', $factory->create());
+    assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', $factory->count(2)->create());
+    assertType('App\User', $factory->count(null)->create());
+
+    $single = $condition ? User::factory() : User::factory()->unverified();
+    assertType('App\User', $single->create());
+
+    $collection = $condition ? User::factory()->count(1) : User::factory()->count(2);
+    assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', $collection->create());
+
+    $singleThenCollection = $condition ? User::factory() : User::factory()->count(1);
+    $collectionThenSingle = $condition ? User::factory()->count(1) : User::factory();
+    assertType('App\User|Illuminate\Database\Eloquent\Collection<int, App\User>', $singleThenCollection->create());
+    assertType('App\User|Illuminate\Database\Eloquent\Collection<int, App\User>', $collectionThenSingle->create());
+    assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', $singleThenCollection->count(2)->make());
+    assertType('App\User', $collectionThenSingle->count(null)->createQuietly());
+
+    if ($condition) {
+        $branched = User::factory();
+    } else {
+        $branched = User::factory()->count(1);
+    }
+
+    assertType('App\User|Illuminate\Database\Eloquent\Collection<int, App\User>', $branched->make());
 }
 
 class Comment extends Model
