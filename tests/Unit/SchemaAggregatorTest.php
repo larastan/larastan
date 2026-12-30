@@ -514,6 +514,23 @@ PHP, $case));
     }
 
     #[Test]
+    public function it_reads_schema_column_changes_with_reordered_named_arguments(): void
+    {
+        $aggregator = $this->aggregateMigration(<<<'PHP'
+            Schema::create('users', function (Blueprint $table) {
+                $table->id();
+                $table->string('country');
+            });
+
+            Schema::dropColumns(columns: 'country', table: 'users');
+            Schema::whenTableDoesntHaveColumn(column: 'age', table: 'users', callback: fn (Blueprint $table) => $table->integer('age'));
+            Schema::connection('mysql')->whenTableDoesntHaveIndex('users', callback: fn (Blueprint $table) => $table->string('email')->unique(), index: ['email']);
+        PHP);
+
+        self::assertSame(['id', 'age', 'email'], array_keys($aggregator->tables['users']->columns));
+    }
+
+    #[Test]
     public function it_reads_arrow_function_migration_callbacks(): void
     {
         $aggregator = $this->aggregateMigration(<<<'PHP'

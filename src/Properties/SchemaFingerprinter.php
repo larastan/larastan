@@ -134,6 +134,15 @@ final readonly class SchemaFingerprinter
             return;
         }
 
+        if ($method === 'rename') {
+            $blueprint = $call->getArgs()[1]->value ?? null;
+        } else {
+            $argument  = SchemaAggregator::schemaArgument($call, 'table', 0)?->value;
+            $blueprint = $callbackPosition !== null || $method === 'create'
+                ? SchemaAggregator::schemaArgument($call, 'callback', $callbackPosition ?? 1)?->value
+                : null;
+        }
+
         if ($argument instanceof Node\Scalar\String_) {
             $tableName = $argument->value;
         } elseif ($argument instanceof Node\Expr\ClassConstFetch) {
@@ -142,8 +151,6 @@ final readonly class SchemaFingerprinter
             // SchemaAggregator does not read it either
             return;
         }
-
-        $blueprint = $call->getArgs()[$callbackPosition ?? 1]->value ?? null;
 
         if ($callbackPosition !== null && $blueprint !== null && $this->changesNoColumn($blueprint)) {
             return;

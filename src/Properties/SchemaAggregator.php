@@ -140,13 +140,35 @@ final class SchemaAggregator
         }
     }
 
+    /**
+     * Migration parsing and cache restoration have no Scope to resolve the method signature.
+     *
+     * @internal
+     */
+    public static function schemaArgument(PhpParser\Node\Expr\StaticCall|PhpParser\Node\Expr\MethodCall $call, string $name, int $position): PhpParser\Node\Arg|null
+    {
+        foreach ($call->args as $index => $arg) {
+            if (! $arg instanceof PhpParser\Node\Arg || $arg->unpack) {
+                continue;
+            }
+
+            if ($arg->name !== null ? $arg->name->toString() === $name : $index === $position) {
+                return $arg;
+            }
+        }
+
+        return null;
+    }
+
     private function alterTable(PhpParser\Node\Expr\StaticCall|PhpParser\Node\Expr\MethodCall $call, bool $creating, int $callbackPosition = 1): void
     {
-        if (! isset($call->args[0])) {
+        $table = self::schemaArgument($call, 'table', 0);
+
+        if ($table === null) {
             return;
         }
 
-        $tableName = $this->resolveName($call->getArgs()[0]->value);
+        $tableName = $this->resolveName($table->value);
 
         if ($tableName === null) {
             return;
@@ -156,7 +178,7 @@ final class SchemaAggregator
             $this->tables[$tableName] = new SchemaTable($tableName);
         }
 
-        $updateClosure = $call->getArgs()[$callbackPosition]->value ?? null;
+        $updateClosure = self::schemaArgument($call, 'callback', $callbackPosition)?->value;
 
         if (
             ! ($updateClosure instanceof PhpParser\Node\Expr\Closure || $updateClosure instanceof PhpParser\Node\Expr\ArrowFunction)
@@ -438,17 +460,18 @@ final class SchemaAggregator
 
     private function dropColumns(PhpParser\Node\Expr\StaticCall|PhpParser\Node\Expr\MethodCall $call): void
     {
-        if (! isset($call->args[0], $call->args[1])) {
+        $table   = self::schemaArgument($call, 'table', 0);
+        $columns = self::schemaArgument($call, 'columns', 1);
+
+        if ($table === null || $columns === null) {
             return;
         }
 
-        $tableName = $this->resolveName($call->getArgs()[0]->value);
+        $tableName = $this->resolveName($table->value);
 
         if ($tableName === null || ! isset($this->tables[$tableName])) {
             return;
         }
-
-        $columns = $call->getArgs()[1];
 
         foreach ($columns->value instanceof PhpParser\Node\Expr\Array_ ? $columns->value->items : [$columns] as $column) {
             $columnName = $this->resolveName($column->value);
