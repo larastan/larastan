@@ -54,11 +54,16 @@ final class NoUndefinedRouteNamesRuleTest extends RuleTestCase
             ['Route "employees.indx" is not defined.', 2],
             ['Route "employees.new" is not defined.', 3],
             ['Route "employees.lst" is not defined.', 7],
+            ['Route "login" is not defined.', 29],
 
             ['Route "employees.trait" is not defined.', 18],
             ...array_map(static fn (int $line): array => ['Route "employees.indx" is not defined.', $line], range(31, 47)),
             ['Route "employees.new" is not defined.', 48],
             ['Route "employees.lst" is not defined.', 48],
+            ['Route "login" is not defined.', 95],
+            ['Route "login" is not defined.', 98],
+            ['Route "register" is not defined.', 100],
+            ['Route "login" is not defined.', 107],
         ]);
     }
 
@@ -80,14 +85,13 @@ final class NoUndefinedRouteNamesRuleTest extends RuleTestCase
             $tracked[] = $pattern;
         });
 
-        $usedRouteNames = ['EmployeeController.php' => [UsedRouteNameCollector::class => [['employees.index', 12, null], ['login', null, null], ['login', 13, null]]]];
+        $usedRouteNames = ['EmployeeController.php' => [UsedRouteNameCollector::class => [['employees.index', 12, null]]]];
 
         $this->getRule()->processNode(new CollectedDataNode($usedRouteNames, false), $scope);
 
         $this->assertContains('*.blade.php', $tracked);
         $this->assertContains([RouteNameResultCacheValueExtension::class, 'employees.index'], $tracked);
         $this->assertContains([RouteNameResultCacheValueExtension::class, 'employees.indx'], $tracked);
-        $this->assertNotContains([RouteNameResultCacheValueExtension::class, 'login'], $tracked);
     }
 
     /** @return string[] */

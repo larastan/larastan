@@ -7,7 +7,6 @@ namespace Larastan\Larastan\Collectors;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Routing\Redirector;
-use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
@@ -25,7 +24,7 @@ use PHPStan\Type\ObjectType;
 use function count;
 use function in_array;
 
-/** @implements Collector<Node\Expr\CallLike, array{string, int|null, string|null}> */
+/** @implements Collector<Node\Expr\CallLike, array{string, int, string|null}> */
 #[Conditional(attribute: new AutowiredService(), if: '%checkUndefinedRouteNames%')]
 final readonly class UsedRouteNameCollector implements Collector
 {
@@ -38,7 +37,7 @@ final readonly class UsedRouteNameCollector implements Collector
         return Node\Expr\CallLike::class;
     }
 
-    /** @return array{string, int|null, string|null}|null The route name, the line and the trait the call is in. Without a line for Route::has(). */
+    /** @return array{string, int, string|null}|null The route name, the line and the trait the call is in. */
     public function processNode(Node $node, Scope $scope): array|null
     {
         if ($node instanceof Node\Expr\FuncCall && $node->name instanceof Node\Name) {
@@ -53,7 +52,7 @@ final readonly class UsedRouteNameCollector implements Collector
             return null;
         }
 
-        if (! isset($args[0])) {
+        if (! isset($args[0]) || $this->isGuarded($args[0]->value, $scope)) {
             return null;
         }
 
@@ -70,9 +69,22 @@ final readonly class UsedRouteNameCollector implements Collector
             return null;
         }
 
-        $isCheck = $node->name instanceof Node\Identifier && $node->name->name === 'has';
+        return [$names[0]->getValue(), $node->getStartLine(), $scope->getTraitReflection()?->getName()];
+    }
 
-        return [$names[0]->getValue(), $isCheck ? null : $node->getStartLine(), $scope->getTraitReflection()?->getName()];
+    /** Whether the call only runs when Route::has() returned true for the same name. */
+    private function isGuarded(Node\Expr $name, Scope $scope): bool
+    {
+        $check = new Node\Expr\StaticCall(new Node\Name\FullyQualified(Route::class), 'has', [new Node\Arg($name)]);
+
+        // closures do not know the checks around them
+        for ($current = $scope; $current !== null; $current = $current->getParentScope()) {
+            if ($current->getType($check)->isTrue()->yes()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function isRouteMethod(Node\Expr\MethodCall|Node\Expr\StaticCall $call, Scope $scope): bool
@@ -84,7 +96,6 @@ final readonly class UsedRouteNameCollector implements Collector
         $classes = match ($call->name->name) {
             'route', 'signedRoute', 'temporarySignedRoute' => [UrlGenerator::class, URL::class, Uri::class, Redirector::class, Redirect::class],
             'redirectToRoute' => [ResponseFactory::class, Response::class],
-            'has' => [Router::class, Route::class],
             default => [],
         };
 

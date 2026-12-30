@@ -18,10 +18,6 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 
-use function array_column;
-use function array_filter;
-use function in_array;
-
 /** @implements Rule<CollectedDataNode> */
 #[Conditional(attribute: new AutowiredService(), if: '%checkUndefinedRouteNames%')]
 final readonly class NoUndefinedRouteNamesRule implements Rule
@@ -49,14 +45,7 @@ final readonly class NoUndefinedRouteNamesRule implements Rule
 
         foreach ([$node->get(UsedRouteNameCollector::class), $this->usedRouteNameViewCollector->getUsedRouteNames()] as $usedRouteNames) {
             foreach ($usedRouteNames as $file => $names) {
-                // Route::has('login') ? route('login') : null
-                $checkedNames = array_column(array_filter($names, static fn (array $used): bool => $used[1] === null), 0);
-
                 foreach ($names as [$name, $line, $trait]) {
-                    if ($line === null || in_array($name, $checkedNames, true)) {
-                        continue;
-                    }
-
                     // the same goes for the routes, which can be registered anywhere
                     $scope->trackValueDependency(RouteNameResultCacheValueExtension::class, $name);
 

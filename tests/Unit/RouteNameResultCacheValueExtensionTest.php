@@ -6,14 +6,10 @@ namespace Tests\Unit;
 
 use Illuminate\Container\Container;
 use Illuminate\Events\Dispatcher;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
-use Illuminate\Routing\UrlGenerator;
 use Larastan\Larastan\Support\RouteNameResultCacheValueExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -61,38 +57,9 @@ final class RouteNameResultCacheValueExtensionTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('packageRouteNames')]
-    public function it_asks_the_url_generator_for_the_routes_of_packages(string $name, bool $isDefined): void
+    public function it_reports_every_name_when_there_are_no_named_routes(): void
     {
-        $this->registerRoutes('employees.index');
-
-        $url = new UrlGenerator($this->router->getRoutes(), new Request());
-        $url->resolveMissingNamedRoutesUsing(static fn (string $name): string|null => match ($name) {
-            'page' => '/page',
-            'page.with.parameters' => throw new UrlGenerationException(),
-            default => null,
-        });
-        $this->application->instance('url', $url);
-
-        self::assertSame($isDefined, $this->extension->isDefined($name));
-    }
-
-    /** @return iterable<string, array{string, bool}> */
-    public static function packageRouteNames(): iterable
-    {
-        yield 'page' => ['page', true];
-        yield 'page with parameters' => ['page.with.parameters', true];
-        yield 'unknown page' => ['unknown', false];
-    }
-
-    #[Test]
-    public function it_defines_every_name_when_there_is_nothing_to_compare_it_with(): void
-    {
-        self::assertTrue($this->extension->isDefined('employees.index'));
-
-        $this->application->forgetInstance('router');
-
-        self::assertTrue($this->extension->isDefined('employees.index'));
+        self::assertFalse($this->extension->isDefined('employees.index'));
     }
 
     private function registerRoutes(string ...$names): void

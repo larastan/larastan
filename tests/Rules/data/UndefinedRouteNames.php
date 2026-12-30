@@ -63,13 +63,48 @@ class EmployeeController
         $request->route('employee');
         $request->routeIs('employees.*');
 
-        Route::has('login') ? route('login') : null;
+    }
 
-        if (! app('router')->has('register')) {
+    public function guarded(): void
+    {
+        Route::has('login') ? route('login') : null;
+        Route::has('login') && to_route('login');
+        Route::has(self::TYPO) ? route(self::TYPO) : null;
+
+        if (Route::has('login')) {
+            redirect()->route('login');
+        }
+
+        if (! Route::has('register')) {
             return;
         }
 
-        array_map(static fn (int $id): string => route('register', $id), [1]);
+        route('register');
+        array_map(static function (int $id): string {
+            return route('register', $id);
+        }, [1]);
+    }
+
+    public function loginAvailable(): bool
+    {
+        return Route::has('login');
+    }
+
+    public function notGuarded(): void
+    {
+        redirect()->route('login');
+
+        if (Route::has('register')) {
+            route('login');
+        } else {
+            route('register');
+        }
+
+        if (Route::has('login')) {
+            route('login');
+        }
+
+        route('login');
     }
 }
 

@@ -534,7 +534,7 @@ The names are checked in calls such as `route()`, `to_route()`, `redirect()->rou
 
 The routes are those of the booted application, including the routes of packages and of service providers. If you use `php artisan route:cache`, the cached routes are used.
 
-> **NOTE**: Routes that are only registered in some environments are reported when they are missing in the environment Larastan runs in. Names that are checked with `Route::has('name')` in the same file are not reported.
+> **NOTE**: Routes that are only registered in some environments are reported when they are missing in the environment Larastan runs in. Usages that are guarded by `Route::has('name')` are not reported, except in an arrow function when the check is outside of it. In Blade views, the check has to be in the same `@if` block or the same `{{ }}`.
 
 ### Examples
 
