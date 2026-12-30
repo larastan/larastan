@@ -82,7 +82,8 @@ function testSafeSelectorsAndNull(SelectorRequest $request, array|null $maybeKey
 function testAllowedKeys(AllowedKeysRequest $request): void
 {
     assertType('array{name?: string, other?: mixed}|null', $request->validated('conditionalPruning'));
-    assertType('array{name?: string, ...}|null', $request->validated('unknownKeys'));
+    // An empty key list prunes unvalidated children; a non-empty list may allow other keys.
+    assertType('array{name?: string, ...}|array{name?: string}|null', $request->validated('unknownKeys'));
     assertType('array{name?: string, ...}', $request->validated('nonEmptyKeys'));
 }
 

@@ -11,14 +11,14 @@ use PHPStan\Testing\PHPStanTestCase;
 use function array_filter;
 use function str_contains;
 
-class FormRequestFeatureDisabledTest extends PHPStanTestCase
+final class FormRequestFeatureDisabledTest extends PHPStanTestCase
 {
     public static function setUpBeforeClass(): void
     {
         self::getContainer();
     }
 
-    public function testFeatureIsDisabledByDefault(): void
+    public function testFormRequestTypesAndStubsAreDisabled(): void
     {
         $this->assertFalse(self::getContainer()->getParameter('checkFormRequestTypes'));
 
