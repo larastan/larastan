@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Rules\Data;
 
 use App\Account;
+use App\Role;
 use App\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -122,6 +124,38 @@ class CorrectCollectionCalls
             }])
             ->pluck('id')
             ->avg();
+    }
+
+    public function testHydrateOnBuilder(): ?User
+    {
+        return User::query()->hydrate([['id' => 1]])->first();
+    }
+
+    public function testFromQueryOnBuilder(): ?User
+    {
+        return User::query()->fromQuery('select * from users')->first();
+    }
+
+    /** @return Collection<int, mixed> */
+    public function testCreateManyOnRelation(User $user): Collection
+    {
+        return $user->accounts()->createMany([['name' => 'foo'], ['name' => 'bar']])->pluck('id');
+    }
+
+    public function testMakeManyOnRelation(User $user): bool
+    {
+        return $user->accounts()->makeMany([['name' => 'foo']])->isEmpty();
+    }
+
+    /** @param EloquentCollection<int, Role> $roles */
+    public function testSaveManyOnRelation(User $user, EloquentCollection $roles): ?Role
+    {
+        return $user->roles()->saveMany($roles)->first();
+    }
+
+    public function testExplainOnQueryBuilder(): bool
+    {
+        return DB::table('users')->explain()->isEmpty();
     }
 }
 

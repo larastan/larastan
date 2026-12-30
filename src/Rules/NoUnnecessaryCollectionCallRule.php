@@ -91,6 +91,21 @@ class NoUnnecessaryCollectionCallRule implements Rule
         'wherestrict',
     ];
 
+    /**
+     * The builder and relation methods that return the result of the query as a Collection.
+     */
+    protected const QUERY_METHODS = [
+        'allrelatedids',
+        'find',
+        'findmany',
+        'findorfail',
+        'findornew',
+        'get',
+        'geteager',
+        'getresults',
+        'pluck',
+    ];
+
     /** @var string[] The method names that should be checked by this rule - can be configured by the user. */
     protected array $shouldHandle;
 
@@ -274,7 +289,9 @@ class NoUnnecessaryCollectionCallRule implements Rule
         if ($call instanceof MethodCall) {
             $calledOn = $scope->getType($call->var);
 
-            return $this->isBuilder($calledOn);
+            return $this->isBuilder($calledOn)
+                && $call->name instanceof Identifier
+                && in_array($call->name->toLowerString(), self::QUERY_METHODS, true);
         }
 
         if ($call instanceof Node\Expr\StaticCall) {
