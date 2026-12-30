@@ -36,6 +36,15 @@ final readonly class SchemaFingerprinter
     /** The statements whose table is not known from the syntax. They can change any table. */
     private const ANY_TABLE = '';
 
+    /** The methods of Schema that alter the columns of a table, with the position of their Blueprint callback. */
+    private const ALTER_METHODS = [
+        'table' => 1,
+        'whentablehascolumn' => 2,
+        'whentabledoesnthavecolumn' => 2,
+        'whentablehasindex' => 2,
+        'whentabledoesnthaveindex' => 2,
+    ];
+
     private NodeFinder $nodeFinder;
 
     public function __construct(
@@ -119,7 +128,9 @@ final readonly class SchemaFingerprinter
             return;
         }
 
-        if (! in_array($method, ['create', 'table', 'drop', 'dropifexists', 'rename'], true)) {
+        $callbackPosition = self::ALTER_METHODS[$method] ?? null;
+
+        if ($callbackPosition === null && ! in_array($method, ['create', 'drop', 'dropifexists', 'dropcolumns', 'rename'], true)) {
             return;
         }
 
@@ -132,9 +143,9 @@ final readonly class SchemaFingerprinter
             return;
         }
 
-        $blueprint = $call->getArgs()[1]->value ?? null;
+        $blueprint = $call->getArgs()[$callbackPosition ?? 1]->value ?? null;
 
-        if ($method === 'table' && $blueprint !== null && $this->changesNoColumn($blueprint)) {
+        if ($callbackPosition !== null && $blueprint !== null && $this->changesNoColumn($blueprint)) {
             return;
         }
 

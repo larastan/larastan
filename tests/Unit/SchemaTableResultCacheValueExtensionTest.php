@@ -76,6 +76,7 @@ final class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 
         yield 'index before a table creation' => [$create, "Schema::table('posts', fn (Blueprint \$table) => \$table->index('title'));" . $create];
         yield 'index in an arrow function' => [$create, $create . " Schema::table('users', fn (Blueprint \$table) => \$table->unique('email'));"];
+        yield 'index in a conditional callback' => [$create, $create . " Schema::whenTableDoesntHaveIndex('users', 'email', fn (Blueprint \$table) => \$table->index('email'));"];
         yield 'table name that is not read' => [$create, $create . ' Schema::dropIfExists($name);'];
     }
 
@@ -103,6 +104,12 @@ final class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
         yield 'new column next to an index' => [$create, $create . " Schema::table('users', function (Blueprint \$table) { \$table->index('email'); \$table->id(); });"];
         yield 'another connection' => [$create, $create . " Schema::connection('mysql')->table('users', fn (Blueprint \$table) => \$table->id());"];
         yield 'nested statement' => [$create, $create . " DB::transaction(function () { Schema::table('users', fn (Blueprint \$table) => \$table->id()); });"];
+        yield 'dropped columns' => [$create, $create . " Schema::dropColumns('users', 'email');"];
+
+        foreach (['whenTableHasColumn', 'whenTableDoesntHaveColumn', 'whenTableHasIndex', 'whenTableDoesntHaveIndex'] as $method) {
+            yield $method => [$create, $create . ' Schema::' . $method . "('users', 'name', fn (Blueprint \$table) => \$table->string('name'));"];
+        }
+
         yield 'dropped table' => [$create, $create . " Schema::drop('users');"];
         yield 'raw statement' => ['', "DB::statement('CREATE TABLE `users` (`id` int NOT NULL)');"];
 

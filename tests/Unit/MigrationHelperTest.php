@@ -297,6 +297,20 @@ final class MigrationHelperTest extends PHPStanTestCase
     }
 
     #[Test]
+    public function it_can_handle_migrations_changing_columns_through_schema_methods(): void
+    {
+        $migrationHelper = new MigrationHelper($this->parser, [
+            __DIR__ . '/data/migrations_using_schema_column_methods',
+        ], $this->fileHelper, false, $this->reflectionProvider, $this->initializerExprTypeResolver, new IamcalSqlParser());
+
+        $tables = $migrationHelper->initializeTables();
+
+        self::assertSame(['id', 'name', 'nickname', 'age', 'email'], array_keys($tables['users']->columns));
+        self::assertTrue($tables['users']->columns['nickname']->nullable);
+        self::assertSame('non-negative-int', $tables['users']->columns['age']->readableType);
+    }
+
+    #[Test]
     public function it_can_handle_migrations_with_drop_constrained_foreign_id(): void
     {
         $migrationHelper = new MigrationHelper($this->parser, [
