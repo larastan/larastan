@@ -12,9 +12,11 @@ use function dirname;
 
 final class DynamicRelationsTest extends TypeInferenceTestCase
 {
+    use GathersRelationAsserts;
+
     public static function dataFileAsserts(): Generator
     {
-        yield from self::gatherAssertTypes(__DIR__ . '/data/dynamic-relations.php');
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/dynamic-relations.php');
     }
 
     #[DataProvider('dataFileAsserts')]

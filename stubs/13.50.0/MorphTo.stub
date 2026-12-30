@@ -1,0 +1,23 @@
+<?php
+
+namespace Illuminate\Database\Eloquent\Relations;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @template TRelatedModel of Model
+ * @template TDeclaringModel of Model
+ * @template-covariant TResult of TRelatedModel|null = TRelatedModel|null
+ *
+ * @extends BelongsTo<TRelatedModel, TDeclaringModel, TResult>
+ */
+class MorphTo extends BelongsTo {}
+
+/**
+ * @template TRelatedModel of Model
+ * @template TDeclaringModel of Model
+ * @template-covariant TResult of TRelatedModel|null = TRelatedModel|null
+ *
+ * @extends Relation<TRelatedModel, TDeclaringModel, TResult>
+ */
+class BelongsTo extends Relation {}

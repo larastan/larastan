@@ -87,6 +87,14 @@ class IntegrationTest extends PHPStanTestCase
         yield [__DIR__ . '/data/custom-builder-return-this.php'];
         yield 'framework-docblock-types' => [__DIR__ . '/data/framework-docblock-types.php'];
 
+        if (laravel_version_compare('13.50.0', '>=')) {
+            yield 'relation-with-default' => [__DIR__ . '/data/relation-with-default-l13-50.php'];
+        }
+
+        $groupRelation = laravel_version_compare('13.50.0', '>=')
+            ? 'Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User, App\Group|null>'
+            : 'Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User>';
+
         yield 'model-with-relations' => [
             __DIR__ . '/data/model-with-relations.php',
             [
@@ -96,7 +104,7 @@ class IntegrationTest extends PHPStanTestCase
                 29 => ['Parameter #1 $relations of static method Illuminate\Database\Eloquent\Model::with() expects array<TRelation of int|string, array<mixed>|(Closure(relation-of<App\User, TRelation>): mixed)|string>|string, array{accounts: Closure(int): void} given.'],
                 30 => ['Relation \'missing\' is not found in App\User model.'],
                 31 => ['Parameter #1 $relations of static method Illuminate\Database\Eloquent\Model::with() expects array<TRelation of int|string, array<mixed>|(Closure(relation-of<App\User, TRelation>): mixed)|string>|string, non-empty-array<string, Closure(Illuminate\Database\Eloquent\Relations\HasMany): void> given.'],
-                34 => ['Parameter #1 $relation of function ModelWithRelationsIntegration\acceptsAccounts expects Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>, Illuminate\Database\Eloquent\Relations\BelongsTo<App\Group, App\User> given.'],
+                34 => [sprintf('Parameter #1 $relation of function ModelWithRelationsIntegration\acceptsAccounts expects Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>, %s given.', $groupRelation)],
             ],
         ];
 

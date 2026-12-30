@@ -6,11 +6,14 @@ namespace Type;
 
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Type\GathersRelationAsserts;
 
 use function Orchestra\Testbench\laravel_version_compare;
 
 final class GeneralTypeTest extends TypeInferenceTestCase
 {
+    use GathersRelationAsserts;
+
     /** @return iterable<mixed> */
     public static function dataFileAsserts(): iterable
     {
@@ -35,7 +38,7 @@ final class GeneralTypeTest extends TypeInferenceTestCase
         yield from self::gatherAssertTypes(__DIR__ . '/data/bug-2073.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/bug-2111.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/bug-2188.php');
-        yield from self::gatherAssertTypes(__DIR__ . '/data/bug-2283.php');
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/bug-2283.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/conditionable.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/container-array-access.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/container-make.php');
@@ -43,7 +46,7 @@ final class GeneralTypeTest extends TypeInferenceTestCase
         yield from self::gatherAssertTypes(__DIR__ . '/data/custom-eloquent-builder.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/custom-eloquent-collection.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/database-transaction.php');
-        yield from self::gatherAssertTypes(__DIR__ . '/data/eager-loading-callbacks.php');
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/eager-loading-callbacks.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/collection-of-type.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/soft-deletes-static-builder.php');
 
@@ -89,16 +92,20 @@ final class GeneralTypeTest extends TypeInferenceTestCase
             yield from self::gatherAssertTypes(__DIR__ . '/data/model-properties-l13-2.php');
         }
 
-        yield from self::gatherAssertTypes(__DIR__ . '/data/model-relations.php');
+        if (laravel_version_compare('13.50.0', '>=')) {
+            yield from self::gatherAssertTypes(__DIR__ . '/data/relation-with-default-l13-50.php');
+        }
+
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/model-relations.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/migrator.php');
-        yield from self::gatherAssertTypes(__DIR__ . '/data/model-scopes.php');
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/model-scopes.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/model-template-class-string.php');
-        yield from self::gatherAssertTypes(__DIR__ . '/data/model-with-relations.php');
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/model-with-relations.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/optional-helper.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/paginator-extension.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/query-builder.php');
-        yield from self::gatherAssertTypes(__DIR__ . '/data/relationship-query-callbacks.php');
-        yield from self::gatherAssertTypes(__DIR__ . '/data/relation-of-type.php');
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/relationship-query-callbacks.php');
+        yield from self::gatherRelationAsserts(__DIR__ . '/data/relation-of-type.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/request-header.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/request-object.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/route.php');
@@ -125,7 +132,7 @@ final class GeneralTypeTest extends TypeInferenceTestCase
             yield from self::gatherAssertTypes(__DIR__ . '/data/model.php');
             yield from self::gatherAssertTypes(__DIR__ . '/data/eloquent-builder.php');
         } else {
-            yield from self::gatherAssertTypes(__DIR__ . '/data/model-l11-42.php');
+            yield from self::gatherRelationAsserts(__DIR__ . '/data/model-l11-42.php');
             yield from self::gatherAssertTypes(__DIR__ . '/data/eloquent-builder-l11-42.php');
         }
 
