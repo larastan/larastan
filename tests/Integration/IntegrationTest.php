@@ -512,6 +512,13 @@ class IntegrationTest extends PHPStanTestCase
             ],
         ];
 
+        yield 'new-model-instance' => [
+            __DIR__ . '/data/model-property-new-model-instance.php',
+            [
+                11 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Builder<App\User>::newModelInstance() expects array<int|model property of App\User, mixed>, array<string, string> given.'],
+            ],
+        ];
+
         yield 'fill' => [
             __DIR__ . '/data/model-property-fill.php',
             [

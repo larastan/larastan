@@ -301,6 +301,14 @@ class Builder
     public function make(array $attributes = []);
 
     /**
+     * Create a new instance of the model being queried.
+     *
+     * @phpstan-param array<int|model-property<TModel>, mixed> $attributes
+     * @phpstan-return TModel
+     */
+    public function newModelInstance($attributes = []);
+
+    /**
      * Register a new global scope.
      *
      * @param  string  $identifier
