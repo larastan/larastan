@@ -81,6 +81,11 @@ class GenericModelPropertyType extends StringType
                 $givenString = explode(' as ', $givenString)[0];
             }
 
+            // A JSON path, like "options->theme", is checked by its column
+            if (str_contains($givenString, '->')) {
+                $givenString = explode('->', $givenString)[0];
+            }
+
             if (str_contains($givenString, '.')) {
                 $parts = explode('.', $givenString);
 

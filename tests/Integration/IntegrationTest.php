@@ -300,6 +300,17 @@ class IntegrationTest extends PHPStanTestCase
             ],
         ];
 
+        yield 'json-path' => [
+            __DIR__ . '/data/model-property-json-path.php',
+            [
+                17 => ['Parameter #1 $column of method Illuminate\Database\Eloquent\Builder<App\User>::where() expects array<int|model property of App\User, mixed>|(Closure(Illuminate\Database\Query\Builder): mixed)|Illuminate\Contracts\Database\Query\Expression|model property of App\User, \'foo->theme\' given.'],
+                18 => ['Parameter #1 $column of method Illuminate\Database\Eloquent\Builder<App\User>::where() expects array<int|model property of App\User, mixed>|(Closure(Illuminate\Database\Query\Builder): mixed)|Illuminate\Contracts\Database\Query\Expression|model property of App\User, \'users.foo->theme\' given.'],
+                19 => ['Parameter #1 $columns of method Illuminate\Database\Eloquent\Builder<App\User>::get() expects \'*\'|array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\User>|Illuminate\Contracts\Database\Query\Expression|model property of App\User, array{\'id\', \'foo->theme as theme\'} given.'],
+                20 => ['Parameter #1 $values of method Illuminate\Database\Eloquent\Builder<App\User>::update() expects array<model property of App\User, mixed>, array<string, string> given.'],
+                27 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Model::update() expects array<model property of App\User, mixed>, array<string, string> given.'],
+            ],
+        ];
+
         yield 'force-create-quietly' => [
             __DIR__ . '/data/model-property-force-create-quietly.php',
             [
