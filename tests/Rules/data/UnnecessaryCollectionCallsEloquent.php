@@ -107,4 +107,9 @@ class UnnecessaryCollectionCallsEloquent
     {
         return User::query()->get()->contains(value: 1, operator: '=', key: 'id');
     }
+
+    public function testFindManyCountWrong(): int
+    {
+        return User::query()->findMany([1, 2])->count();
+    }
 }
