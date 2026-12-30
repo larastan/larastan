@@ -60,3 +60,37 @@ function queries(int $id, string $role): void
     $rejected = collect([1, 2, 3]);
     assertType('Illuminate\Support\Collection<0|1|2, int>', $rejected->reject($id));
 }
+
+function filteredUsageInferredCollection(): void
+{
+    $fruits = collect();
+    $fruits->push('apple');
+
+    $mapped = collect([0, 1])->map(function ($index) use ($fruits) {
+        return $index ? ['fruit' => $fruits[0]] : null;
+    });
+
+    assertType("Illuminate\Support\Collection<0|1, array{fruit: 'apple'}|null>", $mapped);
+    assertType("Illuminate\Support\Collection<0|1, array{fruit: 'apple'}>", $mapped->filter());
+}
+
+/** @return Collection<int, non-falsy-string> */
+function filteredLinesWidenKeys(string $text): Collection
+{
+    $lines = collect(explode("\n", $text))->filter();
+    assertType('Illuminate\Support\Collection<int, non-falsy-string>', $lines);
+
+    return $lines;
+}
+
+/**
+ * @param Collection<int, User> $otherUsers
+ * @return Collection<int, User>
+ */
+function filteredUsersWidenKeys(?User $maybeUser, ?User $otherMaybeUser, Collection $otherUsers): Collection
+{
+    $users = collect([$maybeUser, $otherMaybeUser])->filter();
+    assertType('Illuminate\Support\Collection<int, App\User>', $users);
+
+    return $users->merge($otherUsers);
+}

@@ -47,12 +47,22 @@ class CollectionFilterRejectDynamicReturnTypeExtension implements DynamicMethodR
     ): Type|null {
         $calledOnType = TypeCombinator::removeNull($scope->getType($methodCall->var));
 
-        if ($calledOnType->getObjectClassReflections() === [] || ! $calledOnType->getObjectClassReflections()[0]->isGeneric()) {
+        $calledOnClass = $calledOnType->getObjectClassReflections()[0] ?? null;
+
+        if ($calledOnClass === null || ! $calledOnClass->isGeneric()) {
             return null;
         }
 
-        $keyType   = $methodReflection->getDeclaringClass()->getActiveTemplateTypeMap()->getType('TKey');
-        $valueType = $methodReflection->getDeclaringClass()->getActiveTemplateTypeMap()->getType('TValue');
+        $enumerableReflection = $calledOnClass->getAncestorWithClassName(Enumerable::class);
+
+        if ($enumerableReflection === null) {
+            return null;
+        }
+
+        // The receiver has the current inference pass's types. Keep unresolved keys available for widening.
+        $templateTypeMap = $enumerableReflection->getActiveTemplateTypeMap();
+        $keyType         = $templateTypeMap->getType('TKey');
+        $valueType       = $templateTypeMap->getType('TValue');
 
         if ($keyType === null || $valueType === null) {
             return null;
