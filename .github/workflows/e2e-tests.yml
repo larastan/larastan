@@ -26,7 +26,7 @@ jobs:
       matrix:
         include:
           - repository: monicahq/monica
-            ref: 6e6ec217457e946e330ba7cd3b28107f4332c7b1
+            ref: dab74273acc5c9e0ba713a9f7c2c71c24ab16993
             php-version: "8.3"
             config: monicahq-monica.neon
             baseline: monicahq-monica
@@ -38,7 +38,7 @@ jobs:
             baseline: canvural-larastan-strict-rules
 
           - repository: filamentphp/filament
-            ref: c5c8db8d91787b26a2d8c25ceb9eedfaa8a5f915
+            ref: bb840e07be82cdcbf74a506bed7a42a89922c31b
             php-version: "8.4"
             config: filamentphp-filament.neon
             baseline: filamentphp-filament
