@@ -21,7 +21,7 @@ parameters:
         - modules/*/migrations
 ```
 
-**Note:** If your migrations are using `if` statements to conditionally alter database structure (ex: create table only if it's not there, add column only if table exists and column does not etc...) Larastan will assume those if statements evaluate to true and will consider everything from the `if` body.
+**Note:** If your migrations are using `if` statements to conditionally alter database structure (ex: create table only if it's not there, add column only if table exists and column does not etc...) Larastan will assume those if statements evaluate to true and will consider everything from the `if` body. The same goes for the callbacks of `Schema::whenTableHasColumn()`, `whenTableDoesntHaveColumn()`, `whenTableHasIndex()` and `whenTableDoesntHaveIndex()`.
 
 **Note:** Literal `DB::statement()` and `DB::unprepared()` calls are parsed with the same SQL parsers as schema dumps. See [Model Properties](features.md#model-properties).
 

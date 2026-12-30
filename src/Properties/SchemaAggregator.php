@@ -131,6 +131,8 @@ final class SchemaAggregator
             match ($statement->name->name) {
                 'create' => $this->alterTable($statement, true),
                 'table' => $this->alterTable($statement, false),
+                'whenTableHasColumn', 'whenTableDoesntHaveColumn', 'whenTableHasIndex', 'whenTableDoesntHaveIndex' => $this->alterTable($statement, false, 2),
+                'dropColumns' => $this->dropColumns($statement),
                 'drop', 'dropIfExists' => $this->dropTable($statement),
                 'rename' => $this->renameTableThroughStaticCall($statement),
                 default => null,
@@ -138,7 +140,7 @@ final class SchemaAggregator
         }
     }
 
-    private function alterTable(PhpParser\Node\Expr\StaticCall|PhpParser\Node\Expr\MethodCall $call, bool $creating): void
+    private function alterTable(PhpParser\Node\Expr\StaticCall|PhpParser\Node\Expr\MethodCall $call, bool $creating, int $callbackPosition = 1): void
     {
         if (! isset($call->args[0])) {
             return;
@@ -154,28 +156,26 @@ final class SchemaAggregator
             $this->tables[$tableName] = new SchemaTable($tableName);
         }
 
+        $updateClosure = $call->getArgs()[$callbackPosition]->value ?? null;
+
         if (
-            ! isset($call->args[1])
-            || ! ($call->getArgs()[1]->value instanceof PhpParser\Node\Expr\Closure
-                || $call->getArgs()[1]->value instanceof PhpParser\Node\Expr\ArrowFunction)
-            || count($call->getArgs()[1]->value->params) < 1
-            || ($call->getArgs()[1]->value->params[0]->type instanceof PhpParser\Node\Name
-                && ! (new ObjectType('Illuminate\Database\Schema\Blueprint'))->isSuperTypeOf(new ObjectType($call->getArgs()[1]->value->params[0]->type->toCodeString()))->yes()
+            ! ($updateClosure instanceof PhpParser\Node\Expr\Closure || $updateClosure instanceof PhpParser\Node\Expr\ArrowFunction)
+            || count($updateClosure->params) < 1
+            || ($updateClosure->params[0]->type instanceof PhpParser\Node\Name
+                && ! (new ObjectType('Illuminate\Database\Schema\Blueprint'))->isSuperTypeOf(new ObjectType($updateClosure->params[0]->type->toCodeString()))->yes()
             )
         ) {
             return;
         }
 
-        $updateClosure = $call->getArgs()[1]->value;
-
         if (
-            ! ($call->getArgs()[1]->value->params[0]->var instanceof PhpParser\Node\Expr\Variable)
-            || ! is_string($call->getArgs()[1]->value->params[0]->var->name)
+            ! ($updateClosure->params[0]->var instanceof PhpParser\Node\Expr\Variable)
+            || ! is_string($updateClosure->params[0]->var->name)
         ) {
             return;
         }
 
-        $argName = $call->getArgs()[1]->value->params[0]->var->name;
+        $argName = $updateClosure->params[0]->var->name;
 
         $this->processColumnUpdates($tableName, $argName, $this->getUpdateStatements($updateClosure));
     }
@@ -434,6 +434,31 @@ final class SchemaAggregator
         }
 
         return $constantValueType->getConstantStrings()[0]->getValue();
+    }
+
+    private function dropColumns(PhpParser\Node\Expr\StaticCall|PhpParser\Node\Expr\MethodCall $call): void
+    {
+        if (! isset($call->args[0], $call->args[1])) {
+            return;
+        }
+
+        $tableName = $this->resolveName($call->getArgs()[0]->value);
+
+        if ($tableName === null || ! isset($this->tables[$tableName])) {
+            return;
+        }
+
+        $columns = $call->getArgs()[1];
+
+        foreach ($columns->value instanceof PhpParser\Node\Expr\Array_ ? $columns->value->items : [$columns] as $column) {
+            $columnName = $this->resolveName($column->value);
+
+            if ($columnName === null) {
+                continue;
+            }
+
+            $this->tables[$tableName]->dropColumn($columnName);
+        }
     }
 
     private function dropTable(PhpParser\Node\Expr\StaticCall|PhpParser\Node\Expr\MethodCall $call): void
