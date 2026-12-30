@@ -1,0 +1,39 @@
+includes:
+	- ../extension.neon
+	- ../../e2e/vendor/spaze/phpstan-stripe/extension.neon
+	- invoiceninja-invoiceninja.baseline.neon
+
+parameters:
+	level: 5
+	paths:
+		- ../../e2e/app
+
+	excludePaths:
+		# Keep Invoice Ninja's app exclusions, but not its global error suppressions.
+		analyseAndScan:
+			- ../../e2e/app/Jobs/Ninja/*
+			- ../../e2e/app/Models/Presenters/*
+			- ../../e2e/app/Console/Commands/*
+			- ../../e2e/app/DataMapper/Analytics/*
+			- ../../e2e/app/PaymentDrivers/Authorize/*
+			- ../../e2e/app/PaymentDrivers/AuthorizePaymentDriver.php
+			- ../../e2e/app/Http/Middleware/ThrottleRequestsWithPredis.php
+			- ../../e2e/app/Utils/Traits/*
+		# The public checkout lacks the Modules\Admin jobs used by these files.
+		analyse:
+			- ../../e2e/app/Http/Controllers/ClientPortal/NinjaPlanController.php
+			- ../../e2e/app/Http/Controllers/CompanyController.php
+			- ../../e2e/app/Http/Controllers/TwilioController.php
+			- ../../e2e/app/Observers/UserObserver.php
+			- ../../e2e/app/PaymentDrivers/Stripe/Jobs/PaymentIntentWebhook.php
+			- ../../e2e/app/Services/EDocument/Gateway/Storecove/StorecoveProxy.php
+			- ../../e2e/app/Services/EDocument/Jobs/SendEDocument.php
+
+	universalObjectCratesClasses:
+		- App\DataMapper\Tax\RuleInterface
+		- App\DataMapper\FeesAndLimits
+		- Postmark\Models\DynamicResponseModel
+		- Stripe\Collection
+
+	# The app contains unmatched inline @phpstan-ignore annotations.
+	reportUnmatchedIgnoredErrors: false

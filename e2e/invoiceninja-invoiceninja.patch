@@ -1,0 +1,3432 @@
+diff --git a/app/Models/Account.php b/app/Models/Account.php
+index 941cdfb..8997868 100644
+--- a/app/Models/Account.php
++++ b/app/Models/Account.php
+@@ -191,26 +191,31 @@ class Account extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities()
+     {
+         return $this->hasMany(Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\User, $this> */
+     public function users(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Company, $this> */
+     public function default_company(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(Company::class, 'id', 'default_company_id');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Payment, $this> */
+     public function payment(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Payment::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Company, $this> */
+     public function companies(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Company::class);
+@@ -219,13 +224,14 @@ class Account extends BaseModel
+     /**
+      * bank_integrations
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
++     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\BankIntegration, $this>
+      */
+     public function bank_integrations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(BankIntegration::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CompanyUser, $this> */
+     public function company_users(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyUser::class);
+@@ -241,6 +247,7 @@ class Account extends BaseModel
+         return  $cu ? $cu->user : false;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CompanyToken, $this> */
+     public function tokens(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyToken::class)->withTrashed();
+diff --git a/app/Models/Activity.php b/app/Models/Activity.php
+index 1782c41..448b0c8 100644
+--- a/app/Models/Activity.php
++++ b/app/Models/Activity.php
+@@ -347,98 +347,117 @@ class Activity extends StaticModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Backup, $this> */
+     public function backup(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(Backup::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Backup, $this> */
+     public function history(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(Backup::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ClientContact, $this> */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(ClientContact::class, 'client_contact_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class)->withTrashed();
+     }
+
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class)->withTrashed();
+     }
+
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\RecurringInvoice, $this> */
+     public function recurring_invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(RecurringInvoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Credit, $this> */
+     public function credit(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Credit::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Quote, $this> */
+     public function quote(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Quote::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Subscription, $this> */
+     public function subscription(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Subscription::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Payment, $this> */
+     public function payment(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Payment::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Expense, $this> */
+     public function expense(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Expense::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this> */
+     public function account(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Account::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\RecurringExpense, $this> */
+     public function recurring_expense(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(RecurringExpense::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\PurchaseOrder, $this> */
+     public function purchase_order(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(PurchaseOrder::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\VendorContact, $this> */
+     public function vendor_contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(VendorContact::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Task, $this> */
+     public function task(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Task::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+diff --git a/app/Models/AssistantConversation.php b/app/Models/AssistantConversation.php
+index efb5150..311eb23 100644
+--- a/app/Models/AssistantConversation.php
++++ b/app/Models/AssistantConversation.php
+@@ -39,6 +39,7 @@ class AssistantConversation extends Model
+         return $this->encodePrimaryKey($this->id);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\AssistantMessage, $this> */
+     public function messages(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(AssistantMessage::class)->orderBy('id');
+diff --git a/app/Models/AssistantMessage.php b/app/Models/AssistantMessage.php
+index 89ded04..e5b0cc7 100644
+--- a/app/Models/AssistantMessage.php
++++ b/app/Models/AssistantMessage.php
+@@ -76,6 +76,7 @@ class AssistantMessage extends Model
+         return $this->encodePrimaryKey($this->id);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\AssistantConversation, $this> */
+     public function conversation(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(AssistantConversation::class, 'assistant_conversation_id');
+diff --git a/app/Models/Backup.php b/app/Models/Backup.php
+index 76e2344..eabe6d2 100644
+--- a/app/Models/Backup.php
++++ b/app/Models/Backup.php
+@@ -54,7 +54,7 @@ class Backup extends BaseModel
+     /**
+      * activity
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Activity, $this>
+      */
+     public function activity()
+     {
+diff --git a/app/Models/BankAccount.php b/app/Models/BankAccount.php
+index 39cb6ee..d1ba087 100644
+--- a/app/Models/BankAccount.php
++++ b/app/Models/BankAccount.php
+@@ -74,7 +74,7 @@ class BankAccount extends BaseModel
+     }
+
+     /**
+-     * @return BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Bank, $this>
+      */
+     public function bank()
+     {
+@@ -82,7 +82,7 @@ class BankAccount extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\BankSubaccount, $this>
+      */
+     public function bank_subaccounts()
+     {
+diff --git a/app/Models/BankIntegration.php b/app/Models/BankIntegration.php
+index cfa9327..df50f17 100644
+--- a/app/Models/BankIntegration.php
++++ b/app/Models/BankIntegration.php
+@@ -87,21 +87,25 @@ class BankIntegration extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this> */
+     public function account()
+     {
+         return $this->belongsTo(Account::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\BankTransaction, $this> */
+     public function transactions()
+     {
+         return $this->hasMany(BankTransaction::class)->withTrashed();
+diff --git a/app/Models/BankSubaccount.php b/app/Models/BankSubaccount.php
+index e668116..482ee6c 100644
+--- a/app/Models/BankSubaccount.php
++++ b/app/Models/BankSubaccount.php
+@@ -36,7 +36,7 @@ class BankSubaccount extends BaseModel
+     use SoftDeletes;
+
+     /**
+-     * @return BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\BankAccount, $this>
+      */
+     public function bank_account()
+     {
+diff --git a/app/Models/BankTransaction.php b/app/Models/BankTransaction.php
+index e291176..acd39fd 100644
+--- a/app/Models/BankTransaction.php
++++ b/app/Models/BankTransaction.php
+@@ -137,31 +137,37 @@ class BankTransaction extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\BankIntegration, $this> */
+     public function bank_integration(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(BankIntegration::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this> */
+     public function account(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Account::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Payment, $this> */
+     public function payment(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Payment::class)->withTrashed();
+diff --git a/app/Models/BankTransactionRule.php b/app/Models/BankTransactionRule.php
+index 154f542..6805ed9 100644
+--- a/app/Models/BankTransactionRule.php
++++ b/app/Models/BankTransactionRule.php
+@@ -121,26 +121,31 @@ class BankTransactionRule extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor()
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client()
+     {
+         return $this->belongsTo(Client::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ExpenseCategory, $this> */
+     public function expense_category()
+     {
+         return $this->belongsTo(ExpenseCategory::class, 'category_id')->withTrashed();
+diff --git a/app/Models/Client.php b/app/Models/Client.php
+index 9beec4f..778a0dc 100644
+--- a/app/Models/Client.php
++++ b/app/Models/Client.php
+@@ -319,31 +319,37 @@ class Client extends BaseModel implements HasLocalePreference
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CompanyLedger, $this> */
+     public function ledger(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyLedger::class)->orderBy('id', 'desc');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\CompanyLedger, $this> */
+     public function company_ledger(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(CompanyLedger::class, 'company_ledgerable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ClientGatewayToken, $this> */
+     public function gateway_tokens(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(ClientGatewayToken::class)->orderBy('is_default', 'DESC');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Expense, $this> */
+     public function expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Expense::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Project, $this> */
+     public function projects(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Project::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Location, $this> */
+     public function locations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Location::class);
+@@ -368,21 +374,25 @@ class Client extends BaseModel implements HasLocalePreference
+                     ->first();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Credit, $this> */
+     public function credits(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Credit::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function purgeable_activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->take(50)->orderBy('id', 'desc');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ClientContact, $this> */
+     public function contacts(): HasMany
+     {
+         return $this->hasMany(ClientContact::class)->orderBy('is_primary', 'desc');
+@@ -407,46 +417,55 @@ class Client extends BaseModel implements HasLocalePreference
+             ->toArray();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ClientContact, $this> */
+     public function primary_contact(): HasMany
+     {
+         return $this->hasMany(ClientContact::class)->where('is_primary', true);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Country, $this> */
+     public function country(): BelongsTo
+     {
+         return $this->belongsTo(Country::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Invoice, $this> */
+     public function invoices(): HasMany
+     {
+         return $this->hasMany(Invoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Quote, $this> */
+     public function quotes(): HasMany
+     {
+         return $this->hasMany(Quote::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Task, $this> */
+     public function tasks(): HasMany
+     {
+         return $this->hasMany(Task::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Payment, $this> */
+     public function payments(): HasMany
+     {
+         return $this->hasMany(Payment::class)->withTrashed();
+@@ -455,28 +474,32 @@ class Client extends BaseModel implements HasLocalePreference
+     /**
+      * recurring_invoices
+      *
+-     * @return HasMany
++     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\RecurringInvoice, $this>
+      */
+     public function recurring_invoices(): HasMany
+     {
+         return $this->hasMany(RecurringInvoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\RecurringExpense, $this> */
+     public function recurring_expenses(): HasMany
+     {
+         return $this->hasMany(RecurringExpense::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Country, $this> */
+     public function shipping_country(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Country::class, 'shipping_country_id', 'id');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\SystemLog, $this> */
+     public function system_logs(): HasMany
+     {
+         return $this->hasMany(SystemLog::class)->take(50)->orderBy('id', 'desc');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\TransactionEvent, $this> */
+     public function transaction_events(): HasMany
+     {
+         return $this->hasMany(TransactionEvent::class);
+@@ -505,11 +528,13 @@ class Client extends BaseModel implements HasLocalePreference
+         });
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Industry, $this> */
+     public function industry(): BelongsTo
+     {
+         return $this->belongsTo(Industry::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Size, $this> */
+     public function size(): BelongsTo
+     {
+         return $this->belongsTo(Size::class);
+@@ -648,16 +673,19 @@ class Client extends BaseModel implements HasLocalePreference
+         throw new \Exception('Could not find a settings object', 1);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\GroupSetting, $this> */
+     public function group_settings(): BelongsTo
+     {
+         return $this->belongsTo(GroupSetting::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrder, $this> */
+     public function purchase_orders(): HasMany
+     {
+         return $this->hasMany(PurchaseOrder::class)->withTrashed();
+diff --git a/app/Models/ClientContact.php b/app/Models/ClientContact.php
+index bbbe3aa..b21cb1d 100644
+--- a/app/Models/ClientContact.php
++++ b/app/Models/ClientContact.php
+@@ -276,6 +276,7 @@ class ClientContact extends Authenticatable implements HasLocalePreference
+         }
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+@@ -286,31 +287,37 @@ class ClientContact extends Authenticatable implements HasLocalePreference
+         return $this->where('is_primary', true);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\InvoiceInvitation, $this> */
+     public function invoice_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(InvoiceInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\RecurringInvoiceInvitation, $this> */
+     public function recurring_invoice_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringInvoiceInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\QuoteInvitation, $this> */
+     public function quote_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(QuoteInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CreditInvitation, $this> */
+     public function credit_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CreditInvitation::class);
+diff --git a/app/Models/ClientGatewayToken.php b/app/Models/ClientGatewayToken.php
+index f4bcb0f..4a67f33 100644
+--- a/app/Models/ClientGatewayToken.php
++++ b/app/Models/ClientGatewayToken.php
+@@ -70,16 +70,19 @@ class ClientGatewayToken extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\CompanyGateway, $this> */
+     public function gateway(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(CompanyGateway::class, 'id', 'company_gateway_id');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\GatewayType, $this> */
+     public function gateway_type(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(GatewayType::class, 'id', 'gateway_type_id');
+@@ -88,13 +91,14 @@ class ClientGatewayToken extends BaseModel
+     /**
+      * Company
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+diff --git a/app/Models/Company.php b/app/Models/Company.php
+index b2b0d6e..6a06911 100644
+--- a/app/Models/Company.php
++++ b/app/Models/Company.php
+@@ -414,28 +414,32 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this>
+      */
+     public function documents()
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Scheduler, $this> */
+     public function schedulers(): HasMany
+     {
+         return $this->hasMany(Scheduler::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\VerifactuLog, $this> */
+     public function verifactu_logs(): HasMany
+     {
+         return $this->hasMany(VerifactuLog::class)->orderBy('id', 'DESC');
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Scheduler, $this> */
+     public function task_schedulers(): HasMany
+     {
+         return $this->hasMany(Scheduler::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Document, $this> */
+     public function all_documents(): HasMany
+     {
+         return $this->hasMany(Document::class);
+@@ -446,21 +450,25 @@ class Company extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyLedger, $this> */
+     public function ledger(): HasMany
+     {
+         return $this->hasMany(CompanyLedger::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\BankIntegration, $this> */
+     public function bank_integrations(): HasMany
+     {
+         return $this->hasMany(BankIntegration::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\BankTransaction, $this> */
+     public function bank_transactions(): HasMany
+     {
+         return $this->hasMany(BankTransaction::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\BankTransactionRule, $this> */
+     public function bank_transaction_rules(): HasMany
+     {
+         return $this->hasMany(BankTransactionRule::class);
+@@ -471,69 +479,78 @@ class Company extends BaseModel
+         return $this->encodePrimaryKey($this->id);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this> */
+     public function account(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Account::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\ClientContact, $this> */
+     public function client_contacts(): HasMany
+     {
+         return $this->hasMany(ClientContact::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Location, $this> */
+     public function locations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Location::class)->withTrashed();
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
++     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\User, \App\Models\CompanyUser, $this>
+      */
+     public function users(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     {
+         return $this->hasManyThrough(User::class, CompanyUser::class, 'company_id', 'id', 'id', 'user_id')->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\ExpenseCategory, $this> */
+     public function expense_categories(): HasMany
+     {
+         return $this->hasMany(ExpenseCategory::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Subscription, $this> */
+     public function subscriptions(): HasMany
+     {
+         return $this->hasMany(Subscription::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrder, $this> */
+     public function purchase_orders(): HasMany
+     {
+         return $this->hasMany(PurchaseOrder::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\TaskStatus, $this> */
+     public function task_statuses(): HasMany
+     {
+         return $this->hasMany(TaskStatus::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Client, $this> */
+     public function clients(): HasMany
+     {
+         return $this->hasMany(Client::class)->withTrashed();
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Task, $this>
+      */
+     public function tasks(): HasMany
+     {
+         return $this->hasMany(Task::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Webhook, $this> */
+     public function webhooks(): HasMany
+     {
+         return $this->hasMany(Webhook::class);
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Project, $this>
+      */
+     public function projects(): HasMany
+     {
+@@ -541,7 +558,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\VendorContact, $this>
+      */
+     public function vendor_contacts(): HasMany
+     {
+@@ -549,36 +566,40 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Vendor, $this>
+      */
+     public function vendors(): HasMany
+     {
+         return $this->hasMany(Vendor::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function all_activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): HasMany
+     {
+         return $this->hasMany(Activity::class)->where('created_at', '>=', now()->subDays(90)->toDateTimeString())->orderBy('id', 'DESC')->take(50);
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\ClientContact, $this>
+      */
+     public function contacts()
+     {
+         return $this->hasMany(ClientContact::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\GroupSetting, $this> */
+     public function groups()
+     {
+         return $this->hasMany(GroupSetting::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Backup, \App\Models\Activity, $this> */
+     public function backups(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     {
+         return $this->hasManyThrough(
+@@ -592,7 +613,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Invoice, $this>
+      */
+     public function invoices()
+     {
+@@ -600,7 +621,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\RecurringInvoice, $this>
+      */
+     public function recurring_invoices()
+     {
+@@ -608,7 +629,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\RecurringExpense, $this>
+      */
+     public function recurring_expenses()
+     {
+@@ -616,7 +637,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Quote, $this>
+      */
+     public function quotes()
+     {
+@@ -624,7 +645,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Credit, $this>
+      */
+     public function credits()
+     {
+@@ -632,7 +653,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyGateway, $this>
+      */
+     public function company_gateways()
+     {
+@@ -640,7 +661,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\TaxRate, $this>
+      */
+     public function tax_rates()
+     {
+@@ -648,7 +669,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Product, $this>
+      */
+     public function products()
+     {
+@@ -671,6 +692,7 @@ class Company extends BaseModel
+         });
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\GroupSetting, $this> */
+     public function group_settings()
+     {
+         return $this->hasMany(GroupSetting::class)->withTrashed();
+@@ -690,21 +712,25 @@ class Company extends BaseModel
+         });
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Design, $this> */
+     public function designs()
+     {
+         return $this->hasMany(Design::class)->whereCompanyId($this->id)->orWhere('company_id', null);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Design, $this> */
+     public function user_designs()
+     {
+         return $this->hasMany(Design::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PaymentTerm, $this> */
+     public function payment_terms()
+     {
+         return $this->hasMany(PaymentTerm::class)->whereCompanyId($this->id)->orWhere('company_id', null);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PaymentTerm, $this> */
+     public function user_payment_terms()
+     {
+         return $this->hasMany(PaymentTerm::class);
+@@ -776,7 +802,7 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return BelongsTo
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Industry, $this>
+      */
+     public function industry()
+     {
+@@ -784,18 +810,20 @@ class Company extends BaseModel
+     }
+
+     /**
+-     * @return BelongsTo
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\PaymentType, $this>
+      */
+     public function payment_type()
+     {
+         return $this->belongsTo(PaymentType::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Expense, $this> */
+     public function expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Expense::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Payment, $this> */
+     public function payments(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Payment::class)->withTrashed();
+@@ -804,53 +832,62 @@ class Company extends BaseModel
+     /**
+      * tokens
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyToken, $this>
+      */
+     public function tokens(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyToken::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\ClientGatewayToken, $this> */
+     public function client_gateway_tokens(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(ClientGatewayToken::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\SystemLog, $this> */
+     public function system_logs(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(SystemLog::class)->orderBy('id', 'DESC')->take(100);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\SystemLog, $this> */
+     public function system_log_relation(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(SystemLog::class)->orderBy('id', 'DESC');
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyToken, $this> */
+     public function tokens_hashed(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyToken::class)->where('is_system', false);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyUser, $this> */
+     public function company_users(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyUser::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\InvoiceInvitation, $this> */
+     public function invoice_invitations(): HasMany
+     {
+         return $this->hasMany(InvoiceInvitation::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\QuoteInvitation, $this> */
+     public function quote_invitations(): HasMany
+     {
+         return $this->hasMany(QuoteInvitation::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CreditInvitation, $this> */
+     public function credit_invitations(): HasMany
+     {
+         return $this->hasMany(CreditInvitation::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrderInvitation, $this> */
+     public function purchase_order_invitations(): HasMany
+     {
+         return $this->hasMany(PurchaseOrderInvitation::class);
+diff --git a/app/Models/CompanyGateway.php b/app/Models/CompanyGateway.php
+index 69b1116..b83afd2 100644
+--- a/app/Models/CompanyGateway.php
++++ b/app/Models/CompanyGateway.php
+@@ -186,16 +186,19 @@ class CompanyGateway extends BaseModel
+                     ->take(50);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ClientGatewayToken, $this> */
+     public function client_gateway_tokens(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(ClientGatewayToken::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Gateway, $this> */
+     public function gateway(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Gateway::class, 'gateway_key', 'key');
+diff --git a/app/Models/CompanyLedger.php b/app/Models/CompanyLedger.php
+index cf7a685..e7f85d5 100644
+--- a/app/Models/CompanyLedger.php
++++ b/app/Models/CompanyLedger.php
+@@ -73,21 +73,25 @@ class CompanyLedger extends Model
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphTo<\Illuminate\Database\Eloquent\Model, $this> */
+     public function company_ledgerable()
+     {
+         return $this->morphTo();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client()
+     {
+         return $this->belongsTo(Client::class);
+diff --git a/app/Models/CompanyToken.php b/app/Models/CompanyToken.php
+index 8e139cd..1a45efd 100644
+--- a/app/Models/CompanyToken.php
++++ b/app/Models/CompanyToken.php
+@@ -76,28 +76,32 @@ class CompanyToken extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this> */
+     public function account(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Account::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasOne<\App\Models\CompanyUser, $this> */
+     public function company_user(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(CompanyUser::class, ['user_id', 'company_id'], ['user_id', 'company_id']);
+     }
+
+     /**
+-     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasOne
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasOne<\App\Models\CompanyUser, $this>
+      */
+     public function cu()
+     {
+diff --git a/app/Models/CompanyUser.php b/app/Models/CompanyUser.php
+index b668765..a64f21f 100644
+--- a/app/Models/CompanyUser.php
++++ b/app/Models/CompanyUser.php
+@@ -129,13 +129,14 @@ class CompanyUser extends Pivot
+         return self::class;
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this> */
+     public function account(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Account::class);
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasOne<\App\Models\User, $this>
+      */
+     public function user_pivot(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+@@ -143,7 +144,7 @@ class CompanyUser extends Pivot
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasOne<\App\Models\Company, $this>
+      */
+     public function company_pivot(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+@@ -151,7 +152,7 @@ class CompanyUser extends Pivot
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function user()
+     {
+@@ -159,7 +160,7 @@ class CompanyUser extends Pivot
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company()
+     {
+@@ -167,17 +168,20 @@ class CompanyUser extends Pivot
+     }
+
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\User, $this> */
+     public function users()
+     {
+         return $this->hasMany(User::class)->withTrashed();
+     }
+
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyToken, $this> */
+     public function token()
+     {
+         return $this->hasMany(CompanyToken::class, 'user_id', 'user_id');
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyToken, $this> */
+     public function tokens()
+     {
+         return $this->hasMany(CompanyToken::class, 'user_id', 'user_id');
+diff --git a/app/Models/Credit.php b/app/Models/Credit.php
+index 2595ba0..d891790 100644
+--- a/app/Models/Credit.php
++++ b/app/Models/Credit.php
+@@ -285,51 +285,61 @@ class Credit extends BaseModel
+         return $this->dateMutator($value);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Location, $this> */
+     public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Location::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Backup, \App\Models\Activity, $this> */
+     public function history(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     {
+         return $this->hasManyThrough(Backup::class, Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->where('client_id', $this->client_id)->orderBy('id', 'DESC')->take(50);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CreditInvitation, $this> */
+     public function invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CreditInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Project::class)->withTrashed();
+@@ -337,6 +347,7 @@ class Credit extends BaseModel
+
+     /**
+      * The invoice which the credit has been created from.
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this>
+      */
+     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -344,7 +355,7 @@ class Credit extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\CompanyLedger, $this>
+      */
+     public function company_ledger()
+     {
+@@ -359,6 +370,7 @@ class Credit extends BaseModel
+     /**
+      * The invoice/s which the credit has
+      * been applied to.
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Invoice, $this, \App\Models\Paymentable>
+      */
+     public function invoices(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     {
+@@ -366,7 +378,7 @@ class Credit extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Payment, $this>
+      */
+     public function payments()
+     {
+@@ -374,7 +386,7 @@ class Credit extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this>
+      */
+     public function documents()
+     {
+diff --git a/app/Models/CreditInvitation.php b/app/Models/CreditInvitation.php
+index a2dea39..615af86 100644
+--- a/app/Models/CreditInvitation.php
++++ b/app/Models/CreditInvitation.php
+@@ -108,7 +108,7 @@ class CreditInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Credit, $this>
+      */
+     public function credit(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -116,14 +116,14 @@ class CreditInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Credit, $this>
+      */
+     public function entity(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Credit::class)->withTrashed();
+     }
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ClientContact, $this>
+      */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -131,7 +131,7 @@ class CreditInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -139,7 +139,7 @@ class CreditInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+diff --git a/app/Models/Design.php b/app/Models/Design.php
+index 1468d49..930eab9 100644
+--- a/app/Models/Design.php
++++ b/app/Models/Design.php
+@@ -77,6 +77,7 @@ class Design extends BaseModel
+         'entities',
+     ];
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+diff --git a/app/Models/Document.php b/app/Models/Document.php
+index 1b1410c..d7f2b0b 100644
+--- a/app/Models/Document.php
++++ b/app/Models/Document.php
+@@ -165,11 +165,13 @@ class Document extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphTo<\Illuminate\Database\Eloquent\Model, $this> */
+     public function documentable(): \Illuminate\Database\Eloquent\Relations\MorphTo
+     {
+         return $this->morphTo()->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+diff --git a/app/Models/EInvoicingLog.php b/app/Models/EInvoicingLog.php
+index 86490f3..433c9af 100644
+--- a/app/Models/EInvoicingLog.php
++++ b/app/Models/EInvoicingLog.php
+@@ -57,12 +57,14 @@ class EInvoicingLog extends Model
+     /**
+      * license
+      *
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\License, $this>
+      */
+     public function license(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(License::class, 'license_key', 'license_key');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class, 'tenant_id', 'id');
+diff --git a/app/Models/EInvoicingToken.php b/app/Models/EInvoicingToken.php
+index c44fc77..be64e40 100644
+--- a/app/Models/EInvoicingToken.php
++++ b/app/Models/EInvoicingToken.php
+@@ -42,6 +42,7 @@ class EInvoicingToken extends Model
+     /**
+      * license_relation
+      *
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\License, $this>
+      */
+     public function license_relation(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+diff --git a/app/Models/Expense.php b/app/Models/Expense.php
+index a10d6ba..4071695 100644
+--- a/app/Models/Expense.php
++++ b/app/Models/Expense.php
+@@ -229,41 +229,49 @@ class Expense extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\PurchaseOrder, $this> */
+     public function purchase_order()
+     {
+         return $this->hasOne(PurchaseOrder::class)->withTrashed();
+@@ -274,31 +282,37 @@ class Expense extends BaseModel
+         return ctrans('texts.expense');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Currency, $this> */
+     public function currency(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Currency::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Currency, $this> */
+     public function invoice_currency(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Currency::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ExpenseCategory, $this> */
+     public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(ExpenseCategory::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\PaymentType, $this> */
+     public function payment_type(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(PaymentType::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Project::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\BankTransaction, $this> */
+     public function transaction(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(BankTransaction::class)->withTrashed();
+diff --git a/app/Models/ExpenseCategory.php b/app/Models/ExpenseCategory.php
+index 1253768..eded2f3 100644
+--- a/app/Models/ExpenseCategory.php
++++ b/app/Models/ExpenseCategory.php
+@@ -78,7 +78,7 @@ class ExpenseCategory extends BaseModel
+     }
+
+     /**
+-     * @return BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Expense, $this>
+      */
+     public function expense()
+     {
+diff --git a/app/Models/GatewayType.php b/app/Models/GatewayType.php
+index 62fe899..4841c55 100644
+--- a/app/Models/GatewayType.php
++++ b/app/Models/GatewayType.php
+@@ -100,11 +100,13 @@ class GatewayType extends StaticModel
+
+     public const CARD_PRESENT = 32;
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Gateway, $this> */
+     public function gateway()
+     {
+         return $this->belongsTo(Gateway::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PaymentType, $this> */
+     public function payment_methods()
+     {
+         return $this->hasMany(PaymentType::class);
+diff --git a/app/Models/GroupSetting.php b/app/Models/GroupSetting.php
+index 8a64f1c..3ded2ce 100644
+--- a/app/Models/GroupSetting.php
++++ b/app/Models/GroupSetting.php
+@@ -87,23 +87,26 @@ class GroupSetting extends StaticModel
+
+     protected $touches = [];
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Client, $this> */
+     public function clients()
+     {
+         return $this->hasMany(Client::class, 'id', 'group_settings_id');
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this>
+      */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+diff --git a/app/Models/Invoice.php b/app/Models/Invoice.php
+index 8595891..04402a2 100644
+--- a/app/Models/Invoice.php
++++ b/app/Models/Invoice.php
+@@ -323,70 +323,81 @@ class Invoice extends BaseModel
+     // }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Project::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Design, $this> */
+     public function design(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Design::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Location, $this> */
+     public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Location::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\RecurringInvoice, $this> */
+     public function recurring_invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(RecurringInvoice::class, 'recurring_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\InvoiceInvitation, $this> */
+     public function invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(InvoiceInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\TransactionEvent, $this> */
+     public function transaction_events(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(TransactionEvent::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Subscription, $this> */
+     public function subscription(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Subscription::class)->withTrashed();
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this>
+      */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+@@ -394,7 +405,7 @@ class Invoice extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Payment, $this>
+      */
+     public function payments(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+     {
+@@ -402,7 +413,7 @@ class Invoice extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Paymentable, $this>
+      */
+     public function paymentables(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+@@ -418,43 +429,47 @@ class Invoice extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\CompanyLedger, $this>
+      */
+     public function company_ledger(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(CompanyLedger::class, 'company_ledgerable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities()
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->where('client_id', $this->client_id)->orderBy('id', 'DESC')->take(50);
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
++     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Backup, \App\Models\Activity, $this>
+      */
+     public function history(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     {
+         return $this->hasManyThrough(Backup::class, Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Credit, $this> */
+     public function credits(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Credit::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\VerifactuLog, $this> */
+     public function verifactu_logs(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(VerifactuLog::class)->orderBy('id', 'desc');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Task, $this> */
+     public function tasks(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Task::class);
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
++     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Task, $this>
+      */
+     public function task(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+@@ -462,20 +477,21 @@ class Invoice extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
++     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Quote, $this>
+      */
+     public function quote(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(Quote::class)->where('company_id', $this->company_id);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Expense, $this> */
+     public function expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Expense::class);
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
++     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Expense, $this>
+      */
+     public function expense(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+diff --git a/app/Models/InvoiceInvitation.php b/app/Models/InvoiceInvitation.php
+index 4f2dbf2..3987f8a 100644
+--- a/app/Models/InvoiceInvitation.php
++++ b/app/Models/InvoiceInvitation.php
+@@ -107,26 +107,31 @@ class InvoiceInvitation extends BaseModel
+         return Invoice::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function getEntity(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ClientContact, $this> */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(ClientContact::class, 'client_contact_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+diff --git a/app/Models/License.php b/app/Models/License.php
+index 58221cb..95ab7ac 100644
+--- a/app/Models/License.php
++++ b/app/Models/License.php
+@@ -81,6 +81,7 @@ class License extends StaticModel
+     /**
+      * recurring_invoice
+      *
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\RecurringInvoice, $this>
+      */
+     public function recurring_invoice()
+     {
+@@ -90,6 +91,7 @@ class License extends StaticModel
+     /**
+      * e_invoicing_tokens
+      *
++     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\EInvoicingToken, $this>
+      */
+     public function e_invoicing_tokens()
+     {
+diff --git a/app/Models/Location.php b/app/Models/Location.php
+index e365459..df9c4ab 100644
+--- a/app/Models/Location.php
++++ b/app/Models/Location.php
+@@ -91,25 +91,30 @@ class Location extends BaseModel
+
+     protected $touches = [];
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class);
+     }
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Country, $this> */
+     public function country()
+     {
+         return $this->belongsTo(Country::class);
+diff --git a/app/Models/PasskeyCredential.php b/app/Models/PasskeyCredential.php
+index 10b54b1..6bdebc6 100644
+--- a/app/Models/PasskeyCredential.php
++++ b/app/Models/PasskeyCredential.php
+@@ -51,11 +51,13 @@ class PasskeyCredential extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this> */
+     public function account(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Account::class);
+diff --git a/app/Models/Payment.php b/app/Models/Payment.php
+index 8e7daca..f689e40 100644
+--- a/app/Models/Payment.php
++++ b/app/Models/Payment.php
+@@ -191,46 +191,55 @@ class Payment extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CompanyGateway, $this> */
+     public function company_gateway(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(CompanyGateway::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\PaymentHash, $this> */
+     public function payment_hash(): \Illuminate\Database\Eloquent\Relations\HasOne
+     {
+         return $this->hasOne(PaymentHash::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ClientContact, $this> */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(ClientContact::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->take(50)->orderBy('id', 'desc');
+@@ -245,7 +254,7 @@ class Payment extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Credit, $this>
+      */
+     public function credits(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+     {
+@@ -253,38 +262,44 @@ class Payment extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\CompanyLedger, $this>
+      */
+     public function company_ledger(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(CompanyLedger::class, 'company_ledgerable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\PaymentType, $this> */
+     public function type(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(PaymentType::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Currency, $this> */
+     public function currency(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Currency::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\BankTransaction, $this> */
+     public function transaction(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(BankTransaction::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Currency, $this> */
+     public function exchange_currency(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Currency::class, 'exchange_currency_id', 'id');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Project::class);
+@@ -301,11 +316,13 @@ class Payment extends BaseModel
+         return $pt->name($this->type_id);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\GatewayType, $this> */
+     public function gateway_type(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(GatewayType::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Paymentable, $this> */
+     public function paymentables(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Paymentable::class);
+diff --git a/app/Models/PaymentHash.php b/app/Models/PaymentHash.php
+index 96f0a87..4af0435 100644
+--- a/app/Models/PaymentHash.php
++++ b/app/Models/PaymentHash.php
+@@ -74,11 +74,13 @@ class PaymentHash extends Model
+         return $this->data->credits ?? 0;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Payment, $this> */
+     public function payment(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Payment::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function fee_invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class, 'fee_invoice_id', 'id')->withTrashed();
+diff --git a/app/Models/Paymentable.php b/app/Models/Paymentable.php
+index 81a0c31..76e86cc 100644
+--- a/app/Models/Paymentable.php
++++ b/app/Models/Paymentable.php
+@@ -63,7 +63,7 @@ class Paymentable extends Pivot
+     /**
+      * paymentable
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
++     * @return \Illuminate\Database\Eloquent\Relations\MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+      */
+     public function paymentable(): \Illuminate\Database\Eloquent\Relations\MorphTo
+     {
+@@ -73,7 +73,7 @@ class Paymentable extends Pivot
+     /**
+      * payment
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Payment, $this>
+      */
+     public function payment(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+diff --git a/app/Models/Product.php b/app/Models/Product.php
+index 98e0b27..d2f79e8 100644
+--- a/app/Models/Product.php
++++ b/app/Models/Product.php
+@@ -186,7 +186,7 @@ class Product extends BaseModel
+     }
+
+     /**
+-    * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++    * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+     */
+     public function company()
+     {
+@@ -194,23 +194,26 @@ class Product extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor()
+     {
+         return $this->belongsTo(Vendor::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user()
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents()
+     {
+         return $this->morphMany(Document::class, 'documentable');
+diff --git a/app/Models/Project.php b/app/Models/Project.php
+index d3efd42..1adad5c 100644
+--- a/app/Models/Project.php
++++ b/app/Models/Project.php
+@@ -164,56 +164,67 @@ class Project extends BaseModel
+         return (string) $this->company->db . ":" . $this->id;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(self::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Task, $this> */
+     public function tasks(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Task::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Expense, $this> */
+     public function expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Expense::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Invoice, $this> */
+     public function invoices(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Invoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Quote, $this> */
+     public function quotes(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Quote::class)->withTrashed();
+diff --git a/app/Models/Proposal.php b/app/Models/Proposal.php
+index c9a4572..6b992c3 100644
+--- a/app/Models/Proposal.php
++++ b/app/Models/Proposal.php
+@@ -70,16 +70,19 @@ class Proposal extends BaseModel
+         return $this->encodePrimaryKey($this->id);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents()
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user()
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id');
+diff --git a/app/Models/PurchaseOrder.php b/app/Models/PurchaseOrder.php
+index 5f0734c..97241e6 100644
+--- a/app/Models/PurchaseOrder.php
++++ b/app/Models/PurchaseOrder.php
+@@ -311,54 +311,63 @@ class PurchaseOrder extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this>
+      */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Backup, \App\Models\Activity, $this> */
+     public function history(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     {
+         return $this->hasManyThrough(Backup::class, Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->where('vendor_id', $this->vendor_id)->orderBy('id', 'DESC')->take(50);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Expense, $this> */
+     public function expense(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Expense::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Location, $this> */
+     public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Location::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Currency, $this> */
+     public function currency(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Currency::class);
+@@ -374,21 +383,25 @@ class PurchaseOrder extends BaseModel
+         });
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrderInvitation, $this> */
+     public function invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PurchaseOrderInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Project::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Quote, $this> */
+     public function quote(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Quote::class);
+@@ -400,16 +413,19 @@ class PurchaseOrder extends BaseModel
+         return new PurchaseOrderService($this);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Invoice, $this, \App\Models\Paymentable> */
+     public function invoices(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     {
+         return $this->belongsToMany(Invoice::class)->using(Paymentable::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Payment, $this> */
+     public function payments(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+     {
+         return $this->morphToMany(Payment::class, 'paymentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+diff --git a/app/Models/PurchaseOrderInvitation.php b/app/Models/PurchaseOrderInvitation.php
+index 28bd124..f3a78e9 100644
+--- a/app/Models/PurchaseOrderInvitation.php
++++ b/app/Models/PurchaseOrderInvitation.php
+@@ -109,26 +109,31 @@ class PurchaseOrderInvitation extends BaseModel
+         return PurchaseOrder::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\PurchaseOrder, $this> */
+     public function purchase_order(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(PurchaseOrder::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\PurchaseOrder, $this> */
+     public function entity(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(PurchaseOrder::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\VendorContact, $this> */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(VendorContact::class, 'vendor_contact_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+diff --git a/app/Models/Quote.php b/app/Models/Quote.php
+index 8a86c9a..b23c90c 100644
+--- a/app/Models/Quote.php
++++ b/app/Models/Quote.php
+@@ -302,71 +302,82 @@ class Quote extends BaseModel
+
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
++     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Backup, \App\Models\Activity, $this>
+      */
+     public function history(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     {
+         return $this->hasManyThrough(Backup::class, Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->where('client_id', $this->client_id)->orderBy('id', 'DESC')->take(50);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Location, $this> */
+     public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Location::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrder, $this> */
+     public function purchase_orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PurchaseOrder::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Project::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\QuoteInvitation, $this> */
+     public function invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(QuoteInvitation::class);
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
++     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this>
+      */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+diff --git a/app/Models/QuoteInvitation.php b/app/Models/QuoteInvitation.php
+index cab8fb3..87d4f4e 100644
+--- a/app/Models/QuoteInvitation.php
++++ b/app/Models/QuoteInvitation.php
+@@ -88,7 +88,7 @@ class QuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Quote, $this>
+      */
+     public function quote(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -96,7 +96,7 @@ class QuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Quote, $this>
+      */
+     public function entity(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -104,7 +104,7 @@ class QuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ClientContact, $this>
+      */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -112,7 +112,7 @@ class QuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -120,7 +120,7 @@ class QuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+diff --git a/app/Models/RecurringExpense.php b/app/Models/RecurringExpense.php
+index b3d49b6..ee44a94 100644
+--- a/app/Models/RecurringExpense.php
++++ b/app/Models/RecurringExpense.php
+@@ -210,21 +210,25 @@ class RecurringExpense extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents()
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user()
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+@@ -233,7 +237,7 @@ class RecurringExpense extends BaseModel
+     /**
+      * vendor
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this>
+      */
+     public function vendor()
+     {
+@@ -243,13 +247,14 @@ class RecurringExpense extends BaseModel
+     /**
+      * client
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this>
+      */
+     public function client()
+     {
+         return $this->belongsTo(Client::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ExpenseCategory, $this> */
+     public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(ExpenseCategory::class)->withTrashed();
+diff --git a/app/Models/RecurringInvoice.php b/app/Models/RecurringInvoice.php
+index 64936b1..33ee2b3 100644
+--- a/app/Models/RecurringInvoice.php
++++ b/app/Models/RecurringInvoice.php
+@@ -359,61 +359,73 @@ class RecurringInvoice extends BaseModel
+         return $value;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities()
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->where('client_id', $this->client_id)->orderBy('id', 'DESC')->take(50);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Backup, \App\Models\Activity, $this> */
+     public function history()
+     {
+         return $this->hasManyThrough(Backup::class, Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Project::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Location, $this> */
+     public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Location::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Invoice, $this> */
+     public function invoices(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Invoice::class, 'recurring_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\RecurringInvoiceInvitation, $this> */
+     public function invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringInvoiceInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+@@ -812,6 +824,7 @@ class RecurringInvoice extends BaseModel
+         return new RecurringService($this);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Subscription, $this> */
+     public function subscription(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Subscription::class)->withTrashed();
+diff --git a/app/Models/RecurringInvoiceInvitation.php b/app/Models/RecurringInvoiceInvitation.php
+index bcc1729..1bbb544 100644
+--- a/app/Models/RecurringInvoiceInvitation.php
++++ b/app/Models/RecurringInvoiceInvitation.php
+@@ -103,7 +103,7 @@ class RecurringInvoiceInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\RecurringInvoice, $this>
+      */
+     public function recurring_invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -111,7 +111,7 @@ class RecurringInvoiceInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\RecurringInvoice, $this>
+      */
+     public function entity(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -119,7 +119,7 @@ class RecurringInvoiceInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ClientContact, $this>
+      */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -127,7 +127,7 @@ class RecurringInvoiceInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -135,7 +135,7 @@ class RecurringInvoiceInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+diff --git a/app/Models/RecurringQuote.php b/app/Models/RecurringQuote.php
+index 85a4c6b..9587875 100644
+--- a/app/Models/RecurringQuote.php
++++ b/app/Models/RecurringQuote.php
+@@ -267,51 +267,61 @@ class RecurringQuote extends BaseModel
+         return $value;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities()
+     {
+         return $this->hasMany(Activity::class)->where('company_id', $this->company_id)->where('client_id', $this->client_id)->orderBy('id', 'DESC')->take(50);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Backup, \App\Models\Activity, $this> */
+     public function history()
+     {
+         return $this->hasManyThrough(Backup::class, Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this> */
+     public function client()
+     {
+         return $this->belongsTo(Client::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this> */
+     public function project()
+     {
+         return $this->belongsTo(Project::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user()
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Quote, $this> */
+     public function quotes()
+     {
+         return $this->hasMany(Quote::class, 'recurring_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\RecurringQuoteInvitation, $this> */
+     public function invitations()
+     {
+         return $this->hasMany(RecurringQuoteInvitation::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents()
+     {
+         return $this->morphMany(Document::class, 'documentable');
+diff --git a/app/Models/RecurringQuoteInvitation.php b/app/Models/RecurringQuoteInvitation.php
+index 734d16c..7bfd534 100644
+--- a/app/Models/RecurringQuoteInvitation.php
++++ b/app/Models/RecurringQuoteInvitation.php
+@@ -96,7 +96,7 @@ class RecurringQuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return mixed
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\RecurringQuote, $this>
+      */
+     public function recurring_quote()
+     {
+@@ -104,7 +104,7 @@ class RecurringQuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\ClientContact, $this>
+      */
+     public function contact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -112,7 +112,7 @@ class RecurringQuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+@@ -120,7 +120,7 @@ class RecurringQuoteInvitation extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+diff --git a/app/Models/Scheduler.php b/app/Models/Scheduler.php
+index c57e27d..797678d 100644
+--- a/app/Models/Scheduler.php
++++ b/app/Models/Scheduler.php
+@@ -88,11 +88,13 @@ class Scheduler extends BaseModel
+         return new SchedulerService($this);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user()
+     {
+         return $this->belongsTo(User::class);
+diff --git a/app/Models/Subscription.php b/app/Models/Subscription.php
+index a5cba5b..e9c5754 100644
+--- a/app/Models/Subscription.php
++++ b/app/Models/Subscription.php
+@@ -158,16 +158,19 @@ class Subscription extends BaseModel
+         return new SubscriptionCalculator($this);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\GroupSetting, $this> */
+     public function group_settings()
+     {
+         return $this->belongsTo(GroupSetting::class, 'group_id', 'id');
+diff --git a/app/Models/SystemLog.php b/app/Models/SystemLog.php
+index caa7a76..5872217 100644
+--- a/app/Models/SystemLog.php
++++ b/app/Models/SystemLog.php
+@@ -248,6 +248,7 @@ class SystemLog extends Model
+         return $query;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(\App\Models\Company::class);
+diff --git a/app/Models/Tag.php b/app/Models/Tag.php
+index 79637e7..2bac549 100644
+--- a/app/Models/Tag.php
++++ b/app/Models/Tag.php
+@@ -87,21 +87,25 @@ class Tag extends BaseModel
+         'color',
+     ];
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Task, $this> */
+     public function tasks(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+     {
+         return $this->morphedByMany(Task::class, 'taggable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Project, $this> */
+     public function projects(): \Illuminate\Database\Eloquent\Relations\MorphToMany
+     {
+         return $this->morphedByMany(Project::class, 'taggable');
+diff --git a/app/Models/Task.php b/app/Models/Task.php
+index 15a6183..f31c72f 100644
+--- a/app/Models/Task.php
++++ b/app/Models/Task.php
+@@ -229,20 +229,21 @@ class Task extends BaseModel
+     /**
+      * Get all of the users that belong to the team.
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents()
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function assigned_user()
+     {
+@@ -250,7 +251,7 @@ class Task extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+      */
+     public function user()
+     {
+@@ -258,7 +259,7 @@ class Task extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Client, $this>
+      */
+     public function client()
+     {
+@@ -266,7 +267,7 @@ class Task extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\TaskStatus, $this>
+      */
+     public function status()
+     {
+@@ -274,7 +275,7 @@ class Task extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this>
+      */
+     public function invoice()
+     {
+@@ -282,7 +283,7 @@ class Task extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Project, $this>
+      */
+     public function project()
+     {
+diff --git a/app/Models/Traits/HasTags.php b/app/Models/Traits/HasTags.php
+index b6cfa82..ef28ae3 100644
+--- a/app/Models/Traits/HasTags.php
++++ b/app/Models/Traits/HasTags.php
+@@ -36,6 +36,7 @@ trait HasTags
+         });
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Tag, $this> */
+     public function tags(): MorphToMany
+     {
+         return $this->morphToMany(Tag::class, 'taggable')
+diff --git a/app/Models/TransactionEvent.php b/app/Models/TransactionEvent.php
+index 185d456..c8096a6 100644
+--- a/app/Models/TransactionEvent.php
++++ b/app/Models/TransactionEvent.php
+@@ -78,6 +78,7 @@ class TransactionEvent extends StaticModel
+         self::PAYMENT_CASH,
+     ];
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Invoice::class)->withTrashed();
+diff --git a/app/Models/User.php b/app/Models/User.php
+index 27ac335..fdc33eb 100644
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -215,7 +215,7 @@ class User extends Authenticatable implements MustVerifyEmail
+     /**
+      * Returns a account.
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Account, $this>
+      */
+     public function account()
+     {
+@@ -225,7 +225,7 @@ class User extends Authenticatable implements MustVerifyEmail
+     /**
+      * Returns all company tokens.
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyToken, $this>
+      */
+     public function tokens()
+     {
+@@ -255,7 +255,7 @@ class User extends Authenticatable implements MustVerifyEmail
+     /**
+      * Returns all companies a user has access to.
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Company, $this, \App\Models\CompanyUser>
+      */
+     public function companies(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     {
+@@ -310,6 +310,7 @@ class User extends Authenticatable implements MustVerifyEmail
+         return $this->getCompany();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyUser, $this> */
+     public function company_users(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyUser::class)->withTrashed();
+@@ -352,201 +353,241 @@ class User extends Authenticatable implements MustVerifyEmail
+         return $this->company()->id;
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Client, $this> */
+     public function clients(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Client::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\BankIntegration, $this> */
+     public function bank_integrations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(BankIntegration::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\BankTransactionRule, $this> */
+     public function bank_transaction_rules(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(BankTransactionRule::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\BankTransaction, $this> */
+     public function bank_transactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(BankTransaction::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\ClientContact, $this> */
+     public function client_contacts(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(ClientContact::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyGateway, $this> */
+     public function company_gateways(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyGateway::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyLedger, $this> */
+     public function company_ledgers(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyLedger::class);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CompanyToken, $this> */
+     public function company_tokens(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CompanyToken::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\CreditInvitation, $this> */
+     public function credit_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(CreditInvitation::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Credit, $this> */
+     public function credits(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Credit::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Design, $this> */
+     public function designs(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Design::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\ExpenseCategory, $this> */
+     public function expense_categories(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(ExpenseCategory::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Expense, $this> */
+     public function expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Expense::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\GroupSetting, $this> */
+     public function group_settings(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(GroupSetting::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\InvoiceInvitation, $this> */
+     public function invoice_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(InvoiceInvitation::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Invoice, $this> */
+     public function invoices(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Invoice::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Location, $this> */
+     public function locations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Location::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PaymentTerm, $this> */
+     public function payment_terms(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PaymentTerm::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Payment, $this> */
+     public function payments(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Payment::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Product, $this> */
+     public function products(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Product::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Project, $this> */
+     public function projects(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Project::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrderInvitation, $this> */
+     public function purchase_order_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PurchaseOrderInvitation::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrder, $this> */
+     public function purchase_orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PurchaseOrder::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\QuoteInvitation, $this> */
+     public function quote_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(QuoteInvitation::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Quote, $this> */
+     public function quotes(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Quote::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\RecurringExpense, $this> */
+     public function recurring_expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringExpense::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\RecurringInvoiceInvitation, $this> */
+     public function recurring_invoice_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringInvoiceInvitation::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\RecurringInvoice, $this> */
+     public function recurring_invoices(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringInvoice::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\RecurringQuote, $this> */
+     public function recurring_quotes(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringQuote::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\RecurringQuoteInvitation, $this> */
+     public function recurring_quote_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringQuoteInvitation::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Scheduler, $this> */
+     public function schedules(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Scheduler::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\SystemLog, $this> */
+     public function system_logs(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(SystemLog::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Task, $this> */
+     public function tasks(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Task::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\TaskStatus, $this> */
+     public function task_statuses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(TaskStatus::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\TaxRate, $this> */
+     public function tax_rates(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(TaxRate::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\VendorContact, $this> */
+     public function vendor_contacts(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(VendorContact::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Vendor, $this> */
+     public function vendors(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Vendor::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\Webhook, $this> */
+     public function webhooks(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Webhook::class)->withTrashed();
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\PasskeyCredential, $this> */
+     public function passkey_credentials(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PasskeyCredential::class);
+@@ -607,7 +648,7 @@ class User extends Authenticatable implements MustVerifyEmail
+     /**
+      * Returns all user created contacts.
+      *
+-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
++     * @return \Awobaz\Compoships\Database\Eloquent\Relations\HasMany<\App\Models\ClientContact, $this>
+      */
+     public function contacts(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+@@ -801,6 +842,7 @@ class User extends Authenticatable implements MustVerifyEmail
+         return false;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+@@ -873,6 +915,7 @@ class User extends Authenticatable implements MustVerifyEmail
+         return new UserService($this);
+     }
+
++    /** @return \Awobaz\Compoships\Database\Eloquent\Relations\BelongsTo<\App\Models\Language, $this> */
+     public function language()
+     {
+         return $this->belongsTo(Language::class);
+diff --git a/app/Models/Vendor.php b/app/Models/Vendor.php
+index 1a05927..0dcf040 100644
+--- a/app/Models/Vendor.php
++++ b/app/Models/Vendor.php
+@@ -217,21 +217,25 @@ class Vendor extends BaseModel
+         return self::class;
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\VendorContact, $this> */
+     public function primary_contact(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(VendorContact::class)->where('is_primary', true);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Document, $this> */
+     public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+     {
+         return $this->morphMany(Document::class, 'documentable');
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function assigned_user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class, 'assigned_user_id', 'id')->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\VendorContact, $this> */
+     public function contacts(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(VendorContact::class)->orderBy('is_primary', 'desc');
+@@ -257,11 +261,13 @@ class Vendor extends BaseModel
+             ->toArray();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Activity, $this> */
+     public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Activity::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Location, $this> */
+     public function locations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Location::class)->withTrashed();
+@@ -298,13 +304,14 @@ class Vendor extends BaseModel
+     }
+
+     /**
+-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
++     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this>
+      */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+@@ -377,11 +384,13 @@ class Vendor extends BaseModel
+         return $this->locale();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Language, $this> */
+     public function language(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Language::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Country, $this> */
+     public function country(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Country::class);
+@@ -402,36 +411,43 @@ class Vendor extends BaseModel
+         return new VendorService($this);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Credit, $this> */
+     public function credits(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Credit::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Expense, $this> */
+     public function expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Expense::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\RecurringExpense, $this> */
+     public function recurring_expenses(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(RecurringExpense::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Invoice, $this> */
+     public function invoices(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Invoice::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Payment, $this> */
+     public function payments(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Payment::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Quote, $this> */
+     public function quotes(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(Quote::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrder, $this> */
+     public function purchase_orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PurchaseOrder::class)->withTrashed();
+diff --git a/app/Models/VendorContact.php b/app/Models/VendorContact.php
+index 0ee4e0a..7cbd2d7 100644
+--- a/app/Models/VendorContact.php
++++ b/app/Models/VendorContact.php
+@@ -198,6 +198,7 @@ class VendorContact extends Authenticatable implements HasLocalePreference
+         return $this->encodePrimaryKey($this->id);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Vendor, $this> */
+     public function vendor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Vendor::class)->withTrashed();
+@@ -208,11 +209,13 @@ class VendorContact extends Authenticatable implements HasLocalePreference
+         return $this->where('is_primary', true);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+@@ -255,6 +258,7 @@ class VendorContact extends Authenticatable implements HasLocalePreference
+             ->firstOrFail();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PurchaseOrderInvitation, $this> */
+     public function purchase_order_invitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+     {
+         return $this->hasMany(PurchaseOrderInvitation::class);
+diff --git a/app/Models/VerifactuLog.php b/app/Models/VerifactuLog.php
+index bc39d51..476c214 100644
+--- a/app/Models/VerifactuLog.php
++++ b/app/Models/VerifactuLog.php
+@@ -45,11 +45,13 @@ class VerifactuLog extends Model
+
+     protected $guarded = ['id'];
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company()
+     {
+         return $this->belongsTo(Company::class);
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Invoice, $this> */
+     public function invoice()
+     {
+         return $this->belongsTo(Invoice::class);
+diff --git a/app/Models/Webhook.php b/app/Models/Webhook.php
+index 41750e2..4a0cf09 100644
+--- a/app/Models/Webhook.php
++++ b/app/Models/Webhook.php
+@@ -334,11 +334,13 @@ class Webhook extends BaseModel
+         'deleted_at' => 'timestamp',
+     ];
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this> */
+     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(User::class)->withTrashed();
+     }
+
++    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Company, $this> */
+     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+     {
+         return $this->belongsTo(Company::class);

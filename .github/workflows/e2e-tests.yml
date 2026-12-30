@@ -31,6 +31,12 @@ jobs:
             config: monicahq-monica.neon
             baseline: monicahq-monica
 
+          - repository: invoiceninja/invoiceninja
+            ref: 33e941a3204697bcb2fdb76c9760bd631fd9adc4
+            php-version: "8.3"
+            config: invoiceninja-invoiceninja.neon
+            baseline: invoiceninja-invoiceninja
+
           - repository: canvural/larastan-strict-rules
             ref: 20b838dce7febe01ce3f6b88c422b3f4c54fbbdb
             php-version: "8.2"
@@ -66,6 +72,13 @@ jobs:
       - name: "Install dependencies"
         run: |
           cd e2e/
+          if [ "${{ matrix.repository }}" = "invoiceninja/invoiceninja" ]; then
+            # Supply missing Eloquent relationship generics for this revision.
+            git apply ../larastan/e2e/invoiceninja-invoiceninja.patch
+
+            # The public checkout lacks ../admin-api. The two VCS packages are already locked.
+            composer config --unset repositories
+          fi
           composer config repositories.0 '{ "type": "path", "url": "../larastan", "options": { "symlink": true } }'
           composer config minimum-stability dev
           if [ "${{ matrix.repository }}" = "monicahq/monica" ]; then
