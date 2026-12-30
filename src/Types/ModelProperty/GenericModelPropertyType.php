@@ -34,6 +34,7 @@ class GenericModelPropertyType extends StringType
         private readonly Type $type,
         private readonly ModelPropertyHelper $modelPropertyHelper,
         private readonly ClassReflection|null $declaringClass = null,
+        private readonly bool $allowsJsonPath = true,
     ) {
         parent::__construct();
     }
@@ -56,7 +57,7 @@ class GenericModelPropertyType extends StringType
 
     public function equals(Type $type): bool
     {
-        return $type instanceof self && $this->type->equals($type->type);
+        return $type instanceof self && $this->allowsJsonPath === $type->allowsJsonPath && $this->type->equals($type->type);
     }
 
     public function accepts(Type $type, bool $strictTypes): AcceptsResult
@@ -81,9 +82,12 @@ class GenericModelPropertyType extends StringType
                 $givenString = explode(' as ', $givenString)[0];
             }
 
-            // A JSON path, like "options->theme", is checked by its column
             if (str_contains($givenString, '->')) {
-                $givenString = explode('->', $givenString)[0];
+                if (! $this->allowsJsonPath) {
+                    return AcceptsResult::createNo(['This method expects an attribute name, not a JSON path.']);
+                }
+
+                $givenString = explode('->', $givenString, 2)[0];
             }
 
             if (str_contains($givenString, '.')) {
@@ -175,7 +179,7 @@ class GenericModelPropertyType extends StringType
             return $this;
         }
 
-        return new self($newType, $this->modelPropertyHelper, $this->declaringClass);
+        return new self($newType, $this->modelPropertyHelper, $this->declaringClass, $this->allowsJsonPath);
     }
 
     public function inferTemplateTypes(Type $receivedType): TemplateTypeMap
@@ -225,6 +229,6 @@ class GenericModelPropertyType extends StringType
     /** @param  mixed[] $properties */
     public static function __set_state(array $properties): Type
     {
-        return new self($properties['type'], $properties['modelPropertyHelper'], $properties['declaringClass'] ?? null);
+        return new self($properties['type'], $properties['modelPropertyHelper'], $properties['declaringClass'] ?? null, $properties['allowsJsonPath'] ?? true);
     }
 }

@@ -311,6 +311,16 @@ class IntegrationTest extends PHPStanTestCase
             ],
         ];
 
+        yield 'json-path-attributes' => [
+            __DIR__ . '/data/model-property-json-path-attributes.php',
+            [
+                14 => ['Parameter #1 $key of method Illuminate\Database\Eloquent\Model::getAttribute() expects model property of App\User, string given.'],
+                15 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Model::isDirty() expects array<model property of App\User>|model property of App\User|null, string given.'],
+                16 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Model::isClean() expects array<model property of App\User>|model property of App\User|null, array<int, string> given.'],
+                17 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Model::wasChanged() expects array<model property of App\User>|model property of App\User|null, string given.'],
+            ],
+        ];
+
         yield 'force-create-quietly' => [
             __DIR__ . '/data/model-property-force-create-quietly.php',
             [

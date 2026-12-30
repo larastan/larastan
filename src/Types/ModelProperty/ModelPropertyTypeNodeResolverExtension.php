@@ -21,6 +21,7 @@ use PHPStan\Type\StringType;
 use PHPStan\Type\Type;
 
 use function count;
+use function in_array;
 
 /**
  * Ensures a 'model-property' type in PHPDoc is recognised to be of type ModelPropertyType.
@@ -73,6 +74,9 @@ final readonly class ModelPropertyTypeNodeResolverExtension implements TypeNodeR
             ? $this->reflectionProvider->getClass($className)
             : null;
 
-        return new GenericModelPropertyType($genericType, $this->modelPropertyHelper, $declaringClass);
+        // Eloquent stores JSON writes under the root attribute and checks that exact key on reads and dirty checks.
+        $allowsJsonPath = $className !== Model::class || ! in_array($nameScope->getFunctionName(), ['getAttribute', 'isDirty', 'isClean', 'wasChanged'], true);
+
+        return new GenericModelPropertyType($genericType, $this->modelPropertyHelper, $declaringClass, $allowsJsonPath);
     }
 }
