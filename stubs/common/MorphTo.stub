@@ -18,4 +18,11 @@ class MorphTo extends BelongsTo {}
  *
  * @extends Relation<TRelatedModel, TDeclaringModel, ?TRelatedModel>
  */
-class BelongsTo extends Relation {}
+class BelongsTo extends Relation
+{
+    /**
+     * @param \Closure|array<mixed>|bool $callback
+     * @return $this
+     */
+    public function withDefault($callback = true);
+}

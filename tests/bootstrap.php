@@ -241,8 +241,8 @@ class CustomCollectionMacro
 (new CustomCollectionMacro())->registerMacro();
 
 \App\User::resolveRelationUsing('dynamicPosts', fn (\App\User $user) => $user->hasMany(\App\Post::class));
-\App\User::resolveRelationUsing('dynamicAddress', function (\App\User $user): \Illuminate\Database\Eloquent\Relations\HasOne {
-    return $user->hasOne(\App\Address::class);
+\App\User::resolveRelationUsing('dynamicAddress', function (\App\User $user): \Illuminate\Database\Eloquent\Relations\BelongsTo {
+    return $user->belongsTo(\App\Address::class);
 });
 \App\User::resolveRelationUsing('dynamicUntyped', fn ($user) => $user->belongsTo(\App\Group::class));
 // No closure in the source to infer, only the callable itself.

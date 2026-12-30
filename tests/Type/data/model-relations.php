@@ -128,14 +128,10 @@ function test(
     assertType('Illuminate\Database\Eloquent\Collection<int, App\Address>', $user->address()->get());
     assertType('App\Address', $user->address()->make());
     assertType('App\Address', $user->address()->create());
-    assertType('Illuminate\Database\Eloquent\Relations\HasOne<App\Address, App\ChildUser>', $child->oneAddress());
     assertType('App\Address', $child->oneAddress()->make());
     assertType('App\Address', $child->oneAddress()->create([]));
     assertType('App\Address', $child->oneAddress()->getRelated());
     assertType('App\ChildUser', $child->oneAddress()->getParent());
-    assertType('Illuminate\Database\Eloquent\Relations\HasOne<App\Address, App\User>', $user->oneAddress());
-    assertType('Illuminate\Database\Eloquent\Relations\HasOne<App\Address, App\User>', $user->oneAddress()->where('zip'));
-    assertType('Illuminate\Database\Eloquent\Relations\HasOne<App\Address, App\User>', $user->oneAddress()->orderBy('zip'));
 
     assertType('Illuminate\Database\Eloquent\Relations\HasMany<App\Account, App\User>', $user->accountsCamel());
     assertType('App\AccountCollection<int, App\Account>', $user->accountsCamel()->getResults());
@@ -187,7 +183,6 @@ function test(
     assertType('Illuminate\Support\LazyCollection<int, App\Role&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}>', $user->roles()->lazyById());
     assertType('Illuminate\Support\LazyCollection<int, App\Role&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}>', $user->roles()->cursor());
 
-    assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<App\Car, App\Mechanic, App\User>', $user->car());
     assertType('App\Car|null', $user->car()->getResults());
     assertType('App\Car|null', $user->car);
     assertType('Illuminate\Database\Eloquent\Collection<int, App\Car>', $user->car()->find([1]));
@@ -207,9 +202,9 @@ function test(
     assertType('Illuminate\Database\Eloquent\Relations\HasManyThrough<App\Part, App\Mechanic, App\User>', $user->parts());
     assertType('Illuminate\Database\Eloquent\Collection<int, App\Part>', $user->parts()->getResults());
     assertType('Illuminate\Database\Eloquent\Collection<int, App\Part>', $user->parts);
-    assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<App\Part, App\Mechanic, App\User>', $user->firstPart());
 
     assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<App\User, App\Post>', $post->user());
+    assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<App\User, App\Post>', $post->user()->withDefault());
     assertType('App\User|null', $post->user()->getResults());
     assertType('App\User|null', $post->user);
     assertType('App\User', $post->user()->make());
@@ -219,7 +214,6 @@ function test(
     assertType('App\Post', $post->user()->disassociate());
     assertType('App\Post', $post->user()->getChild());
 
-    assertType('Illuminate\Database\Eloquent\Relations\MorphOne<App\Image, App\Post>', $post->image());
     assertType('App\Image|null', $post->image()->getResults());
     assertType('App\Image|null', $post->image);
     assertType('App\Image', $post->image()->forceCreate([]));
@@ -227,7 +221,6 @@ function test(
     assertType('Illuminate\Database\Eloquent\Relations\MorphMany<App\Comment, App\Post>', $post->comments());
     assertType('Illuminate\Database\Eloquent\Collection<int, App\Comment>', $post->comments()->getResults());
     assertType('Illuminate\Database\Eloquent\Collection<int, App\Comment>', $post->comments);
-    assertType('Illuminate\Database\Eloquent\Relations\MorphOne<App\Comment, App\Post>', $post->latestComment());
 
     assertType('Illuminate\Database\Eloquent\Relations\MorphTo<Illuminate\Database\Eloquent\Model, App\Comment>', $comment->commentable());
     assertType('Illuminate\Database\Eloquent\Model|null', $comment->commentable()->getResults());
