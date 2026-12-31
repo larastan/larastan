@@ -13,6 +13,7 @@ final class DynamicRelationsTest extends TypeInferenceTestCase
 {
     use GathersRelationAsserts;
 
+    /** @return Generator<mixed> */
     public static function dataFileAsserts(): Generator
     {
         yield from self::gatherRelationAsserts(__DIR__ . '/data/dynamic-relations.php');

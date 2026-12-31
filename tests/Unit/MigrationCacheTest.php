@@ -38,7 +38,7 @@ final class MigrationCacheTest extends TestCase
 
     protected function tearDown(): void
     {
-        array_map(unlink(...), glob($this->cacheDir . '/*'));
+        array_map(unlink(...), glob($this->cacheDir . '/*') ?: []);
         rmdir($this->cacheDir);
     }
 
@@ -142,7 +142,7 @@ final class MigrationCacheTest extends TestCase
         });
 
         // Check cache file exists
-        $files = glob($this->cacheDir . '/larastan_migrations_*.cache');
+        $files = glob($this->cacheDir . '/larastan_migrations_*.cache') ?: [];
         $this->assertCount(1, $files);
         $firstCacheFile = $files[0];
 
@@ -156,7 +156,7 @@ final class MigrationCacheTest extends TestCase
         });
 
         // Check new cache file exists and old one is gone
-        $files = glob($this->cacheDir . '/larastan_migrations_*.cache');
+        $files = glob($this->cacheDir . '/larastan_migrations_*.cache') ?: [];
         $this->assertCount(1, $files, 'Should only be one cache file');
         $this->assertNotEquals($firstCacheFile, $files[0], 'New cache file should have different name');
     }

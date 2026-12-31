@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Rules;
 
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\View\FileViewFinder;
 use Larastan\Larastan\Collectors\UsedTranslationFacadeCollector;
 use Larastan\Larastan\Collectors\UsedTranslationFunctionCollector;
 use Larastan\Larastan\Collectors\UsedTranslationTranslatorCollector;
@@ -171,9 +172,12 @@ final class NoMissingTranslationsRuleTest extends RuleTestCase
 
         $this->getRule()->processNode(new CollectedDataNode([], false), $scope);
 
+        $viewFinder = view()->getFinder();
+        $this->assertInstanceOf(FileViewFinder::class, $viewFinder);
+
         $this->assertSame([
             [lang_path(), '*'],
-            ...array_map(static fn (string $path): array => [$path, '*.blade.php'], view()->getFinder()->getPaths()),
+            ...array_map(static fn (string $path): array => [$path, '*.blade.php'], $viewFinder->getPaths()),
         ], $tracked);
     }
 

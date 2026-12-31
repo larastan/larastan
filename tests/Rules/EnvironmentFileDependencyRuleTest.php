@@ -7,9 +7,9 @@ namespace Rules;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
 use Larastan\Larastan\Rules\EnvironmentFileDependencyRule;
-use PhpParser\Node\Stmt\Nop;
 use PHPStan\Analyser\DependencyTracker;
 use PHPStan\Analyser\Scope;
+use PHPStan\Node\FileNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
@@ -39,7 +39,7 @@ final class EnvironmentFileDependencyRuleTest extends RuleTestCase
         $rule = $this->getRule();
         $rule->setContainer($application);
 
-        $this->assertSame([], $rule->processNode(new Nop(), $scope));
+        $this->assertSame([], $rule->processNode(new FileNode([]), $scope));
         $this->assertSame([__DIR__ . '/../application/.env.phpstan'], $tracked);
     }
 
@@ -54,7 +54,7 @@ final class EnvironmentFileDependencyRuleTest extends RuleTestCase
         $rule = $this->getRule();
         $rule->setContainer(new Container());
 
-        $this->assertSame([], $rule->processNode(new Nop(), $scope));
+        $this->assertSame([], $rule->processNode(new FileNode([]), $scope));
         $this->assertSame([], $tracked);
     }
 

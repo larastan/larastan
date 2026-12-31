@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use SplFileInfo;
 use Symfony\Component\Process\InputStream;
 use Symfony\Component\Process\Process;
 
@@ -51,6 +52,7 @@ final class ApplicationResolverTest extends TestCase
         $this->skeleton = sys_get_temp_dir() . '/larastan-resolver-test-' . bin2hex(random_bytes(12));
         self::assertTrue(mkdir($this->skeleton));
 
+        /** @var SplFileInfo $item */
         foreach (new FilesystemIterator(default_skeleton_path()) as $item) {
             if ($item->getFilename() === 'vendor') {
                 continue;

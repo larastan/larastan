@@ -29,6 +29,7 @@ final class ForwardedMethodsStaticnessTest extends PHPStanTestCase
         $this->assertSame($isStatic, $classReflection->getMethod($methodName, new OutOfClassScope())->isStatic());
     }
 
+    /** @return Generator<string, array{class-string, string, bool}> */
     public static function forwardedMethodProvider(): Generator
     {
         // Contracts are implemented by an instance; the concrete method decides.

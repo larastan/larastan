@@ -96,6 +96,7 @@ final class ModelFactoryDynamicStaticMethodReturnTypeExtensionTest extends PHPSt
         return [TestConfig::DEFAULT];
     }
 
+    /** @return Generator<int, array{Type, TrinaryLogic}> */
     public static function argumentProvider(): Generator
     {
         yield [new ConstantIntegerType(1), TrinaryLogic::createNo()];

@@ -69,6 +69,7 @@ final class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
         $this->assertSame($isStatic, $this->reflectionExtension->getMethod($classReflection, $methodName)->isStatic());
     }
 
+    /** @return Generator<string, array{class-string, string, bool}> */
     public static function macroStaticnessProvider(): Generator
     {
         // Registered in a service provider, where the closure is bound to $this.
@@ -92,6 +93,7 @@ final class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
         yield 'macro using $this behind a custom __callStatic' => [MacroableWithOwnCallStatic::class, 'probeOwnCallStatic', true];
     }
 
+    /** @return Generator<int, array{class-string, string}> */
     public static function methodAndClassProvider(): Generator
     {
         yield [Request::class, 'validate'];
@@ -100,6 +102,7 @@ final class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
         yield [Request::class, 'hasValidRelativeSignature'];
     }
 
+    /** @return Generator<int, array{class-string, string, class-string}> */
     public static function methodAndThrowTypeProvider(): Generator
     {
         yield [Request::class, 'validate', ValidationException::class];

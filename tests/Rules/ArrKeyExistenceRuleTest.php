@@ -16,6 +16,7 @@ final class ArrKeyExistenceRuleTest extends RuleTestCase
 {
     protected function getRule(): Rule
     {
+        // @phpstan-ignore argument.type (the rules check different nodes)
         return new CompositeRule([
             new ArrKeyExistenceRule(),
             self::getContainer()->getByType(NonexistentOffsetInArrayDimFetchRule::class),

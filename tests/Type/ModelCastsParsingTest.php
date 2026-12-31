@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ModelCastsParsingTest extends TypeInferenceTestCase
 {
+    /** @return Generator<mixed> */
     public static function dataFileAsserts(): Generator
     {
         yield from self::gatherAssertTypes(__DIR__ . '/data/model-casts-parsing.php');

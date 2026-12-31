@@ -8,9 +8,35 @@ parameters:
     phpVersion: 80200
     paths:
         - src
+        - tests
+    excludePaths:
+        # analysed code
+        - tests/*/data/*
+        - tests/application/*
+        - tests/bootstrap.php
+        - tests/enum-definition.php
     scanFiles:
         - vendor/iamcal/sql-parser/src/SQLParser.php
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         -
             identifier: method.deprecated
+        -
+            # tests build PHPStan and Larastan internals by hand
+            identifiers:
+                - classConstant.internalClass
+                - method.internalClass
+                - new.internalClass
+                - phpstanApi.classConstant
+                - phpstanApi.constructor
+                - phpstanApi.method
+                - property.internalClass
+                - return.internalClass
+                - staticMethod.alreadyNarrowedType
+                - staticMethod.internalClass
+            path: tests/*
+        -
+            # scope stubs implement only the interfaces the test needs
+            message: '#^Parameter \#\d \$scope of method .+ given\.$#'
+            identifier: argument.type
+            path: tests/*
