@@ -66,7 +66,7 @@ class ModelPropertyHelper
      */
     public function hasDatabaseProperty(ClassReflection|string $classReflectionOrTable, string $propertyName): bool
     {
-        if (! $this->migrationsLoaded()) {
+        if (! $this->migrationsLoaded) {
             $this->loadMigrations();
         }
 
@@ -114,7 +114,7 @@ class ModelPropertyHelper
     /** @return list<string> */
     public function getDatabasePropertyNames(ClassReflection $classReflection): array
     {
-        if (! $this->migrationsLoaded()) {
+        if (! $this->migrationsLoaded) {
             $this->loadMigrations();
         }
 
@@ -286,11 +286,6 @@ class ModelPropertyHelper
         );
     }
 
-    private function migrationsLoaded(): bool
-    {
-        return $this->migrationsLoaded;
-    }
-
     private function loadMigrations(): void
     {
         $this->migrationsLoaded = true;
@@ -319,7 +314,7 @@ class ModelPropertyHelper
      */
     public function trackSchemaDependency(ClassReflection $classReflection, string|null $tableName = null): void
     {
-        if (! $this->migrationsLoaded()) {
+        if (! $this->migrationsLoaded) {
             $this->loadMigrations();
         }
 
