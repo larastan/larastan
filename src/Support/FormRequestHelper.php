@@ -11,10 +11,13 @@ use Larastan\Larastan\Support\Validation\RuleParser;
 use Larastan\Larastan\Support\Validation\RuleTree;
 use Larastan\Larastan\Support\Validation\RuleTypes;
 use PhpParser\Node;
+use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
@@ -45,7 +48,9 @@ use function array_map;
 use function array_pop;
 use function array_slice;
 use function array_values;
+use function count;
 use function in_array;
+use function is_string;
 use function str_starts_with;
 use function strtolower;
 
@@ -194,6 +199,14 @@ final class FormRequestHelper
             /** @var list<string> */
             public array $calls = [];
 
+            /** @var array<string, true> */
+            private array $receivers = ['this' => true];
+
+            private function isReceiver(Node $node): bool
+            {
+                return $node instanceof Variable && is_string($node->name) && isset($this->receivers[$node->name]);
+            }
+
             public function enterNode(Node $node): int|null
             {
                 // Validation callbacks share $this, but nested classes and functions do not.
@@ -201,14 +214,19 @@ final class FormRequestHelper
                     return NodeVisitor::DONT_TRAVERSE_CHILDREN;
                 }
 
-                // Include first-class callables: after() can return [$this->checkInput(...)].
-                if (
-                    ($node instanceof MethodCall || $node instanceof NullsafeMethodCall)
-                    && $node->var instanceof Variable
-                    && $node->var->name === 'this'
-                    && $node->name instanceof Identifier
-                ) {
+                if ($node instanceof Assign && $node->var instanceof Variable && is_string($node->var->name) && $this->isReceiver($node->expr)) {
+                    $this->receivers[$node->var->name] = true;
+                }
+
+                // Validation callbacks may be first-class callables or [$this, 'checkInput'].
+                if (($node instanceof MethodCall || $node instanceof NullsafeMethodCall) && $this->isReceiver($node->var) && $node->name instanceof Identifier) {
                     $this->calls[] = $node->name->toLowerString();
+                } elseif (
+                    $node instanceof Array_ && count($node->items) === 2
+                    && $node->items[0]->key === null && $node->items[1]->key === null
+                    && $this->isReceiver($node->items[0]->value) && $node->items[1]->value instanceof String_
+                ) {
+                    $this->calls[] = strtolower($node->items[1]->value->value);
                 }
 
                 return null;

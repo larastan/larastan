@@ -49,7 +49,7 @@ function testValidatedListOrder(ListElementRulesRequest $request): void
     assertType('list<string>|null', $request->validated('scalars'));
     assertType('array<int, array>|null', $request->validated('arrays'));
     assertType('array<int, mixed>|null', $request->validated('any'));
-    assertType('list<array{id: float|int|numeric-string}>|null', $request->validated('rows'));
+    assertType('non-empty-list<array{id: float|int|numeric-string}>', $request->validated('rows'));
     assertType('list<array>', $request->arrays);
     assertType('array<int, string>|null', $request->validated('skippable'));
 }
@@ -57,7 +57,7 @@ function testValidatedListOrder(ListElementRulesRequest $request): void
 function testAllowedKeysWithWildcardRules(ListElementRulesRequest $request): void
 {
     assertType('array{theme?: string, locale?: string}', $request->validated('options'));
-    assertType("array{beta?: 1|'1'|'on'|'true'|'yes'|true}|null", $request->validated('flags'));
+    assertType("array{beta: 1|'1'|'on'|'true'|'yes'|true}", $request->validated('flags'));
 }
 
 /** @property mixed $documented */

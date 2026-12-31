@@ -342,6 +342,7 @@ final class RuleParser
             ),
             Rules\RequiredIf::class => self::conditional($argument('TCondition'), $required, $none),
             'Illuminate\Validation\Rules\RequiredUnless' => self::conditional($argument('TCondition'), $none, $required),
+            'Illuminate\Validation\Rules\ExcludeWith', 'Illuminate\Validation\Rules\ExcludeWithout' => $maybe,
             Rules\ExcludeIf::class => self::conditional($argument('TCondition'), $exclude, $none, $maybe),
             'Illuminate\Validation\Rules\ExcludeUnless' => self::conditional($argument('TCondition'), $none, $exclude, $maybe),
             default => [self::opaque($rule, $class)],

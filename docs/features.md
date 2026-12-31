@@ -337,7 +337,9 @@ unvalidated nested keys for bare `array` and `list` rules. Allowed-key rules suc
 as `array:name,email` and `Rule::array(['name', 'email'])` retain submitted allowed
 keys, including keys without child rules. Adding a separate bare `array` or
 `list` rule restores pruning. Allowed keys remain optional unless another rule
-requires them. When exclusion removes every child rule, Laravel can retain the
+requires them. With `required|array` on `items` and `required|string` on
+`items.*`, the validated `items` key is required and its array is non-empty.
+When exclusion removes every child rule, Laravel can retain the
 remaining parent input, so the inferred shape stays open.
 
 The loose `integer` rule accepts integer-valued JSON floats without converting
@@ -370,8 +372,10 @@ construction, validation callbacks, and failed-validation handling. This also
 applies inside helpers called through `$this->method()` from those hooks,
 even indirectly. For example, if `authorize()` calls `$this->getEntity()`,
 `getEntity()` cannot assume that input has passed validation, even if a
-controller also calls it. Larastan follows named calls and first-class
-callables on `$this`, not dynamic method names.
+controller also calls it. Larastan follows named calls, first-class callables,
+and array callbacks such as `[$this, 'checkInput']` on `$this` or a directly
+assigned alias, not dynamic method names. A constant property name such as
+`$this->{'name'}` follows the same rules as `$this->name`.
 
 Reads in `passedValidation()`, methods only used after validation, and external
 consumers use the inferred type. Native properties and explicit `@property`,
@@ -383,8 +387,10 @@ Laravel's original FormRequest method. Application overrides keep their
 declared return type. `validated()` supports exact integer or string keys,
 including dotted strings, together with default values. `safe()` supports no
 argument, explicit `null`, or an exact array of string keys, including dotted
-strings. Dynamic or unsupported key expressions keep Laravel's existing broad
-return type. Other methods, properties, and array offsets on the returned
+strings. Without a declared `rules()` method, `safe()` retains known string
+selectors with `mixed` values, as it does when inference is disabled. Otherwise,
+dynamic or unsupported key expressions keep Laravel's existing broad return
+type. Other methods, properties, and array offsets on the returned
 `ValidatedInput` are not refined.
 
 The input accessors follow the same rules as magic properties on the request

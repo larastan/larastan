@@ -87,6 +87,10 @@ function test(EnabledRequest $request): void
     if (is_int($request->integer)) {
         acceptsInteger($request->integer);
     }
+
+    Rule::requiredIf();
+    Rule::when(true);
+    Rule::unless(true);
 }
 
 class DocumentedRuleObjectsRequest extends FormRequest

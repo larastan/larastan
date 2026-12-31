@@ -22,9 +22,16 @@ function test(
     FooRequest $fooRequest,
     SafeReturnRequest $safeReturnRequest,
     array $optionalSafeKeys,
+    string $dynamic,
+    bool $condition,
 ): void
 {
     assertType('Illuminate\Support\ValidatedInput', $request->safe());
+    assertType('array{key: mixed}', $request->safe(['key']));
+    assertType('array{key: mixed}', $request->safe(['key', $dynamic]));
+    assertType('array<string, mixed>', $request->safe([$dynamic]));
+    assertType('array{}', $request->safe([]));
+    assertType('array{key: mixed}|array{other: mixed, another: mixed}', $request->safe($condition ? ['key'] : ['other', 'another']));
     assertType('array<string, mixed>', $request->validated());
 
     assertType(
@@ -90,6 +97,9 @@ function testAllowedKeys(AllowedKeysRequest $request): void
 function testExcludedChildren(AllowedKeysRequest $request): void
 {
     assertType('array', $request->validated('items'));
+    assertType('non-empty-array<non-empty-string>', $request->validated('names'));
+    assertType('array<non-empty-string>|null', $request->validated('optionalNames'));
+    assertType('array<non-empty-string>|null', $request->validated('filteredNames'));
     assertType('array{}|null', $request->validated('unruled'));
 }
 
@@ -144,6 +154,12 @@ class AllowedKeysRequest extends FormRequest
             'payload.name' => 'exclude',
             'items' => 'required|array',
             'items.*.name' => 'exclude',
+            'names' => 'required|array',
+            'names.*' => 'required|string',
+            'optionalNames' => 'sometimes|required|array',
+            'optionalNames.*' => 'required|string',
+            'filteredNames' => 'required|array',
+            'filteredNames.*' => 'exclude_if:flag,true|required|string',
             'arrays' => 'required|array',
             'arrays.*' => 'array',
             'arrays.*.name' => 'exclude',

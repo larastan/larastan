@@ -66,6 +66,13 @@ final class ValidationRuleExtension implements DynamicStaticMethodReturnTypeExte
             $arguments[] = $scope->getType($argument->value);
         }
 
+        if (
+            (in_array($name, self::CONDITIONS, true) && ! isset($arguments[0]))
+            || (in_array($name, ['when', 'unless'], true) && ! isset($arguments[1]))
+        ) {
+            return null;
+        }
+
         return new GenericObjectType($reflection->getName(), match (true) {
             in_array($name, self::LISTS, true) => [self::list($arguments, $scope)],
             in_array($name, self::CONDITIONS, true) => [$arguments[0]],

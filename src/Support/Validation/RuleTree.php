@@ -6,6 +6,7 @@ namespace Larastan\Larastan\Support\Validation;
 
 use PHPStan\TrinaryLogic;
 use PHPStan\Type\Accessory\AccessoryArrayListType;
+use PHPStan\Type\Accessory\NonEmptyArrayType;
 use PHPStan\Type\ArrayType;
 use PHPStan\Type\Constant\ConstantArrayType;
 use PHPStan\Type\Constant\ConstantArrayTypeBuilder;
@@ -153,6 +154,14 @@ final class RuleTree
                 $list => new ArrayType(new IntegerType(), $element[0]),
                 default => new ArrayType(new MixedType(), $element[0]),
             };
+
+            // A required array has at least one element. Pruning keeps it when every element is required too.
+            if (
+                $view === DataView::Validated && $shape !== null && $element !== null && ! $element[1]
+                && $this->field?->filled && $this->field->present && $this->field->type->isArray()->yes()
+            ) {
+                return [TypeCombinator::intersect($shape, new NonEmptyArrayType()), true];
+            }
 
             return [$shape, false];
         }

@@ -86,12 +86,16 @@ final class FormRequestDataExtension implements DynamicMethodReturnTypeExtension
             $arguments[] = $scope->getType($argument->value);
         }
 
-        if (! $this->checkFormRequestTypes) {
+        $receiver = $scope->getType($methodCall->var);
+
+        if (
+            ! $this->checkFormRequestTypes
+            || ($name === 'safe' && $methodReflection->getDeclaringClass()->getName() === FormRequest::class && ! $receiver->hasMethod('rules')->yes())
+        ) {
             return self::untypedKeys($arguments[0] ?? new NullType());
         }
 
-        $receiver = $scope->getType($methodCall->var);
-        $types    = [];
+        $types = [];
 
         foreach ($this->sources($receiver, $scope, $name) ?? [null] as $data) {
             $type = $data === null ? null : $this->call($name, $data, $arguments);
@@ -285,11 +289,20 @@ final class FormRequestDataExtension implements DynamicMethodReturnTypeExtension
         foreach ($keys->getConstantArrays() as $constantArray) {
             $builder = ConstantArrayTypeBuilder::createEmpty();
 
-            foreach ($constantArray->getIterableValueType()->getConstantStrings() as $key) {
-                $builder->setOffsetValueType($key, new MixedType());
+            foreach ($constantArray->getValueTypes() as $selector) {
+                foreach ($selector->getConstantStrings() as $key) {
+                    $builder->setOffsetValueType($key, new MixedType());
+                }
             }
 
-            $types[] = $builder->getArray();
+            $shape = $builder->getArray();
+
+            // A dynamic selector is not an empty selection.
+            if ($constantArray->getValueTypes() !== [] && $shape->isIterableAtLeastOnce()->no()) {
+                return null;
+            }
+
+            $types[] = $shape;
         }
 
         return TypeCombinator::union(...$types);

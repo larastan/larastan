@@ -22,6 +22,14 @@ class ExactRulesRequest extends FormRequest
     public function authorize(): bool
     {
         assertType('mixed', $this->exact);
+        assertType('mixed', $this->{'exact'});
+
+        $key = 'exact';
+        assertType('mixed', $this->$key);
+
+        if (is_int($this->$key)) {
+            assertType('int', $this->$key);
+        }
 
         return true;
     }
@@ -116,7 +124,18 @@ class AuthorizationRequest extends FormRequest
 
     public function authorize(): bool
     {
+        $alias = $this;
+        $alias->checkAlias();
+
+        // An associative array is not a validation callback.
+        logger()->debug('Authorizing', ['request' => $this, 'method' => 'toDto']);
+
         return $this->checkAuthority();
+    }
+
+    private function checkAlias(): void
+    {
+        assertType('mixed', $this->entity);
     }
 
     private function checkAuthority(): bool
@@ -140,9 +159,15 @@ class AuthorizationRequest extends FormRequest
 
     public function withValidator(Validator $validator): void
     {
+        $validator->after([$this, 'checkCallback']);
         $validator->after(function (): void {
             $this->checkSchedule();
         });
+    }
+
+    public function checkCallback(): void
+    {
+        assertType('mixed', $this->entity);
     }
 
     private function checkSchedule(): void
@@ -192,6 +217,7 @@ class AnnotatedRulesRequest extends ExactRulesRequest
     public function authorize(): bool
     {
         assertType('int', $this->exact);
+        assertType('int', $this->{'exact'});
 
         $alias = $this;
         assertType('int', $alias->exact);

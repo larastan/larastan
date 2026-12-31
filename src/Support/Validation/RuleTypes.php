@@ -44,6 +44,8 @@ use function version_compare;
 
 use const FILTER_VALIDATE_INT;
 use const LARAVEL_VERSION;
+use const PHP_INT_MAX;
+use const PHP_INT_MIN;
 
 /**
  * Translates validation rules into the values that pass them.
@@ -154,6 +156,11 @@ final class RuleTypes
 
                 foreach ($sides as $side => $limit) {
                     if ($limit === null) {
+                        continue;
+                    }
+
+                    // An exclusive bound beyond the integer range would overflow to a float.
+                    if ($integral && (($name === 'Gt' && $limit === PHP_INT_MAX) || ($name === 'Lt' && $limit === PHP_INT_MIN))) {
                         continue;
                     }
 

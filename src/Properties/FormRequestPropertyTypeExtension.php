@@ -19,6 +19,7 @@ use PHPStan\Type\ExpressionTypeResolverExtension;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\Type;
 
+use function count;
 use function spl_object_id;
 
 /**
@@ -52,13 +53,23 @@ final class FormRequestPropertyTypeExtension implements ExpressionTypeResolverEx
             $property = $property->var;
         }
 
-        if (
-            ! $property instanceof PropertyFetch
-            || ! $property->name instanceof Identifier
-            || $classReflection->hasNativeProperty($property->name->name)
-            || ReflectionHelper::hasPropertyTag($classReflection, $property->name->name)
-            || ! $this->helper->isBeforeValidation($scope->getType($property->var), $scope)
-        ) {
+        if (! $property instanceof PropertyFetch || ! $this->helper->isBeforeValidation($scope->getType($property->var), $scope)) {
+            return null;
+        }
+
+        if ($property->name instanceof Identifier) {
+            $name = $property->name->name;
+        } else {
+            $names = $scope->getType($property->name)->getConstantStrings();
+
+            if (count($names) !== 1) {
+                return null;
+            }
+
+            $name = $names[0]->getValue();
+        }
+
+        if ($classReflection->hasNativeProperty($name) || ReflectionHelper::hasPropertyTag($classReflection, $name)) {
             return null;
         }
 

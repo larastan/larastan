@@ -227,6 +227,9 @@ class IntegrationTest extends PHPStanTestCase
                 80 => ["Key 'missing' does not exist in validated data of FormRequestFeatureEnabled\\EnabledRequest."],
                 84 => ['Parameter #1 $value of function FormRequestFeatureEnabled\\acceptsInteger expects int, float|int|string given.'],
                 85 => ['Parameter #1 $value of function FormRequestFeatureEnabled\\acceptsInteger expects int, float|int|string given.'],
+                91 => ['Static method Illuminate\Validation\Rule::requiredIf() invoked with 0 parameters, 1 required.'],
+                92 => ['Static method Illuminate\Validation\Rule::when() invoked with 1 parameter, 2-3 required.'],
+                93 => ['Static method Illuminate\Validation\Rule::unless() invoked with 1 parameter, 2-3 required.'],
             ],
         ];
 

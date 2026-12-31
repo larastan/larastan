@@ -6,9 +6,27 @@ namespace ValidationRules;
 
 use App\Casts\UnitEnumeration;
 use App\Http\Requests\AdditionalRulesRequest;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 use function PHPStan\Testing\assertType;
+
+class ExtremeBoundsRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            'above' => 'required|integer|gt:9223372036854775807',
+            'below' => 'required|integer|lt:-9223372036854775808',
+        ];
+    }
+}
+
+function testExtremeBounds(ExtremeBoundsRequest $request): void
+{
+    assertType('float|int|numeric-string', $request->above);
+    assertType('float|int|numeric-string', $request->below);
+}
 
 function test(AdditionalRulesRequest $request): void
 {

@@ -32,12 +32,13 @@ function acceptsRules(
 ): void {
 }
 
-function test(DisabledRequest $request, bool $condition): void
+function test(DisabledRequest $request, bool $condition, string $dynamic): void
 {
     assertType('array<string, mixed>', $request->validated());
     assertType('mixed', $request->validated('name'));
     assertType('Illuminate\\Support\\ValidatedInput', $request->safe());
     assertType('array{name: mixed}', $request->safe(['name']));
+    assertType('array{name: mixed}', $request->safe(['name', $dynamic]));
     assertType('array{name: mixed}|array{other: mixed, another: mixed}', $request->safe($condition ? ['name'] : ['other', 'another']));
     assertType('mixed', $request->input('name'));
     assertType('int', $request->integer('name'));
