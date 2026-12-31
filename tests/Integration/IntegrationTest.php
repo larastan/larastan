@@ -495,6 +495,17 @@ class IntegrationTest extends PHPStanTestCase
 
         yield 'model-property-intersection-arrays' => [__DIR__ . '/data/model-property-intersection-arrays.php'];
 
+        yield 'sync-original' => [
+            __DIR__ . '/data/model-property-sync-original.php',
+            [
+                10 => ['Parameter #1 $attribute of method Illuminate\Database\Eloquent\Model::syncOriginalAttribute() expects model property of App\User, string given.'],
+                11 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Model::syncOriginalAttributes() expects array<model property of App\User>|model property of App\User, string given.'],
+                12 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Model::syncOriginalAttributes() expects array<model property of App\User>|model property of App\User, array<int, string> given.'],
+                13 => ['Parameter #1 $attribute of method Illuminate\Database\Eloquent\Model::syncOriginalAttribute() expects model property of App\User, string given.'],
+                14 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Model::syncOriginalAttributes() expects array<model property of App\User>|model property of App\User, array<int, string> given.'],
+            ],
+        ];
+
         yield 'dirty' => [
             __DIR__ . '/data/model-property-dirty.php',
             [

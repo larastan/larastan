@@ -102,6 +102,18 @@ abstract class Model implements \ArrayAccess, \Illuminate\Contracts\Support\Arra
     public function forceFill(array $attributes);
 
     /**
+     * @param  model-property<static>  $attribute
+     * @return $this
+     */
+    public function syncOriginalAttribute($attribute);
+
+    /**
+     * @param  array<model-property<static>>|model-property<static>  $attributes
+     * @return $this
+     */
+    public function syncOriginalAttributes($attributes);
+
+    /**
      * Determine if the model or any of the given attribute(s) have been modified.
      *
      * @param  array<model-property<static>>|model-property<static>|null  $attributes
