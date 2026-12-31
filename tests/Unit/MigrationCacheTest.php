@@ -18,6 +18,7 @@ use function rmdir;
 use function sys_get_temp_dir;
 use function touch;
 use function uniqid;
+use function unlink;
 
 final class MigrationCacheTest extends TestCase
 {
@@ -37,7 +38,7 @@ final class MigrationCacheTest extends TestCase
 
     protected function tearDown(): void
     {
-        array_map('unlink', glob($this->cacheDir . '/*'));
+        array_map(unlink(...), glob($this->cacheDir . '/*'));
         rmdir($this->cacheDir);
     }
 
