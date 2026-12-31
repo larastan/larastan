@@ -24,6 +24,7 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayReduceRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -42,6 +43,7 @@ return RectorConfig::configure()
         FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
         IfToNullCoalescingAssignRector::class,
+        MergePhpstanDocTagIntoNativeRector::class,
         NarrowUnusedSetUpDefinedPropertyRector::class,
         PrivatizeFinalClassMethodRector::class,
         PrivatizeFinalClassPropertyRector::class,

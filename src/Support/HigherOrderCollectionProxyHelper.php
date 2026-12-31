@@ -25,7 +25,7 @@ class HigherOrderCollectionProxyHelper
     {
     }
 
-    /** @phpstan-param 'method'|'property' $propertyOrMethod */
+    /** @param 'method'|'property' $propertyOrMethod */
     public function hasPropertyOrMethod(ClassReflection $classReflection, string $name, string $propertyOrMethod): bool
     {
         if ($classReflection->getName() !== HigherOrderCollectionProxy::class) {
