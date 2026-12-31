@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Rules;
 
 use Larastan\Larastan\Rules\NoModelMakeRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 use const DIRECTORY_SEPARATOR;
@@ -13,7 +12,7 @@ use const DIRECTORY_SEPARATOR;
 /** @extends RuleTestCase<NoModelMakeRule> */
 final class NoModelMakeRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): NoModelMakeRule
     {
         return new NoModelMakeRule($this->createReflectionProvider());
     }

@@ -6,7 +6,6 @@ namespace Tests\Rules;
 
 use Larastan\Larastan\Rules\ArrKeyExistenceRule;
 use PHPStan\Rules\Arrays\NonexistentOffsetInArrayDimFetchRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\CompositeRule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
@@ -14,7 +13,7 @@ use Tests\TestConfig;
 /** @extends RuleTestCase<CompositeRule> */
 final class ArrKeyExistenceRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): CompositeRule
     {
         return new CompositeRule([
             new ArrKeyExistenceRule(),

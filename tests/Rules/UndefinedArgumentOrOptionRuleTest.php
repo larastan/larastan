@@ -6,14 +6,13 @@ namespace Tests\Rules;
 
 use Larastan\Larastan\Internal\ConsoleApplicationResolver;
 use Larastan\Larastan\Rules\ConsoleCommand\UndefinedArgumentOrOptionRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<UndefinedArgumentOrOptionRule> */
 final class UndefinedArgumentOrOptionRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): UndefinedArgumentOrOptionRule
     {
         return new UndefinedArgumentOrOptionRule(self::getContainer()->getByType(ConsoleApplicationResolver::class));
     }

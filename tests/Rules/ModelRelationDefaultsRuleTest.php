@@ -8,14 +8,13 @@ use Larastan\Larastan\Rules\ModelRelationDefaultsRule;
 use Larastan\Larastan\Rules\ModelRuleHelper;
 use Larastan\Larastan\Rules\RelationExistenceHelper;
 use PHPStan\Reflection\InitializerExprTypeResolver;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<ModelRelationDefaultsRule> */
 final class ModelRelationDefaultsRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): ModelRelationDefaultsRule
     {
         return new ModelRelationDefaultsRule(new RelationExistenceHelper(new ModelRuleHelper()), self::getContainer()->getByType(InitializerExprTypeResolver::class));
     }

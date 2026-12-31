@@ -7,14 +7,13 @@ namespace Tests\Rules;
 use Larastan\Larastan\Properties\ModelPropertyExtension;
 use Larastan\Larastan\Rules\NoUnnecessaryCollectionCallRule;
 use Larastan\Larastan\Support\CallArgumentsHelper;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<NoUnnecessaryCollectionCallRule> */
 final class NoUnnecessaryCollectionCallRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): NoUnnecessaryCollectionCallRule
     {
         return new NoUnnecessaryCollectionCallRule($this->createReflectionProvider(), self::getContainer()->getByType(ModelPropertyExtension::class), [], [], new CallArgumentsHelper($this->createReflectionProvider()));
     }

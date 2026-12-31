@@ -6,14 +6,13 @@ namespace Tests\Rules;
 
 use Larastan\Larastan\Rules\OctaneCompatibilityRule;
 use Larastan\Larastan\Support\CallArgumentsHelper;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<OctaneCompatibilityRule> */
 final class OctaneCompatibilityRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): OctaneCompatibilityRule
     {
         return new OctaneCompatibilityRule(new CallArgumentsHelper($this->createReflectionProvider()));
     }

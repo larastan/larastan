@@ -10,14 +10,13 @@ use Larastan\Larastan\Rules\EnvironmentFileDependencyRule;
 use PhpParser\Node\Stmt\Nop;
 use PHPStan\Analyser\DependencyTracker;
 use PHPStan\Analyser\Scope;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<EnvironmentFileDependencyRule> */
 final class EnvironmentFileDependencyRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): EnvironmentFileDependencyRule
     {
         return new EnvironmentFileDependencyRule();
     }
