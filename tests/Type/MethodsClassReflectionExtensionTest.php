@@ -21,6 +21,12 @@ final class MethodsClassReflectionExtensionTest extends TypeInferenceTestCase
         yield from self::gatherAssertTypes(__DIR__ . '/data/macros.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/dynamic-with-methods.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/fluent-methods.php');
+        yield from self::gatherAssertTypes(__DIR__ . '/data/manager-methods.php');
+
+        if (laravel_version_compare('13.44.0', '>=')) {
+            yield from self::gatherAssertTypes(__DIR__ . '/data/manager-methods-l13-44.php');
+        }
+
         yield from self::gatherAssertTypes(__DIR__ . '/data/optional-methods.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/query-builder-methods.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/test-component.php');

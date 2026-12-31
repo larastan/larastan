@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larastan\Larastan\Methods;
 
+use BackedEnum;
 use Illuminate\Support\Manager;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -15,6 +16,7 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\MethodsClassReflectionExtension;
 use PHPStan\Reflection\ReflectionProvider;
+use UnitEnum;
 
 use function count;
 use function is_string;
@@ -38,7 +40,7 @@ final class ManagersMethodsExtension implements MethodsClassReflectionExtension
             return false;
         }
 
-        $key = $classReflection->getName() . '-' . $methodName;
+        $key = $classReflection->getCacheKey() . '-' . $methodName;
 
         if (isset($this->cache[$key])) {
             return true;
@@ -56,7 +58,12 @@ final class ManagersMethodsExtension implements MethodsClassReflectionExtension
         try {
             $driver        = $concrete->driver();
             $defaultDriver = $concrete->getDefaultDriver();
-            $createMethod  = is_string($defaultDriver) ? 'create' . Str::studly($defaultDriver) . 'Driver' : null;
+
+            if ($defaultDriver instanceof UnitEnum) {
+                $defaultDriver = $defaultDriver instanceof BackedEnum ? (string) $defaultDriver->value : $defaultDriver->name;
+            }
+
+            $createMethod = is_string($defaultDriver) ? 'create' . Str::studly($defaultDriver) . 'Driver' : null;
 
             if ($createMethod !== null && $classReflection->hasNativeMethod($createMethod)) {
                 $declaredTypes = $classReflection->getNativeMethod($createMethod)->getVariants()[0]->getReturnType()->getObjectClassReflections();
@@ -98,6 +105,6 @@ final class ManagersMethodsExtension implements MethodsClassReflectionExtension
 
     public function getMethod(ClassReflection $classReflection, string $methodName): MethodReflection
     {
-        return $this->cache[$classReflection->getName() . '-' . $methodName];
+        return $this->cache[$classReflection->getCacheKey() . '-' . $methodName];
     }
 }
