@@ -11,9 +11,17 @@ use Larastan\Larastan\Support\Validation\RuleParser;
 use Larastan\Larastan\Support\Validation\RuleTree;
 use Larastan\Larastan\Support\Validation\RuleTypes;
 use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor;
+use PhpParser\NodeVisitorAbstract;
 use PHPStan\Analyser\DeclarationDependencyTracker;
 use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Analyser\OutOfClassScope;
@@ -34,6 +42,7 @@ use function array_flip;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
+use function array_pop;
 use function array_slice;
 use function array_values;
 use function in_array;
@@ -63,6 +72,9 @@ final class FormRequestHelper
 
     /** @var array<string, array{Type, Type}|null> */
     private array $shapes = [];
+
+    /** @var array<string, array<string, true>> Methods reachable from pre-validation hooks, by request class. */
+    private array $beforeValidation = [];
 
     public function __construct(
         #[AutowiredParameter(ref: '@currentPhpVersionRichParser')]
@@ -99,9 +111,124 @@ final class FormRequestHelper
             return false;
         }
 
+        if (self::isBeforeValidationHook($method)) {
+            return true;
+        }
+
+        $class = $scope->getClassReflection();
+
+        if ($class === null || ! $class->is(FormRequest::class)) {
+            return false;
+        }
+
+        $methods = $this->beforeValidation[$class->getName()] ??= $this->beforeValidationMethods($class);
+
+        return isset($methods[$method]);
+    }
+
+    private static function isBeforeValidationHook(string $method): bool
+    {
         // Besides the hooks, everything Laravel's FormRequest declares itself runs before, or instead of, a successful validation.
         return in_array($method, array_map(strtolower(...), [...self::BEFORE_VALIDATION, 'validator']), true)
             || (new ObjectType(FormRequest::class))->getClassReflection()?->hasNativeMethod($method) === true;
+    }
+
+    /**
+     * A helper reached from a hook cannot assume validation succeeded, even if a controller also calls it.
+     *
+     * @return array<string, true>
+     */
+    private function beforeValidationMethods(ClassReflection $class): array
+    {
+        $methods = $this->requestMethods($class);
+        $pending = array_filter(array_keys($methods), self::isBeforeValidationHook(...));
+        $seen    = [];
+
+        while (($name = array_pop($pending)) !== null) {
+            if (isset($seen[$name]) || ! isset($methods[$name]) || in_array($name, self::AFTER_VALIDATION, true)) {
+                continue;
+            }
+
+            $seen[$name] = true;
+
+            foreach (self::callsOnThis($methods[$name]) as $called) {
+                $pending[] = $called;
+            }
+        }
+
+        return $seen;
+    }
+
+    /** @return array<string, ClassMethod> Application methods, with overrides taking precedence. */
+    private function requestMethods(ClassReflection $class): array
+    {
+        $methods = [];
+
+        foreach ([$class, ...$class->getParents()] as $parent) {
+            if ($parent->getName() === FormRequest::class) {
+                break;
+            }
+
+            foreach ([$parent, ...$parent->getTraits()] as $owner) {
+                $file = $owner->getFileName();
+
+                if ($file === null) {
+                    continue;
+                }
+
+                $this->declarationDependencyTracker->trackFileDependency($class, $file);
+
+                foreach ($this->declaration($owner, $file)?->getMethods() ?? [] as $method) {
+                    $methods[$method->name->toLowerString()] ??= $method;
+                }
+            }
+        }
+
+        return $methods;
+    }
+
+    /** @return list<string> */
+    private static function callsOnThis(ClassMethod $method): array
+    {
+        $visitor = new class extends NodeVisitorAbstract {
+            /** @var list<string> */
+            public array $calls = [];
+
+            public function enterNode(Node $node): int|null
+            {
+                // Validation callbacks share $this, but nested classes and functions do not.
+                if ($node instanceof ClassLike || $node instanceof Node\Stmt\Function_) {
+                    return NodeVisitor::DONT_TRAVERSE_CHILDREN;
+                }
+
+                // Include first-class callables: after() can return [$this->checkInput(...)].
+                if (
+                    ($node instanceof MethodCall || $node instanceof NullsafeMethodCall)
+                    && $node->var instanceof Variable
+                    && $node->var->name === 'this'
+                    && $node->name instanceof Identifier
+                ) {
+                    $this->calls[] = $node->name->toLowerString();
+                }
+
+                return null;
+            }
+        };
+
+        (new NodeTraverser($visitor))->traverse($method->stmts ?? []);
+
+        return $visitor->calls;
+    }
+
+    private function declaration(ClassReflection $owner, string $file): ClassLike|null
+    {
+        $declaration = (new NodeFinder())->findFirst(
+            $this->parser->parseFile($file),
+            // Anonymous classes have no namespaced name.
+            static fn (Node $node): bool => $node instanceof ClassLike && isset($node->namespacedName) && $node->namespacedName->toString() === $owner->getName(),
+        );
+
+        return $declaration instanceof ClassLike ? $declaration : null;
     }
 
     /** Whether the class uses Laravel's own implementation of a method. */
@@ -137,13 +264,8 @@ final class FormRequestHelper
         // Only the method is walked, as part of the class even when a trait declares it: PHPStan's own walk
         // skips traits outside the analysed paths, and inside a trait it forgets the value of __NAMESPACE__.
         foreach ([$class, ...array_values($class->getTraits(true))] as $owner) {
-            $file        = $owner->getFileName();
-            $declaration = $file === null ? null : (new NodeFinder())->findFirst(
-                $this->parser->parseFile($file),
-                // Anonymous classes have no namespaced name.
-                static fn (Node $node): bool => $node instanceof ClassLike && isset($node->namespacedName) && $node->namespacedName->toString() === $owner->getName(),
-            );
-            $method = $declaration instanceof ClassLike ? $declaration->getMethod('rules') : null;
+            $file   = $owner->getFileName();
+            $method = $file === null ? null : $this->declaration($owner, $file)?->getMethod('rules');
 
             if ($file === null || $method === null) {
                 continue;

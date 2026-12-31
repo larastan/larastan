@@ -6,6 +6,7 @@ namespace FormRequestLifecycle;
 
 use App\Contracts\RequestMarker;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 use function PHPStan\Testing\assertType;
 
@@ -99,6 +100,89 @@ class ExactRulesRequest extends FormRequest
         assertType('non-empty-string', $this->input('exact'));
 
         return $this->exact;
+    }
+}
+
+class AuthorizationRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            'entity' => 'required|in:invoices,credits',
+            'parameters' => 'array',
+            'parameters.schedule' => 'array|min:1',
+        ];
+    }
+
+    public function authorize(): bool
+    {
+        return $this->checkAuthority();
+    }
+
+    private function checkAuthority(): bool
+    {
+        assertType('bool', $this->has('entity'));
+
+        return $this->getEntity() !== null;
+    }
+
+    public function getEntity(): ?string
+    {
+        assertType('mixed', $this->entity);
+        assertType('mixed', $this->input('entity'));
+
+        if (! $this->entity) {
+            return null;
+        }
+
+        return is_string($this->entity) ? $this->entity : null;
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (): void {
+            $this->checkSchedule();
+        });
+    }
+
+    private function checkSchedule(): void
+    {
+        assertType('mixed', $this->parameters);
+
+        if (! isset($this->parameters['schedule'])) {
+            return;
+        }
+
+        assertType('mixed~null', $this->parameters['schedule']);
+
+        if (is_array($this->parameters['schedule'])) {
+            assertType('array<mixed, mixed>', $this->parameters['schedule']);
+        }
+    }
+
+    public function after(): array
+    {
+        return [$this->checkInput(...)];
+    }
+
+    private function checkInput(): void
+    {
+        assertType('mixed', $this->input('entity'));
+    }
+
+    protected function passedValidation(): void
+    {
+        $this->toDto();
+    }
+
+    public function toDto(): void
+    {
+        assertType("'credits'|'invoices'", $this->entity);
+        assertType('true', $this->has('entity'));
+
+        if (isset($this->parameters['schedule'])) {
+            assertType('non-empty-array', $this->parameters['schedule']);
+        }
     }
 }
 

@@ -366,10 +366,16 @@ middleware: an optional field is `null` when submitted empty, never `''`.
 
 Larastan only narrows magic properties after successful validation. They remain
 `mixed` during request setup, preparation, authorization, validator
-construction, validation callbacks, and failed-validation handling. Reads in
-`passedValidation()`, ordinary FormRequest methods, and external consumers use
-the inferred type. Native properties and explicit `@property`, `@property-read`,
-or `@property-write` declarations always take precedence.
+construction, validation callbacks, and failed-validation handling. This also
+applies inside helpers called through `$this->method()` from those hooks,
+even indirectly. For example, if `authorize()` calls `$this->getEntity()`,
+`getEntity()` cannot assume that input has passed validation, even if a
+controller also calls it. Larastan follows named calls and first-class
+callables on `$this`, not dynamic method names.
+
+Reads in `passedValidation()`, methods only used after validation, and external
+consumers use the inferred type. Native properties and explicit `@property`,
+`@property-read`, or `@property-write` declarations always take precedence.
 Aliases of `$this` within the lifecycle methods follow the same rules.
 
 Larastan only refines `validated()` and `safe()` when the call resolves to

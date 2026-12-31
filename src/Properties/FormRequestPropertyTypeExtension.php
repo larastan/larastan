@@ -9,6 +9,7 @@ use Larastan\Larastan\Internal\RecursionGuard;
 use Larastan\Larastan\Reflection\ReflectionHelper;
 use Larastan\Larastan\Support\FormRequestHelper;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
@@ -34,22 +35,35 @@ final class FormRequestPropertyTypeExtension implements ExpressionTypeResolverEx
 
     public function getType(Expr $expr, Scope $scope): Type|null
     {
+        if (! $expr instanceof PropertyFetch && ! $expr instanceof ArrayDimFetch) {
+            return null;
+        }
+
         $classReflection = $scope->getClassReflection();
 
+        if ($classReflection === null || ! $classReflection->is(FormRequest::class)) {
+            return null;
+        }
+
+        // PHPStan tracks offsets separately from the property after checks such as isset().
+        $property = $expr;
+
+        while ($property instanceof ArrayDimFetch) {
+            $property = $property->var;
+        }
+
         if (
-            ! $expr instanceof PropertyFetch
-            || ! $expr->name instanceof Identifier
-            || $classReflection === null
-            || ! $classReflection->is(FormRequest::class)
-            || $classReflection->hasNativeProperty($expr->name->name)
-            || ReflectionHelper::hasPropertyTag($classReflection, $expr->name->name)
-            || ! $this->helper->isBeforeValidation($scope->getType($expr->var), $scope)
+            ! $property instanceof PropertyFetch
+            || ! $property->name instanceof Identifier
+            || $classReflection->hasNativeProperty($property->name->name)
+            || ReflectionHelper::hasPropertyTag($classReflection, $property->name->name)
+            || ! $this->helper->isBeforeValidation($scope->getType($property->var), $scope)
         ) {
             return null;
         }
 
         if (! $scope->hasExpressionType($expr)->yes()) {
-            return new MixedType();
+            return $expr instanceof PropertyFetch ? new MixedType() : null;
         }
 
         // Keep narrowing from runtime checks without the validated property type.
