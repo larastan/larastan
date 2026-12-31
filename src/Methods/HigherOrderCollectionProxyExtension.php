@@ -13,6 +13,7 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\FunctionVariant;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\MethodsClassReflectionExtension;
+use PHPStan\ShouldNotHappenException;
 use PHPStan\TrinaryLogic;
 use PHPStan\Type;
 
@@ -36,11 +37,12 @@ final readonly class HigherOrderCollectionProxyExtension implements MethodsClass
     ): MethodReflection {
         $activeTemplateTypeMap = $classReflection->getActiveTemplateTypeMap();
 
-        /** @var Type\Constant\ConstantStringType $methodType */
         $methodType = $activeTemplateTypeMap->getType('T');
+        $valueType  = $activeTemplateTypeMap->getType('TValue');
 
-        /** @var Type\ObjectType $valueType */
-        $valueType = $activeTemplateTypeMap->getType('TValue');
+        if ($methodType === null || $valueType === null) {
+            throw new ShouldNotHappenException();
+        }
 
         /** @var Type\Type $collectionType */
         $collectionType = $activeTemplateTypeMap->getType('TCollection');
@@ -53,7 +55,7 @@ final readonly class HigherOrderCollectionProxyExtension implements MethodsClass
 
         $modelMethodReturnType = $modelMethodReflection->getVariants()[0]->getReturnType();
 
-        $returnType = $this->higherOrderCollectionProxyHelper->determineReturnType($methodType->getValue(), $valueType, $modelMethodReturnType, $collectionClassName);
+        $returnType = $this->higherOrderCollectionProxyHelper->determineReturnType($methodType->getConstantStrings()[0]->getValue(), $valueType, $modelMethodReturnType, $collectionClassName);
 
         return new class ($classReflection, $methodName, $modelMethodReflection, $returnType) implements MethodReflection
         {

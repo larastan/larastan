@@ -11,6 +11,7 @@ use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\PropertiesClassReflectionExtension;
 use PHPStan\Reflection\PropertyReflection;
+use PHPStan\ShouldNotHappenException;
 use PHPStan\TrinaryLogic;
 use PHPStan\Type;
 
@@ -32,11 +33,12 @@ final readonly class HigherOrderCollectionProxyPropertyExtension implements Prop
     ): PropertyReflection {
         $activeTemplateTypeMap = $classReflection->getActiveTemplateTypeMap();
 
-        /** @var Type\Constant\ConstantStringType $methodType */
         $methodType = $activeTemplateTypeMap->getType('T');
+        $modelType  = $activeTemplateTypeMap->getType('TValue');
 
-        /** @var Type\ObjectType $modelType */
-        $modelType = $activeTemplateTypeMap->getType('TValue');
+        if ($methodType === null || $modelType === null) {
+            throw new ShouldNotHappenException();
+        }
 
         /** @var Type\Type $collectionType */
         $collectionType = $activeTemplateTypeMap->getType('TCollection');
@@ -49,7 +51,7 @@ final readonly class HigherOrderCollectionProxyPropertyExtension implements Prop
             $collectionClassName = Collection::class;
         }
 
-        $returnType = $this->higherOrderCollectionProxyHelper->determineReturnType($methodType->getValue(), $modelType, $propertyType, $collectionClassName);
+        $returnType = $this->higherOrderCollectionProxyHelper->determineReturnType($methodType->getConstantStrings()[0]->getValue(), $modelType, $propertyType, $collectionClassName);
 
         return new class ($classReflection, $returnType) implements PropertyReflection
         {
