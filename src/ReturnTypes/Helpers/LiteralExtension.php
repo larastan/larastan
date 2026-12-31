@@ -79,10 +79,8 @@ class LiteralExtension implements DynamicFunctionReturnTypeExtension
         foreach ($args as $index => $argExpression) {
             $nameOfParam = $argExpression->getAttributes()['originalArg']->name->name ?? null;
 
-            if ($nameOfParam === null) {
-                // Handle unnamed arguments
-                $nameOfParam = $index;
-            }
+            // Handle unnamed arguments
+            $nameOfParam ??= $index;
 
             $properties[(string) $nameOfParam] = $scope->getType($argExpression->value);
         }

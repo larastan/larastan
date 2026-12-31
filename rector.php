@@ -8,6 +8,7 @@ use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ConstFetch\RemovePhpVersionIdCheckRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
@@ -38,6 +39,7 @@ return RectorConfig::configure()
         ClosureReturnTypeRector::class,
         FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
+        IfToNullCoalescingAssignRector::class,
         NarrowUnusedSetUpDefinedPropertyRector::class,
         PrivatizeFinalClassMethodRector::class,
         PrivatizeFinalClassPropertyRector::class,
