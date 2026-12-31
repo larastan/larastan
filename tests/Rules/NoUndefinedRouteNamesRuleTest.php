@@ -17,6 +17,7 @@ use PHPStan\Collectors\Collector;
 use PHPStan\Node\CollectedDataNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 use function array_map;
 use function range;
@@ -97,6 +98,6 @@ final class NoUndefinedRouteNamesRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/phpstan-rules.neon'];
+        return [TestConfig::EXTENSION];
     }
 }
