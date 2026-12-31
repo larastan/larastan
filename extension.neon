@@ -30,6 +30,7 @@ parameters:
     checkModelProperties: false
     checkUnusedViews: false
     checkMissingTranslations: false
+    checkUndefinedRouteNames: false
     checkModelAppends: true
     checkModelMethodVisibility: false
     generalizeEnvReturnType: false
@@ -67,6 +68,7 @@ parametersSchema:
     checkModelProperties: bool()
     checkUnusedViews: bool()
     checkMissingTranslations: bool()
+    checkUndefinedRouteNames: bool()
     checkModelAppends: bool()
     checkModelMethodVisibility: bool()
     generalizeEnvReturnType: bool()
