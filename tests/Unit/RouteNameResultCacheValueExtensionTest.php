@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RouteNameResultCacheValueExtension::class)]
 final class RouteNameResultCacheValueExtensionTest extends TestCase
 {
-    private Container $application;
-
     private Router $router;
 
     private RouteNameResultCacheValueExtension $extension;
@@ -26,11 +24,11 @@ final class RouteNameResultCacheValueExtensionTest extends TestCase
     {
         parent::setUp();
 
-        $this->application = new Container();
-        $this->application->instance('router', $this->router = new Router(new Dispatcher(), $this->application));
+        $application = new Container();
+        $application->instance('router', $this->router = new Router(new Dispatcher(), $application));
 
         $this->extension = new RouteNameResultCacheValueExtension();
-        $this->extension->setContainer($this->application);
+        $this->extension->setContainer($application);
     }
 
     #[Test]
