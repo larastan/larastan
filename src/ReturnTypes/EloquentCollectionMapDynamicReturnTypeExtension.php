@@ -30,9 +30,11 @@ class EloquentCollectionMapDynamicReturnTypeExtension implements DynamicMethodRe
 
     public function isMethodSupported(MethodReflection $methodReflection): bool
     {
+        $declaringClassName = $methodReflection->getDeclaringClass()->getName();
+
         // A collection that overrides the method has its own contract.
-        return in_array($methodReflection->getName(), ['map', 'mapWithKeys'], true)
-            && $methodReflection->getDeclaringClass()->getName() === EloquentCollection::class;
+        return (in_array($methodReflection->getName(), ['map', 'mapWithKeys'], true) && $declaringClassName === EloquentCollection::class)
+            || ($methodReflection->getName() === 'flatMap' && $declaringClassName === Collection::class);
     }
 
     public function getTypeFromMethodCall(
@@ -68,6 +70,11 @@ class EloquentCollectionMapDynamicReturnTypeExtension implements DynamicMethodRe
             $baseMethodReflection->getVariants(),
             $baseMethodReflection->getNamedArgumentsVariants(),
         )->getReturnType();
+
+        // Eloquent collections are collapsed as base collections, even when every item is a model.
+        if ($methodReflection->getName() === 'flatMap') {
+            return $mappedType;
+        }
 
         $mappedValueType = $mappedType->getTemplateType(Collection::class, 'TValue');
 

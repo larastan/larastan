@@ -39,7 +39,7 @@ function test(
     assertType('Illuminate\Support\Collection<(int|string), mixed>', $collection->pluck('id'));
 
     assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', User::all()->mapInto(User::class));
-    assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', $collection->flatMap(function (User $user, int $id): array {
+    assertType('Illuminate\Support\Collection<int, App\User>', $collection->flatMap(function (User $user, int $id): array {
         return [$user];
     }));
 
