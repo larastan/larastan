@@ -9,9 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestConfig;
 
 use function Orchestra\Testbench\laravel_version_compare;
-use function version_compare;
-
-use const PHP_VERSION;
 
 final class MethodsClassReflectionExtensionTest extends TypeInferenceTestCase
 {
@@ -36,10 +33,6 @@ final class MethodsClassReflectionExtensionTest extends TypeInferenceTestCase
 
         if (laravel_version_compare('12.29.0', '>=')) {
             yield from self::gatherAssertTypes(__DIR__ . '/data/macros-route-registrar.php');
-        }
-
-        if (! version_compare(PHP_VERSION, '8.1.0', '>=')) {
-            return;
         }
 
         yield from self::gatherAssertTypes(__DIR__ . '/data/macros-php-81.php');
