@@ -10,12 +10,15 @@ use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\MethodReflection;
+use PHPStan\TrinaryLogic;
 use PHPStan\Type\BenevolentUnionType;
 use PHPStan\Type\Constant\ConstantBooleanType;
+use PHPStan\Type\Constant\ConstantIntegerType;
 use PHPStan\Type\DynamicMethodReturnTypeExtension;
 use PHPStan\Type\ErrorType;
 use PHPStan\Type\Generic\GenericObjectType;
 use PHPStan\Type\IntegerType;
+use PHPStan\Type\NullType;
 use PHPStan\Type\StringType;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
@@ -71,16 +74,17 @@ final class CollectionMultiGroupByReturnTypeExtension implements DynamicMethodRe
             return null;
         }
 
-        // Laravel treats callable arrays like [ClassName::class, 'method'] as
-        // a single callback, not two grouping levels. A class-string followed
-        // by a method name may be callable even when PHPStan cannot prove it.
-        // Only infer two levels when that first selector is definitely NOT
-        // a class-string (or when the whole array is definitely not callable).
-        if (
-            $depth === 2
-            && ($groupByType->isCallable()->yes() || ! $groups[0]->isClassString()->no())
-        ) {
-            return null;
+        // Laravel recursively calls groupBy() on the remaining selectors, so the
+        // final pair can be a single callback even in a longer list.
+        if ($depth >= 2 && ! $groups[$depth - 1]->isString()->no()) {
+            $pair = $depth === 2
+                ? $groupByType
+                : $groupByType->sliceArray(new ConstantIntegerType(-2), new NullType(), TrinaryLogic::createNo());
+
+            // A class-string and method name may be callable only at runtime.
+            if ($pair->isCallable()->yes() || ! $groups[$depth - 2]->isClassString()->no()) {
+                return null;
+            }
         }
 
         foreach ($groups as $group) {

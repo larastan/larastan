@@ -105,6 +105,10 @@ function arrayCallableIsOneSelector(SupportCollection $rows): void
         'Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<(int|string), mixed>>',
         $rows->groupBy([GroupingCallback::class, 'byDepartment']),
     );
+    assertType(
+        'Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<(int|string), mixed>>',
+        $rows->groupBy(['region', GroupingCallback::class, 'byDepartment']),
+    );
 }
 
 // A class-string/method pair can be a runtime callback, even if static
@@ -118,6 +122,10 @@ function potentiallyCallablePair(SupportCollection $rows, string $candidate): vo
     assertType(
         'Illuminate\\Support\\Collection<(int|string), Illuminate\\Support\\Collection<(int|string), mixed>>',
         $rows->groupBy([$candidate, 'byDepartment']),
+    );
+    assertType(
+        'Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<(int|string), mixed>>',
+        $rows->groupBy(['region', 'city', $candidate, 'byDepartment']),
     );
 }
 
