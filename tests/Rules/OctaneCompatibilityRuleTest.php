@@ -8,6 +8,7 @@ use Larastan\Larastan\Rules\OctaneCompatibilityRule;
 use Larastan\Larastan\Support\CallArgumentsHelper;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<OctaneCompatibilityRule> */
 final class OctaneCompatibilityRuleTest extends RuleTestCase
@@ -57,6 +58,6 @@ final class OctaneCompatibilityRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

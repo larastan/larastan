@@ -21,6 +21,7 @@ use PHPStan\Type\Generic\TemplateTypeVariance;
 use PHPStan\Type\LateResolvableType;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 final class BuilderOfTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
@@ -190,8 +191,6 @@ final class BuilderOfTypeNodeResolverExtensionTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/../../extension.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

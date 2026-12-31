@@ -8,8 +8,8 @@ use Larastan\Larastan\Rules\NoImplicitQueryBuilderCallRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
-use function dirname;
 use function Orchestra\Testbench\laravel_version_compare;
 use function str_replace;
 
@@ -97,6 +97,6 @@ final class NoImplicitQueryBuilderCallRuleTest extends RuleTestCase
     /** @return list<string> */
     public static function getAdditionalConfigFiles(): array
     {
-        return [dirname(__DIR__) . '/Type/data/config-check-model-properties.neon'];
+        return [TestConfig::CHECK_MODEL_PROPERTIES];
     }
 }

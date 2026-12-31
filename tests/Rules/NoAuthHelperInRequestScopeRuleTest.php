@@ -7,6 +7,7 @@ namespace Tests\Rules;
 use Larastan\Larastan\Rules\NoAuthHelperInRequestScopeRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<NoAuthHelperInRequestScopeRule> */
 final class NoAuthHelperInRequestScopeRuleTest extends RuleTestCase
@@ -34,8 +35,6 @@ final class NoAuthHelperInRequestScopeRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/phpstan-rules.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

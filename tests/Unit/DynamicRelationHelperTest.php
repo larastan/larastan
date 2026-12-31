@@ -19,8 +19,7 @@ use PHPStan\Rules\DirectRegistry as DirectRuleRegistry;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPStan\Type\ClosureTypeFactory;
 use PHPUnit\Framework\Attributes\Test;
-
-use function dirname;
+use Tests\TestConfig;
 
 final class DynamicRelationHelperTest extends PHPStanTestCase
 {
@@ -86,9 +85,6 @@ final class DynamicRelationHelperTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            dirname(__DIR__) . '/phpstan-tests.neon',
-            dirname(__DIR__) . '/Type/data/config-dynamic-relations.neon',
-        ];
+        return [TestConfig::DEFAULT, TestConfig::DYNAMIC_RELATIONS];
     }
 }

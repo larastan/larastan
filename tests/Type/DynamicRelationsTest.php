@@ -7,8 +7,7 @@ namespace Tests\Type;
 use Generator;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-
-use function dirname;
+use Tests\TestConfig;
 
 final class DynamicRelationsTest extends TypeInferenceTestCase
 {
@@ -31,9 +30,6 @@ final class DynamicRelationsTest extends TypeInferenceTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            dirname(__DIR__) . '/phpstan-tests.neon',
-            dirname(__DIR__) . '/Type/data/config-dynamic-relations.neon',
-        ];
+        return [TestConfig::DEFAULT, TestConfig::DYNAMIC_RELATIONS];
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Rules;
 use Larastan\Larastan\Rules\ConfigCollectionRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 use function Orchestra\Testbench\laravel_version_compare;
 
@@ -41,8 +42,6 @@ final class ConfigCollectionRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/../Type/data/config-with-config-paths.neon',
-        ];
+        return [TestConfig::CHECK_CONFIG_TYPES];
     }
 }

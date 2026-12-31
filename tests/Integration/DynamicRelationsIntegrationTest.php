@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use Tests\TestConfig;
+
 use function array_merge;
 
 final class DynamicRelationsIntegrationTest extends IntegrationTest
@@ -26,6 +28,6 @@ final class DynamicRelationsIntegrationTest extends IntegrationTest
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return array_merge(parent::getAdditionalConfigFiles(), [__DIR__ . '/../Type/data/config-dynamic-relations.neon']);
+        return array_merge(parent::getAdditionalConfigFiles(), [TestConfig::DYNAMIC_RELATIONS]);
     }
 }

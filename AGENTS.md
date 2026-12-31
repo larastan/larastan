@@ -246,6 +246,8 @@ Check sibling extensions for the full set of files a change requires.
 
 ## Test fixtures and expectations
 
+- In `getAdditionalConfigFiles()`, use `Tests\TestConfig` constants for shared
+  configuration paths so PHPStan reuses the same test containers.
 - Register every new or renamed type fixture in a `dataFileAsserts()` provider
   via `gatherAssertTypes()`. General fixtures go in `GeneralTypeTest`;
   feature-specific fixtures go in the existing test class for that extension.

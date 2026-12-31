@@ -7,6 +7,7 @@ namespace Tests\Rules\Queue;
 use Larastan\Larastan\Rules\Queue\JobWithModelPropertyDeclaresSerializesModelsRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<JobWithModelPropertyDeclaresSerializesModelsRule> */
 final class JobWithModelPropertyDeclaresSerializesModelsRuleTest extends RuleTestCase
@@ -41,6 +42,6 @@ final class JobWithModelPropertyDeclaresSerializesModelsRuleTest extends RuleTes
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

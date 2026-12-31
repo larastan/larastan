@@ -9,6 +9,7 @@ use PHPStan\Rules\Arrays\NonexistentOffsetInArrayDimFetchRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\CompositeRule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<CompositeRule> */
 final class ArrKeyExistenceRuleTest extends RuleTestCase
@@ -44,6 +45,6 @@ final class ArrKeyExistenceRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/phpstan-rules.neon'];
+        return [TestConfig::EXTENSION];
     }
 }

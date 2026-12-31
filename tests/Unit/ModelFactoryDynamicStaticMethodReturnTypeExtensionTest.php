@@ -31,6 +31,7 @@ use PHPStan\Type\Type;
 use PHPStan\Type\UnionType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestConfig;
 
 final class ModelFactoryDynamicStaticMethodReturnTypeExtensionTest extends PHPStanTestCase
 {
@@ -92,7 +93,7 @@ final class ModelFactoryDynamicStaticMethodReturnTypeExtensionTest extends PHPSt
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 
     public static function argumentProvider(): Generator

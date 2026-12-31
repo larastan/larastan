@@ -13,6 +13,7 @@ use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestConfig;
 use Tests\Unit\data\ModelNeedingApplication;
 
 use function array_map;
@@ -311,6 +312,6 @@ final class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

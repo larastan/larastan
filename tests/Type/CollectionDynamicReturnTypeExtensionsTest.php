@@ -6,6 +6,7 @@ namespace Tests\Type;
 
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 use function Orchestra\Testbench\laravel_version_compare;
 
@@ -50,6 +51,6 @@ final class CollectionDynamicReturnTypeExtensionsTest extends TypeInferenceTestC
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/data/config-with-migrations.neon'];
+        return [TestConfig::WITH_MIGRATIONS];
     }
 }

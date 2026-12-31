@@ -21,6 +21,7 @@ use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\UnionType;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 use function array_map;
 use function array_reverse;
@@ -253,8 +254,6 @@ final class GenericModelPropertyTypeTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/../../extension.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

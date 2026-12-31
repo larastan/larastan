@@ -10,6 +10,7 @@ use PHPStan\Analyser\ValueDependencyCollector;
 use PHPStan\File\FileHelper;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 use function array_map;
 use function Orchestra\Testbench\laravel_version_compare;
@@ -78,6 +79,6 @@ final class ConfigDynamicReturnTypeExtensionTest extends TypeInferenceTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/data/config-with-config-paths.neon'];
+        return [TestConfig::CHECK_CONFIG_TYPES];
     }
 }

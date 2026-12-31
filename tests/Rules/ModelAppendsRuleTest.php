@@ -7,6 +7,7 @@ namespace Tests\Rules;
 use Larastan\Larastan\Rules\ModelAppendsRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<ModelAppendsRule> */
 final class ModelAppendsRuleTest extends RuleTestCase
@@ -28,6 +29,6 @@ final class ModelAppendsRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

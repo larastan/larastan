@@ -18,6 +18,7 @@ use PHPStan\Type\ObjectType;
 use PHPStan\Type\StringType;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 final class CollectionOfTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
@@ -173,8 +174,6 @@ final class CollectionOfTypeNodeResolverExtensionTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/../../extension.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

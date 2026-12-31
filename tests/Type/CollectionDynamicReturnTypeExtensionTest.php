@@ -6,6 +6,7 @@ namespace Tests\Type;
 
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 final class CollectionDynamicReturnTypeExtensionTest extends TypeInferenceTestCase
 {
@@ -31,6 +32,6 @@ final class CollectionDynamicReturnTypeExtensionTest extends TypeInferenceTestCa
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../extension.neon'];
+        return [TestConfig::EXTENSION];
     }
 }

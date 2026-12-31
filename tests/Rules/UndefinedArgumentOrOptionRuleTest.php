@@ -8,6 +8,7 @@ use Larastan\Larastan\Internal\ConsoleApplicationResolver;
 use Larastan\Larastan\Rules\ConsoleCommand\UndefinedArgumentOrOptionRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<UndefinedArgumentOrOptionRule> */
 final class UndefinedArgumentOrOptionRuleTest extends RuleTestCase
@@ -42,8 +43,6 @@ final class UndefinedArgumentOrOptionRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/phpstan-rules.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

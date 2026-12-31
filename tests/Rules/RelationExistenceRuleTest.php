@@ -10,6 +10,7 @@ use Larastan\Larastan\Rules\RelationExistenceRule;
 use Larastan\Larastan\Support\CallArgumentsHelper;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<RelationExistenceRule> */
 final class RelationExistenceRuleTest extends RuleTestCase
@@ -326,8 +327,6 @@ final class RelationExistenceRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/phpstan-rules.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

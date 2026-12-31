@@ -15,6 +15,7 @@ use PHPStan\Testing\PHPStanTestCase;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestConfig;
 
 final class DynamicWithMethodsExtensionTest extends PHPStanTestCase
 {
@@ -93,6 +94,6 @@ final class DynamicWithMethodsExtensionTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../Rules/phpstan-rules.neon'];
+        return [TestConfig::EXTENSION];
     }
 }

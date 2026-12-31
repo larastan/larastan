@@ -9,10 +9,10 @@ use PHPStan\Analyser\Error;
 use PHPStan\File\FileHelper;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 use Throwable;
 
 use function count;
-use function dirname;
 use function implode;
 use function Orchestra\Testbench\laravel_version_compare;
 use function sprintf;
@@ -711,8 +711,6 @@ class IntegrationTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            dirname(__DIR__) . '/Type/data/config-check-model-properties.neon',
-        ];
+        return [TestConfig::CHECK_MODEL_PROPERTIES];
     }
 }

@@ -15,6 +15,7 @@ use PHPStan\Analyser\OutOfClassScope;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestConfig;
 
 final class ForwardedMethodsStaticnessTest extends PHPStanTestCase
 {
@@ -50,6 +51,6 @@ final class ForwardedMethodsStaticnessTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../extension.neon'];
+        return [TestConfig::EXTENSION];
     }
 }

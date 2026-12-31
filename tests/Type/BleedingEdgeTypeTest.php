@@ -7,6 +7,7 @@ namespace Tests\Type;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
+use Tests\TestConfig;
 
 use function dirname;
 
@@ -37,7 +38,7 @@ final class BleedingEdgeTypeTest extends TypeInferenceTestCase
         $pharRoot = dirname((string) (new ReflectionClass(TypeInferenceTestCase::class))->getFileName(), 3);
 
         return [
-            __DIR__ . '/../phpstan-tests.neon',
+            TestConfig::DEFAULT,
             $pharRoot . '/conf/bleedingEdge.neon',
         ];
     }

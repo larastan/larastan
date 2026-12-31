@@ -35,6 +35,7 @@ use PHPStan\Type\TypeCombinator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use SplFileInfo;
+use Tests\TestConfig;
 
 use function array_filter;
 use function array_values;
@@ -270,6 +271,6 @@ final class ModelPropertyHelperTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

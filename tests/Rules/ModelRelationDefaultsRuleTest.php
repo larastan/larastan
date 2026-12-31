@@ -10,6 +10,7 @@ use Larastan\Larastan\Rules\RelationExistenceHelper;
 use PHPStan\Reflection\InitializerExprTypeResolver;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<ModelRelationDefaultsRule> */
 final class ModelRelationDefaultsRuleTest extends RuleTestCase
@@ -37,6 +38,6 @@ final class ModelRelationDefaultsRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/phpstan-rules.neon'];
+        return [TestConfig::EXTENSION];
     }
 }

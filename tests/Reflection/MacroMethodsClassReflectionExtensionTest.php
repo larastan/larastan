@@ -19,6 +19,7 @@ use PHPStan\Testing\PHPStanTestCase;
 use PHPStan\Type\ObjectType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestConfig;
 
 final class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
 {
@@ -108,6 +109,6 @@ final class MacroMethodsClassReflectionExtensionTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../extension.neon'];
+        return [TestConfig::EXTENSION];
     }
 }

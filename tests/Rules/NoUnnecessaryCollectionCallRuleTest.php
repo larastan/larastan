@@ -9,6 +9,7 @@ use Larastan\Larastan\Rules\NoUnnecessaryCollectionCallRule;
 use Larastan\Larastan\Support\CallArgumentsHelper;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<NoUnnecessaryCollectionCallRule> */
 final class NoUnnecessaryCollectionCallRuleTest extends RuleTestCase
@@ -59,6 +60,6 @@ final class NoUnnecessaryCollectionCallRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

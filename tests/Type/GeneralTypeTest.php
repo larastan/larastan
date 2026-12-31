@@ -6,6 +6,7 @@ namespace Type;
 
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 use Tests\Type\GathersRelationAsserts;
 
 use function Orchestra\Testbench\laravel_version_compare;
@@ -200,6 +201,6 @@ final class GeneralTypeTest extends TypeInferenceTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/data/config-with-migrations.neon'];
+        return [TestConfig::WITH_MIGRATIONS];
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Rules\Queue;
 use Larastan\Larastan\Rules\Queue\UniqueJobDeclaresUniqueIdRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<UniqueJobDeclaresUniqueIdRule> */
 final class UniqueJobDeclaresUniqueIdRuleTest extends RuleTestCase
@@ -33,6 +34,6 @@ final class UniqueJobDeclaresUniqueIdRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

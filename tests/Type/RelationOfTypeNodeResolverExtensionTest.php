@@ -23,6 +23,7 @@ use PHPStan\Type\StringType;
 use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\VerbosityLevel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 use function array_fill;
 
@@ -107,6 +108,6 @@ final class RelationOfTypeNodeResolverExtensionTest extends PHPStanTestCase
     /** @return list<string> */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../extension.neon'];
+        return [TestConfig::EXTENSION];
     }
 }

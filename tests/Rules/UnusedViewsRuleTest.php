@@ -23,6 +23,7 @@ use PHPStan\Collectors\Collector;
 use PHPStan\Node\CollectedDataNode;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<UnusedViewsRule> */
 final class UnusedViewsRuleTest extends RuleTestCase
@@ -107,8 +108,6 @@ final class UnusedViewsRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/../../extension.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

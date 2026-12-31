@@ -7,6 +7,7 @@ namespace Tests\Rules\Queue;
 use Larastan\Larastan\Rules\Queue\BatchableJobChecksCancellationRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<BatchableJobChecksCancellationRule> */
 final class BatchableJobChecksCancellationRuleTest extends RuleTestCase
@@ -41,6 +42,6 @@ final class BatchableJobChecksCancellationRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

@@ -15,8 +15,7 @@ use PHPStan\Rules\DirectRegistry as DirectRuleRegistry;
 use PHPStan\Rules\Methods\CallMethodsRule;
 use PHPStan\Testing\PHPStanTestCase;
 use PHPUnit\Framework\Attributes\Test;
-
-use function dirname;
+use Tests\TestConfig;
 
 final class ModelPropertyTypeNodeResolverExtensionTest extends PHPStanTestCase
 {
@@ -52,6 +51,6 @@ final class ModelPropertyTypeNodeResolverExtensionTest extends PHPStanTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [dirname(__DIR__) . '/Type/data/config-check-model-properties.neon'];
+        return [TestConfig::CHECK_MODEL_PROPERTIES];
     }
 }

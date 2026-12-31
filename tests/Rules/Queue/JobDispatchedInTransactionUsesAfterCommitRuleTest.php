@@ -8,6 +8,7 @@ use Larastan\Larastan\Rules\Queue\JobDispatchedInTransactionUsesAfterCommitRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 use function Orchestra\Testbench\laravel_version_compare;
 use function str_replace;
@@ -64,6 +65,6 @@ final class JobDispatchedInTransactionUsesAfterCommitRuleTest extends RuleTestCa
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }

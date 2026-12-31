@@ -12,6 +12,7 @@ use PHPStan\Analyser\DependencyTracker;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
+use Tests\TestConfig;
 
 /** @extends RuleTestCase<EnvironmentFileDependencyRule> */
 final class EnvironmentFileDependencyRuleTest extends RuleTestCase
@@ -60,8 +61,6 @@ final class EnvironmentFileDependencyRuleTest extends RuleTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [
-            __DIR__ . '/../../extension.neon',
-        ];
+        return [TestConfig::EXTENSION];
     }
 }

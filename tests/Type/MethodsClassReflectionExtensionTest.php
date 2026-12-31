@@ -6,6 +6,7 @@ namespace Tests\Type;
 
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestConfig;
 
 use function Orchestra\Testbench\laravel_version_compare;
 use function version_compare;
@@ -50,6 +51,6 @@ final class MethodsClassReflectionExtensionTest extends TypeInferenceTestCase
     /** @return string[] */
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/../phpstan-tests.neon'];
+        return [TestConfig::DEFAULT];
     }
 }
