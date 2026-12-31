@@ -72,8 +72,6 @@ final readonly class UndefinedArgumentOrOptionRule implements Rule
         $errors = [];
 
         foreach ($this->consoleApplicationResolver->findCommands($classReflection) as $name => $command) {
-            $command->mergeApplicationDefinition();
-
             if ($methodName === 'argument') {
                 if (! $command->getDefinition()->hasArgument($argName)) {
                     $errors[] = RuleErrorBuilder::message(sprintf('Command "%s" does not have argument "%s".', $name, $argName))

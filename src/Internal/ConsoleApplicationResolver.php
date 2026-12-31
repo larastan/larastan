@@ -48,9 +48,12 @@ final class ConsoleApplicationResolver
         $commands = [];
 
         foreach ($this->getCommands() as $name => $command) {
-            if (! is_a($command, $className)) {
+            if (! $command instanceof Command || ! is_a($command, $className)) {
                 continue;
             }
+
+            // adds the arguments and options of the application, e.g. --env
+            $command->mergeApplicationDefinition(); // @phpstan-ignore method.internal
 
             $commands[$name] = $command;
         }

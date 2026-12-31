@@ -71,7 +71,6 @@ class ArgumentDynamicReturnTypeExtension implements DynamicMethodReturnTypeExten
 
             foreach ($this->consoleApplicationResolver->findCommands($classReflection) as $command) {
                 try {
-                    $command->mergeApplicationDefinition();
                     $argument = $command->getDefinition()->getArgument($argName);
 
                     $argTypes[] = $this->consoleApplicationHelper->getArgumentType($scope, $argument);

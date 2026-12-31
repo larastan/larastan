@@ -7,36 +7,6 @@ parameters:
 			path: src/Methods/ModelForwardsCallsExtension.php
 
 		-
-			rawMessage: 'Call to internal method Symfony\Component\Console\Command\Command::mergeApplicationDefinition() from outside its root namespace Symfony.'
-			identifier: method.internal
-			count: 1
-			path: src/ReturnTypes/ConsoleCommand/ArgumentDynamicReturnTypeExtension.php
-
-		-
-			rawMessage: 'Call to internal method Symfony\Component\Console\Command\Command::mergeApplicationDefinition() from outside its root namespace Symfony.'
-			identifier: method.internal
-			count: 1
-			path: src/ReturnTypes/ConsoleCommand/HasArgumentDynamicReturnTypeExtension.php
-
-		-
-			rawMessage: 'Call to internal method Symfony\Component\Console\Command\Command::mergeApplicationDefinition() from outside its root namespace Symfony.'
-			identifier: method.internal
-			count: 1
-			path: src/ReturnTypes/ConsoleCommand/HasOptionDynamicReturnTypeExtension.php
-
-		-
-			rawMessage: 'Call to internal method Symfony\Component\Console\Command\Command::mergeApplicationDefinition() from outside its root namespace Symfony.'
-			identifier: method.internal
-			count: 1
-			path: src/ReturnTypes/ConsoleCommand/OptionDynamicReturnTypeExtension.php
-
-		-
-			rawMessage: 'Call to internal method Symfony\Component\Console\Command\Command::mergeApplicationDefinition() from outside its root namespace Symfony.'
-			identifier: method.internal
-			count: 1
-			path: src/Rules/ConsoleCommand/UndefinedArgumentOrOptionRule.php
-
-		-
 			rawMessage: Doing instanceof PHPStan\Type\Generic\GenericObjectType is error-prone and deprecated.
 			identifier: phpstanApi.instanceofType
 			count: 2
