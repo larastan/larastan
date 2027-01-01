@@ -7,13 +7,13 @@ namespace Larastan\Larastan\Concerns;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 
 use function array_keys;
-use function array_reduce;
 use function in_array;
 use function is_array;
+use function is_string;
 
 trait LoadsAuthModel
 {
-    /** @phpstan-return list<class-string> */
+    /** @return list<string> */
     private function getAuthModels(ConfigRepository $config, string|null $guard = null): array
     {
         $guards    = $config->get('auth.guards');
@@ -23,26 +23,26 @@ trait LoadsAuthModel
             return [];
         }
 
-        return array_reduce(
-            $guard === null ? array_keys($guards) : [$guard],
-            static function (array $carry, $guardName) use ($guards, $providers): array {
-                $provider = $guards[$guardName]['provider'] ?? null;
+        $authModels = [];
 
-                if (! $provider) {
-                    return $carry;
-                }
+        foreach ($guard === null ? array_keys($guards) : [$guard] as $guardName) {
+            $guardConfig = $guards[$guardName] ?? null;
+            $provider    = is_array($guardConfig) ? $guardConfig['provider'] ?? null : null;
 
-                $authModel = $providers[$provider]['model'] ?? null;
+            if (! is_string($provider)) {
+                continue;
+            }
 
-                if (! $authModel || in_array($authModel, $carry, strict: true)) {
-                    return $carry;
-                }
+            $providerConfig = $providers[$provider] ?? null;
+            $authModel      = is_array($providerConfig) ? $providerConfig['model'] ?? null : null;
 
-                $carry[] = $authModel;
+            if (! is_string($authModel) || $authModel === '' || in_array($authModel, $authModels, strict: true)) {
+                continue;
+            }
 
-                return $carry;
-            },
-            initial: [],
-        );
+            $authModels[] = $authModel;
+        }
+
+        return $authModels;
     }
 }
