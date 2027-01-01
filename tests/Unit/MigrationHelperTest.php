@@ -95,9 +95,9 @@ final class MigrationHelperTest extends PHPStanTestCase
         self::assertSame('string', $tables['users']->columns['email']->readableType);
         self::assertSame('string', $tables['users']->columns['birthday']->readableType);
         self::assertSame('string', $tables['users']->columns['city']->readableType);
-        self::assertSame(true, $tables['users']->columns['city']->nullable);
+        self::assertTrue($tables['users']->columns['city']->nullable);
         self::assertSame('int', $tables['users']->columns['zip']->readableType);
-        self::assertSame(false, $tables['users']->columns['zip']->nullable);
+        self::assertFalse($tables['users']->columns['zip']->nullable);
         self::assertSame('string', $tables['users']->columns['created_at']->readableType);
         self::assertSame('string', $tables['users']->columns['updated_at']->readableType);
         self::assertSame('int', $tables['users']->columns['active']->readableType);
@@ -250,9 +250,9 @@ final class MigrationHelperTest extends PHPStanTestCase
 
         $tables = $migrationHelper->initializeTables();
 
-        self::assertSame(false, $tables['users']->columns['name']->nullable);
-        self::assertSame(true, $tables['users']->columns['email']->nullable);
-        self::assertSame(true, $tables['users']->columns['address1']->nullable);
+        self::assertFalse($tables['users']->columns['name']->nullable);
+        self::assertTrue($tables['users']->columns['email']->nullable);
+        self::assertTrue($tables['users']->columns['address1']->nullable);
     }
 
     /** @param  array<string, SchemaTable> $tables */

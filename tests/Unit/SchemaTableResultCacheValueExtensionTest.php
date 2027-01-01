@@ -47,11 +47,11 @@ final class SchemaTableResultCacheValueExtensionTest extends PHPStanTestCase
 
     protected function tearDown(): void
     {
-        array_map('unlink', glob($this->directory . '/migrations/*') ?: []);
+        array_map(unlink(...), glob($this->directory . '/migrations/*') ?: []);
         rmdir($this->directory . '/migrations');
 
         if (is_dir($this->directory . '/schema')) {
-            array_map('unlink', glob($this->directory . '/schema/*') ?: []);
+            array_map(unlink(...), glob($this->directory . '/schema/*') ?: []);
             rmdir($this->directory . '/schema');
         }
 
