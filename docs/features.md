@@ -71,6 +71,26 @@ function example(array $user): void
 }
 ```
 
+## Pure Str methods
+
+These `Str` methods can be called from `@phpstan-pure` functions: `after()`, `before()`, `contains()`, `endsWith()`, `isMatch()`, `length()`, `lower()`, `match()`, `squish()`, `startsWith()`, `substr()`, `take()`, `trim()`, and `upper()`.
+
+```php
+/** @phpstan-pure */
+function isAdminRoute(string $name): bool
+{
+    return Str::startsWith($name, 'admin.');
+}
+```
+
+A call on a separate line is reported as having no effect, except for `isMatch()`, `match()`, `squish()`, and `trim()`, which set `preg_last_error()`.
+
+These calls are still possibly impure:
+
+- `length()` without an encoding, `substr()` with a `null` encoding, and `contains()` with `$ignoreCase`, which depend on `mb_internal_encoding()`. Use `Str::length($value, 'UTF-8')` instead.
+- Calls with an argument that is or may contain an object: iterating a generator consumes it, and converting an object to a string calls `__toString()`.
+- Calls on a subclass of `Str`, calls that unpack their arguments, and first-class callables such as `Str::lower(...)`.
+
 ## Custom Model Builders
 
 Custom builders offer a better static analysis experience than using model scopes, and they help slim down the model class.

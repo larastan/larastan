@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestConfig;
 use Throwable;
 
+use function class_exists;
 use function count;
 use function implode;
 use function Orchestra\Testbench\laravel_version_compare;
@@ -37,6 +38,11 @@ class IntegrationTest extends PHPStanTestCase
                 ];
             }
         }
+
+        // PHPStan only finds the global alias used in the fixture once it is loaded.
+        class_exists('Str');
+
+        yield 'str-purity' => [__DIR__ . '/data/str-purity.php'];
 
         yield 'collection-multi-group-by' => [
             __DIR__ . '/data/collection-multi-group-by.php',
@@ -670,6 +676,39 @@ class IntegrationTest extends PHPStanTestCase
 
             $this->assertSameErrorMessages($file, $expectedErrors, $errors);
         }
+    }
+
+    public function testStrCallsWithPossibleSideEffects(): void
+    {
+        $messages = [];
+
+        foreach ($this->runAnalyse(__DIR__ . '/data/str-impurity.php') as $error) {
+            $messages[$error->getLine()] = $error->getMessage();
+        }
+
+        self::assertSame(
+            [
+                21 => 'Possibly impure call to method Illuminate\Support\Str::take() in pure method StrImpurityIntegration\CustomStr::callsOverriddenMethodThroughParent().',
+                32 => 'Possibly impure call to method Illuminate\Support\Str::contains() in pure function StrImpurityIntegration\consumesGenerator().',
+                33 => 'Possibly impure call to method Illuminate\Support\Str::endsWith() in pure function StrImpurityIntegration\consumesGenerator().',
+                34 => 'Possibly impure call to method Illuminate\Support\Str::isMatch() in pure function StrImpurityIntegration\consumesGenerator().',
+                35 => 'Possibly impure call to method Illuminate\Support\Str::startsWith() in pure function StrImpurityIntegration\consumesGenerator().',
+                45 => 'Possibly impure call to method Illuminate\Support\Str::startsWith() in pure function StrImpurityIntegration\mayConsumeIterable().',
+                51 => 'Possibly impure call to method Illuminate\Support\Str::lower() in pure function StrImpurityIntegration\convertsObject().',
+                62 => 'Possibly impure call to method Illuminate\Support\Str::startsWith() in pure function StrImpurityIntegration\convertsObjectsInArray().',
+                63 => 'Possibly impure call to method Illuminate\Support\Str::startsWith() in pure function StrImpurityIntegration\convertsObjectsInArray().',
+                69 => 'Possibly impure call to method Illuminate\Support\Str::length() in pure function StrImpurityIntegration\readsInternalEncoding().',
+                70 => 'Possibly impure call to method Illuminate\Support\Str::length() in pure function StrImpurityIntegration\readsInternalEncoding().',
+                71 => 'Possibly impure call to method Illuminate\Support\Str::substr() in pure function StrImpurityIntegration\readsInternalEncoding().',
+                72 => 'Possibly impure call to method Illuminate\Support\Str::contains() in pure function StrImpurityIntegration\readsInternalEncoding().',
+                73 => 'Possibly impure call to method Illuminate\Support\Str::contains() in pure function StrImpurityIntegration\readsInternalEncoding().',
+                74 => 'Possibly impure call to method Illuminate\Support\Str::between() in pure function StrImpurityIntegration\readsInternalEncoding().',
+                80 => 'Possibly impure call to method Illuminate\Support\Str::take() in pure function StrImpurityIntegration\callsOverriddenMethod().',
+                90 => 'Possibly impure call to method Illuminate\Support\Str::startsWith() in pure function StrImpurityIntegration\unpacksArguments().',
+                95 => 'Call to static method Illuminate\Support\Str::lower() on a separate line has no effect.',
+            ],
+            $messages,
+        );
     }
 
     public function testMultiGroupByRejectsEloquentMethods(): void
