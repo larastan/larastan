@@ -34,6 +34,7 @@ parameters:
     checkModelAppends: true
     checkModelMethodVisibility: false
     generalizeEnvReturnType: false
+    generalizeConsoleInputTypes: false
     checkConfigTypes: false
     checkAuthCallsWhenInRequestScope: false
     parseModelCastsMethod: false
@@ -72,6 +73,7 @@ parametersSchema:
     checkModelAppends: bool()
     checkModelMethodVisibility: bool()
     generalizeEnvReturnType: bool()
+    generalizeConsoleInputTypes: bool()
     checkConfigTypes: bool()
     checkAuthCallsWhenInRequestScope: bool()
     parseModelCastsMethod: bool()
