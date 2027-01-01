@@ -22,6 +22,7 @@ final class GeneralTypeTest extends TypeInferenceTestCase
         yield from self::gatherAssertTypes(__DIR__ . '/data/abstract-manager.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/app-make.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/application-make.php');
+        yield from self::gatherAssertTypes(__DIR__ . '/data/arr-except.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/arr-get-pull.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/arr-map.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/arrayable.php');

@@ -26,4 +26,14 @@ class Arr
      * @return array<TMapWithKeysKey, TMapWithKeysValue>
      */
     public static function mapWithKeys(array $array, callable $callback) {}
+
+    /**
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param array<TKey, TValue> $array
+     * @param array<array-key>|string|int|float $keys
+     * @return array<TKey, TValue>
+     */
+    public static function except($array, $keys) {}
 }
