@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larastan\Larastan\ReturnTypes;
 
 use Illuminate\Auth\AuthManager;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Larastan\Larastan\Concerns;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
@@ -31,7 +32,13 @@ final class AuthManagerExtension implements DynamicMethodReturnTypeExtension
 
     public function isMethodSupported(MethodReflection $methodReflection): bool
     {
-        return $methodReflection->getName() === 'user';
+        if ($methodReflection->getName() === 'user') {
+            return true;
+        }
+
+        // The Guard contract has no authenticate(), so a custom guard may declare it with another return type.
+        return $methodReflection->getName() === 'authenticate' &&
+            $methodReflection->getVariants()[0]->getReturnType()->equals(new ObjectType(Authenticatable::class));
     }
 
     public function getTypeFromMethodCall(
@@ -50,11 +57,12 @@ final class AuthManagerExtension implements DynamicMethodReturnTypeExtension
             return null;
         }
 
-        return TypeCombinator::addNull(
-            TypeCombinator::union(...array_map(
-                static fn (string $authModel): Type => new ObjectType($authModel),
-                $authModels,
-            )),
-        );
+        $userType = TypeCombinator::union(...array_map(
+            static fn (string $authModel): Type => new ObjectType($authModel),
+            $authModels,
+        ));
+
+        // authenticate() throws when there is no user.
+        return $methodReflection->getName() === 'authenticate' ? $userType : TypeCombinator::addNull($userType);
     }
 }

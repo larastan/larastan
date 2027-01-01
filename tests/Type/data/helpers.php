@@ -29,11 +29,14 @@ function test(?int $value = 0, int|\Closure $intOrClosure = 0, int|\Closure $int
     assertType('Illuminate\Contracts\Auth\Guard', auth()->guard('web'));
     assertType('Illuminate\Contracts\Auth\StatefulGuard', auth('web'));
     assertType('App\Admin|App\User|null', auth()->user());
+    assertType('App\Admin|App\User', auth()->authenticate());
     assertType('bool', auth()->check());
     assertType('App\User|null', auth()->guard('web')->user());
     assertType('App\User|null', auth('web')->user());
     assertType('App\Admin|null', auth()->guard('admin')->user());
     assertType('App\Admin|null', auth('admin')->user());
+    assertType('App\User', auth()->guard('web')->authenticate());
+    assertType('App\Admin', auth()->guard('admin')->authenticate());
     assertType('int|string|null', auth()->id());
     assertType('int|string|null', auth('web')->id());
     assertType('int|string|null', auth('admin')->id());
