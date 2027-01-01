@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Larastan\Larastan\Reflection\DynamicMethodReflection;
 use Larastan\Larastan\Reflection\EloquentBuilderMethodReflection;
+use Larastan\Larastan\Reflection\StaticMethodReflection;
 use Larastan\Larastan\Support\DynamicRelationHelper;
 use PHPStan\DependencyInjection\AutowiredService;
 use PHPStan\Reflection\ClassMemberReflection;
@@ -200,17 +201,20 @@ final class ModelForwardsCallsExtension implements MethodsClassReflectionExtensi
                 return $traverse($type);
             });
 
-            return new EloquentBuilderMethodReflection(
+            // Model::__callStatic() forwards to a new builder, so builder methods are static here.
+            return new StaticMethodReflection(new EloquentBuilderMethodReflection(
                 $methodName,
                 $builderReflection,
                 $parametersAcceptor->getParameters(),
                 $returnType,
                 $parametersAcceptor->isVariadic(),
-            );
+            ));
         }
 
         if ($this->eloquentBuilderForwardsCallsExtension->hasMethod($builderReflection, $methodName)) {
-            return $this->eloquentBuilderForwardsCallsExtension->getMethod($builderReflection, $methodName);
+            $method = $this->eloquentBuilderForwardsCallsExtension->getMethod($builderReflection, $methodName);
+
+            return $method instanceof EloquentBuilderMethodReflection ? new StaticMethodReflection($method) : $method;
         }
 
         return null;

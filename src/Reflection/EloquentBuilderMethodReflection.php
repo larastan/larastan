@@ -43,7 +43,7 @@ final readonly class EloquentBuilderMethodReflection implements MethodReflection
 
     public function isStatic(): bool
     {
-        return true;
+        return false;
     }
 
     public function isPrivate(): bool
