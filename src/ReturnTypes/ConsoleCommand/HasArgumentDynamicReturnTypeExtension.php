@@ -58,7 +58,6 @@ class HasArgumentDynamicReturnTypeExtension implements DynamicMethodReturnTypeEx
         $returnTypes = [];
 
         foreach ($this->consoleApplicationResolver->findCommands($classReflection) as $command) {
-            $command->mergeApplicationDefinition();
             $returnTypes[] = $command->getDefinition()->hasArgument($constantStrings[0]->getValue());
         }
 

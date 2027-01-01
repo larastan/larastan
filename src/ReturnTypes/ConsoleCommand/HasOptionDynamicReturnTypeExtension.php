@@ -60,7 +60,6 @@ class HasOptionDynamicReturnTypeExtension implements DynamicMethodReturnTypeExte
         $returnTypes = [];
 
         foreach ($this->consoleApplicationResolver->findCommands($classReflection) as $command) {
-            $command->mergeApplicationDefinition();
             $returnTypes[] = $command->getDefinition()->hasOption($argName) || $command->getDefinition()->hasShortcut($argName);
         }
 

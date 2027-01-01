@@ -71,7 +71,6 @@ class OptionDynamicReturnTypeExtension implements DynamicMethodReturnTypeExtensi
 
             foreach ($this->consoleApplicationResolver->findCommands($classReflection) as $command) {
                 try {
-                    $command->mergeApplicationDefinition();
                     $definition = $command->getDefinition();
 
                     if ($definition->hasShortcut($argName)) {

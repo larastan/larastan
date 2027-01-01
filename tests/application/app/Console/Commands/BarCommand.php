@@ -14,8 +14,8 @@ class BarCommand extends Command
 
     public function handle(): void
     {
-        assertType('array{argumentArray: array<int, string>}', $this->argument());
-        assertType('array{argumentArray: array<int, string>}', $this->arguments());
+        assertType('array{command: string, argumentArray: array<int, string>}', $this->argument());
+        assertType('array{command: string, argumentArray: array<int, string>}', $this->arguments());
         assertType('array<int, string>', $this->argument('argumentArray'));
 
         assertType('true', $this->hasArgument('argumentArray'));
