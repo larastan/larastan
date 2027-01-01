@@ -14,7 +14,7 @@ class LoadedByKernelCommand extends Command
 
     public function handle(): void
     {
-        assertType('array{argument: string}', $this->argument());
+        assertType('array{command: string, argument: string}', $this->argument());
         assertType('string', $this->argument('argument'));
         assertType('string|null', $this->option('option'));
 

@@ -35,7 +35,7 @@ final readonly class ConsoleApplicationHelper
 
         foreach ($this->consoleApplicationResolver->findCommands($classReflection) as $command) {
             try {
-                $arguments = $command->getNativeDefinition()->getArguments();
+                $arguments = $command->getDefinition()->getArguments();
                 $builder   = ConstantArrayTypeBuilder::createEmpty();
 
                 foreach ($arguments as $name => $argument) {
@@ -77,7 +77,7 @@ final readonly class ConsoleApplicationHelper
 
         foreach ($this->consoleApplicationResolver->findCommands($classReflection) as $command) {
             try {
-                $options = $command->getNativeDefinition()->getOptions();
+                $options = $command->getDefinition()->getOptions();
                 $builder = ConstantArrayTypeBuilder::createEmpty();
 
                 foreach ($options as $name => $option) {

@@ -14,8 +14,8 @@ class FooCommand extends Command
 
     public function handle(): void
     {
-        assertType('array{argument: string, optionalArg: string|null, optionalArgWithDefault: string}', $this->argument());
-        assertType('array{argument: string, optionalArg: string|null, optionalArgWithDefault: string}', $this->arguments());
+        assertType('array{command: string, argument: string, optionalArg: string|null, optionalArgWithDefault: string}', $this->argument());
+        assertType('array{command: string, argument: string, optionalArg: string|null, optionalArgWithDefault: string}', $this->arguments());
         assertType('string', $this->argument('argument'));
         assertType('string|null', $this->argument('optionalArg'));
         assertType('string', $this->argument('optionalArgWithDefault'));
@@ -28,6 +28,9 @@ class FooCommand extends Command
 
 //        assertType('array{option: bool, optionWithValue: string|null, help: bool, quiet: bool, verbose: bool, version: bool, ansi: bool|null, no-interaction: bool, env: string|null}', $this->options());
 //        assertType('array{option: bool, optionWithValue: string|null, help: bool, quiet: bool, verbose: bool, version: bool, ansi: bool|null, no-interaction: bool, env: string|null}', $this->option());
+        assertType('string|null', $this->option('env'));
+        assertType('string|null', $this->options()['env']);
+        assertType('string|null', $this->option()['env']);
         assertType('bool', $this->option('O'));
         assertType('bool', $this->option('option'));
         assertType('string|null', $this->option('optionWithValue'));
