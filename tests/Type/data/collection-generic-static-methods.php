@@ -206,7 +206,7 @@ function test(
      );
 
     assertType(
-         'Illuminate\Database\Eloquent\Collection<int, int<0, max>>',
+         'Illuminate\Support\Collection<int, int<0, max>>',
          $collection->flatMap(function (User $user, int $id) {
              return [$user->id];
          })

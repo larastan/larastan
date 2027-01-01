@@ -46,7 +46,7 @@ function renumberedKeys(array $list, array $map, array $mixed, User $user): void
     assertType('Illuminate\Database\Eloquent\Collection<0, App\User>', new EloquentCollection([$user]));
     assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', (new EloquentCollection([$user]))->merge([$user]));
     assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', (new EloquentCollection([$user]))->concat([$user]));
-    assertType('Illuminate\Database\Eloquent\Collection<int, App\User>', (new EloquentCollection([$user]))->flatMap(fn (User $user) => [$user, $user]));
+    assertType('Illuminate\Support\Collection<int, App\User>', (new EloquentCollection([$user]))->flatMap(fn (User $user) => [$user, $user]));
 }
 
 function mutations(): void

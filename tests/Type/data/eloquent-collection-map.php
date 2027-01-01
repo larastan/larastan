@@ -126,6 +126,32 @@ function mightReturnModel(
 }
 
 /**
+ * The mapped items are collapsed as a base collection, even when every item is a model.
+ *
+ * @param EloquentCollection<int, User>                                   $users
+ * @param TransactionCollection<int, Transaction>                         $transactions
+ * @param OnlyValueGenericCollection<ModelWithOnlyValueGenericCollection> $onlyValue
+ * @param EloquentCollection<int, User>|LazyCollection<string, User>      $usersOrLazyUsers
+ */
+function flatMap(
+    EloquentCollection $users,
+    TransactionCollection $transactions,
+    UserCollection $userCollection,
+    OnlyValueGenericCollection $onlyValue,
+    EloquentCollection|LazyCollection $usersOrLazyUsers,
+): void {
+    assertType('Illuminate\Support\Collection<int, App\User>', $users->flatMap(fn ($user) => [$user]));
+    assertType('Illuminate\Support\Collection<int, App\Account>', $users->flatMap(fn ($user) => $user->accounts));
+    assertType('Illuminate\Support\Collection<string, int>', $users->flatMap(fn ($user) => collect(['foo' => 1])));
+    assertType('Illuminate\Support\Collection<string, int<0, max>>', $users->flatMap(callback: fn ($user) => [$user->name => $user->id]));
+    assertType('Illuminate\Support\Collection<int, App\Transaction>', $transactions->flatMap(fn ($transaction) => [$transaction]));
+    assertType('Illuminate\Support\Collection<int, string>', $userCollection->flatMap(fn ($user) => [$user->name]));
+    assertType('string|null', $userCollection->flatMap(fn ($user) => [$user->name])->first());
+    assertType('Illuminate\Support\Collection<int, int>', $onlyValue->flatMap(fn ($model) => [1]));
+    assertType('Illuminate\Support\Collection<int, App\User>|Illuminate\Support\LazyCollection<int, App\User>', $usersOrLazyUsers->flatMap(fn ($user) => [$user]));
+}
+
+/**
  * @param EloquentCollection<int, User>                                  $users
  * @param EloquentCollection<int, User>|EloquentCollection<int, Account> $usersOrAccounts
  * @param EloquentCollection<int, User>|SupportCollection<int, int>      $usersOrIntegers
