@@ -15,9 +15,11 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\ShouldNotHappenException;
 use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\Generic\GenericObjectType;
+use PHPStan\Type\IntegerType;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\StringType;
+use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 use ReflectionException;
 
@@ -202,6 +204,40 @@ class ModelPropertyHelper
             $readableType,
             $writableType,
         );
+    }
+
+    /**
+     * The type of the value the database returns for a column, before the model casts it.
+     * Null when the model has no such column.
+     */
+    public function getColumnType(ClassReflection $classReflection, string $columnName): Type|null
+    {
+        if (! $this->migrationsLoaded()) {
+            $this->loadMigrations();
+        }
+
+        try {
+            $modelInstance = ModelHelper::newInstanceWithoutConstructor($classReflection);
+        } catch (ReflectionException) {
+            return null;
+        }
+
+        $column = $this->tables[$modelInstance->getTable()]->columns[$columnName] ?? null;
+
+        if ($column === null) {
+            if ($columnName === $modelInstance->getKeyName()) {
+                return $this->stringResolver->resolve($modelInstance->getKeyType());
+            }
+
+            // The type of an annotation includes the cast, so it only shows that the column exists.
+            return ReflectionHelper::hasPropertyTag($classReflection, $columnName) ? new MixedType() : null;
+        }
+
+        return match ($column->readableType) {
+            'bool' => new IntegerType(),
+            'enum', 'set' => new StringType(),
+            default => $this->stringResolver->resolve($column->readableType),
+        };
     }
 
     /**
