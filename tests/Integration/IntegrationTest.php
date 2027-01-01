@@ -486,6 +486,70 @@ class IntegrationTest extends PHPStanTestCase
             ];
         }
 
+        yield 'has-through' => [
+            __DIR__ . '/data/model-property-has-through.php',
+            [
+                4 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstOrNew() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                5 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstOrNew() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                6 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstOrCreate() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                7 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::createOrFirst() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                8 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::updateOrCreate() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                9 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::updateOrCreate() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                10 => ['Parameter #1 $column of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstWhere() expects array<int|model property of App\Transaction, mixed>|(Closure(Illuminate\Database\Query\Builder): mixed)|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction, \'foo\' given.'],
+                11 => ['Parameter #1 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::first() expects array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction>, array{\'foo\'} given.'],
+                12 => ['Parameter #1 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstOrFail() expects array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction>, array{\'foo\'} given.'],
+                13 => ['Parameter #1 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstOr() expects array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction>|(Closure(): null), array{\'foo\'} given.'],
+                14 => ['Parameter #2 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::findSole() expects array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction>, array{\'foo\'} given.'],
+                15 => ['Parameter #2 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::findMany() expects array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction>, array{\'foo\'} given.'],
+                16 => ['Parameter #2 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::findOr() expects \'*\'|array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction>|(Closure(): null)|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction, array{\'foo\'} given.'],
+                17 => ['Parameter #2 $column of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::lazyById() expects model property of App\Transaction|null, string given.'],
+                18 => ['Parameter #2 $column of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::lazyByIdDesc() expects model property of App\Transaction|null, string given.'],
+                19 => ['Parameter #1 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Car,App\Mechanic,App\User,App\Car|null>::first() expects array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Car>, array{\'foo\'} given.'],
+                20 => ['Parameter #1 $records of method Illuminate\Database\Eloquent\Relations\HasOneOrMany<App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Account>>::makeMany() expects iterable<array<model property of App\Account, mixed>>, array<int, array<string, string>> given.'],
+            ],
+        ];
+
+        if (laravel_version_compare('12.51.0', '>=')) {
+            yield 'has-through-create-values' => [
+                __DIR__ . '/data/model-property-has-through-create-values-l12-51.php',
+                [
+                    4 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstOrCreate() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), array{foo: \'bar\'} given.'],
+                    5 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::firstOrCreate() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), Closure(): array{foo: \'bar\'} given.'],
+                    6 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::createOrFirst() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), array{foo: \'bar\'} given.'],
+                    7 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::createOrFirst() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), Closure(): array{foo: \'bar\'} given.'],
+                ],
+            ];
+        }
+
+        if (laravel_version_compare('13.35.0', '>=')) {
+            yield 'has-through-find-or-new' => [
+                __DIR__ . '/data/model-property-has-through-find-or-new-l13-35.php',
+                [
+                    4 => ['Parameter #2 $columns of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::findOrNew() expects array<int, \'*\'|Illuminate\Contracts\Database\Query\Expression|model property of App\Transaction>, array{\'foo\'} given.'],
+                ],
+            ];
+        }
+
+        if (laravel_version_compare('13.39.0', '>=')) {
+            yield 'relation-restore-or-create' => [
+                __DIR__ . '/data/model-property-relation-restore-or-create-l13-39.php',
+                [
+                    4 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrMany<App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Account>>::restoreOrCreate() expects array<model property of App\Account, mixed>, array<string, string> given.'],
+                    5 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrMany<App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Account>>::restoreOrCreate() expects array<model property of App\Account, mixed>|(Closure(): array<string, mixed>), array{foo: \'bar\'} given.'],
+                    6 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrMany<App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Account>>::restoreOrCreate() expects array<model property of App\Account, mixed>|(Closure(): array<string, mixed>), Closure(): array{foo: \'bar\'} given.'],
+                    7 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrMany<App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Account>>::createOrRestore() expects array<model property of App\Account, mixed>, array<string, string> given.'],
+                    8 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrMany<App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Account>>::createOrRestore() expects array<model property of App\Account, mixed>|(Closure(): array<string, mixed>), array{foo: \'bar\'} given.'],
+                    9 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrMany<App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Account>>::createOrRestore() expects array<model property of App\Account, mixed>|(Closure(): array<string, mixed>), Closure(): array{foo: \'bar\'} given.'],
+                    10 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::restoreOrCreate() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                    11 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::restoreOrCreate() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), array{foo: \'bar\'} given.'],
+                    12 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::restoreOrCreate() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), Closure(): array{foo: \'bar\'} given.'],
+                    13 => ['Parameter #1 $attributes of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::createOrRestore() expects array<model property of App\Transaction, mixed>, array<string, string> given.'],
+                    14 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::createOrRestore() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), array{foo: \'bar\'} given.'],
+                    15 => ['Parameter #2 $values of method Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<App\Transaction,App\Account,App\User,Illuminate\Database\Eloquent\Collection<int, App\Transaction>>::createOrRestore() expects array<model property of App\Transaction, mixed>|(Closure(): array<string, mixed>), Closure(): array{foo: \'bar\'} given.'],
+                ],
+            ];
+        }
+
         yield 'model-save-options' => [
             __DIR__ . '/data/model-save-options.php',
             [

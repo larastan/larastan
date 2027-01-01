@@ -18,6 +18,14 @@ abstract class HasOneOrMany extends Relation
     public function make(array $attributes = []);
 
     /**
+     * Create and return an un-saved instance of the related models.
+     *
+     * @param  iterable<array<model-property<TRelatedModel>, mixed>>  $records
+     * @return \Illuminate\Database\Eloquent\Collection<int, TRelatedModel>
+     */
+    public function makeMany($records);
+
+    /**
      * Find a model by its primary key or return new instance of the related model.
      *
      * @param  mixed  $id
