@@ -8,14 +8,13 @@ use Larastan\Larastan\Rules\ModelRuleHelper;
 use Larastan\Larastan\Rules\RelationExistenceHelper;
 use Larastan\Larastan\Rules\RelationExistenceRule;
 use Larastan\Larastan\Support\CallArgumentsHelper;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<RelationExistenceRule> */
 final class RelationExistenceRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): RelationExistenceRule
     {
         return new RelationExistenceRule(new RelationExistenceHelper(new ModelRuleHelper()), new CallArgumentsHelper($this->createReflectionProvider()));
     }

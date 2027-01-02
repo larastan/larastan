@@ -8,7 +8,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Events\Dispatchable as EventDispatchable;
 use Larastan\Larastan\Rules\CheckDispatchArgumentTypesCompatibleWithClassConstructorRule;
 use PHPStan\Rules\FunctionCallParametersCheck;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<CheckDispatchArgumentTypesCompatibleWithClassConstructorRule> */
@@ -16,7 +15,7 @@ final class CheckDispatchArgumentTypesCompatibleWithClassConstructorRuleTest ext
 {
     private string $dispatchableClass;
 
-    protected function getRule(): Rule
+    protected function getRule(): CheckDispatchArgumentTypesCompatibleWithClassConstructorRule
     {
         $broker = $this->createReflectionProvider();
 

@@ -6,7 +6,6 @@ namespace Rules\UselessConstructs;
 
 use Larastan\Larastan\Rules\UselessConstructs\NoUselessWithFunctionCallsRule;
 use Larastan\Larastan\Support\CallArgumentsHelper;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoUselessWithFunctionCallsRule> */
@@ -41,7 +40,7 @@ final class NoUselessWithFunctionCallsRuleTest extends RuleTestCase
         $this->fix(__DIR__ . '/data/UselessWithFunctionCall.php', __DIR__ . '/data/UselessWithFunctionCallFixed.php');
     }
 
-    protected function getRule(): Rule
+    protected function getRule(): NoUselessWithFunctionCallsRule
     {
         return new NoUselessWithFunctionCallsRule(new CallArgumentsHelper($this->createReflectionProvider()));
     }

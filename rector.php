@@ -19,6 +19,7 @@ use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayReduceRector;
 
@@ -38,6 +39,7 @@ return RectorConfig::configure()
         ClosureReturnTypeRector::class,
         FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
+        NarrowObjectReturnTypeRector::class,
         NarrowUnusedSetUpDefinedPropertyRector::class,
         PrivatizeFinalClassMethodRector::class,
         PrivatizeFinalClassPropertyRector::class,
@@ -58,6 +60,10 @@ return RectorConfig::configure()
         FinalizeTestCaseClassRector::class => [
             // extended by other integration tests
             __DIR__ . '/tests/Integration/IntegrationTest.php',
+        ],
+        NarrowObjectReturnTypeRector::class => [
+            // extension methods keep the PHPStan interface as return type
+            __DIR__ . '/src',
         ],
         StringClassNameToClassConstantRector::class => [
             // class names in expected error messages

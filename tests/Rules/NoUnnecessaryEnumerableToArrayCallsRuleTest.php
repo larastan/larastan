@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Tests\Rules;
 
 use Larastan\Larastan\Rules\NoUnnecessaryEnumerableToArrayCallsRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<NoUnnecessaryEnumerableToArrayCallsRule> */
 final class NoUnnecessaryEnumerableToArrayCallsRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): NoUnnecessaryEnumerableToArrayCallsRule
     {
         return new NoUnnecessaryEnumerableToArrayCallsRule();
     }

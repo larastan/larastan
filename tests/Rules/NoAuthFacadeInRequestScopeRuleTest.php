@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Tests\Rules;
 
 use Larastan\Larastan\Rules\NoAuthFacadeInRequestScopeRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<NoAuthFacadeInRequestScopeRule> */
 final class NoAuthFacadeInRequestScopeRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): NoAuthFacadeInRequestScopeRule
     {
         return new NoAuthFacadeInRequestScopeRule();
     }

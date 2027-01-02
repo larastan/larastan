@@ -21,14 +21,13 @@ use PHPStan\Analyser\DependencyTracker;
 use PHPStan\Analyser\Scope;
 use PHPStan\Collectors\Collector;
 use PHPStan\Node\CollectedDataNode;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<UnusedViewsRule> */
 final class UnusedViewsRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): UnusedViewsRule
     {
         $viewParser     = new ViewParser($this->getContainer()->getService('currentPhpVersionSimpleDirectParser'));
         $viewFileHelper = new ViewFileHelper([

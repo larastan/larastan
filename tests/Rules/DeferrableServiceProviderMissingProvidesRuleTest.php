@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Rules;
 
 use Larastan\Larastan\Rules\DeferrableServiceProviderMissingProvidesRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /** @extends RuleTestCase<DeferrableServiceProviderMissingProvidesRule> */
@@ -43,7 +42,7 @@ final class DeferrableServiceProviderMissingProvidesRuleTest extends RuleTestCas
         );
     }
 
-    protected function getRule(): Rule
+    protected function getRule(): DeferrableServiceProviderMissingProvidesRule
     {
         return new DeferrableServiceProviderMissingProvidesRule();
     }

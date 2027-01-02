@@ -18,7 +18,6 @@ use PHPStan\Analyser\DependencyTracker;
 use PHPStan\Analyser\Scope;
 use PHPStan\Collectors\Collector;
 use PHPStan\Node\CollectedDataNode;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
@@ -29,7 +28,7 @@ use function view;
 /** @extends RuleTestCase<NoMissingTranslationsRule> */
 final class NoMissingTranslationsRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): NoMissingTranslationsRule
     {
         $viewParser     = new ViewParser($this->getContainer()->getService('currentPhpVersionSimpleDirectParser'));
         $viewFileHelper = new ViewFileHelper([], $this->getFileHelper());

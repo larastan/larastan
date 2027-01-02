@@ -6,7 +6,6 @@ namespace Tests\Rules;
 
 use Illuminate\Foundation\Application;
 use Larastan\Larastan\Rules\NoEnvCallsOutsideOfConfigRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -24,7 +23,7 @@ final class NoEnvCallsOutsideOfConfigRuleTest extends RuleTestCase
         $this->overrideConfigPath(__DIR__ . '/data/config');
     }
 
-    protected function getRule(): Rule
+    protected function getRule(): NoEnvCallsOutsideOfConfigRule
     {
         return new NoEnvCallsOutsideOfConfigRule([
             __DIR__ . '/data/config',

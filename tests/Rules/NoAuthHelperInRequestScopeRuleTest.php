@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Tests\Rules;
 
 use Larastan\Larastan\Rules\NoAuthHelperInRequestScopeRule;
-use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Tests\TestConfig;
 
 /** @extends RuleTestCase<NoAuthHelperInRequestScopeRule> */
 final class NoAuthHelperInRequestScopeRuleTest extends RuleTestCase
 {
-    protected function getRule(): Rule
+    protected function getRule(): NoAuthHelperInRequestScopeRule
     {
         return new NoAuthHelperInRequestScopeRule();
     }
