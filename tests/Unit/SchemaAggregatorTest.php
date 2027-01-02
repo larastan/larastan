@@ -173,6 +173,7 @@ PHP, $constant));
         yield 'spatialIndex' => ["\$table->spatialIndex('location');"];
         yield 'dropSpatialIndex' => ["\$table->dropSpatialIndex('posts_location_spatialindex');"];
         yield 'vectorIndex' => ["\$table->vectorIndex('embedding');"];
+        yield 'dropVectorIndex' => ["\$table->dropVectorIndex('posts_embedding_vectorindex');"];
         yield 'rawIndex' => ["\$table->rawIndex('lower(body)', 'posts_body_lower_index');"];
     }
 
@@ -253,6 +254,30 @@ PHP, $indexMethodCall));
             'founded_in' => ['int|numeric-string', false],
             'published_at' => ['string', true],
             'deleted_at' => ['string', true],
+        ], $columns);
+    }
+
+    #[Test]
+    public function it_reads_tiny_text_and_tsvector_columns_as_strings(): void
+    {
+        $aggregator = $this->aggregateMigration(<<<'PHP'
+            Schema::create('posts', function (Blueprint $table) {
+                $table->tinyText('summary');
+                $table->tinyText('note')->nullable();
+                $table->tsvector('search');
+            });
+        PHP);
+
+        $columns = [];
+
+        foreach ($aggregator->tables['posts']->columns as $name => $column) {
+            $columns[$name] = [$column->readableType, $column->nullable];
+        }
+
+        self::assertSame([
+            'summary' => ['string', false],
+            'note' => ['string', true],
+            'search' => ['string', false],
         ], $columns);
     }
 
