@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
 use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
 use Rector\CodingStyle\Rector\Closure\ClosureDelegatingCallToFirstClassCallableRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ConstFetch\RemovePhpVersionIdCheckRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
@@ -17,10 +19,12 @@ use Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRec
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameTrueFalseToAssertTrueFalseRector;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
+use Rector\Privatization\Rector\MethodCall\PrivatizeLocalGetterToPropertyRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayReduceRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -38,12 +42,16 @@ return RectorConfig::configure()
         ClosureReturnTypeRector::class,
         FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
+        IfToNullCoalescingAssignRector::class,
+        MergePhpstanDocTagIntoNativeRector::class,
         NarrowUnusedSetUpDefinedPropertyRector::class,
         PrivatizeFinalClassMethodRector::class,
         PrivatizeFinalClassPropertyRector::class,
+        PrivatizeLocalGetterToPropertyRector::class,
         ReadOnlyClassRector::class,
         ReadOnlyPropertyRector::class,
         RemovePhpVersionIdCheckRector::class,
+        RepeatedOrEqualToInArrayRector::class,
         SimplifyEmptyCheckOnEmptyArrayRector::class,
         StringClassNameToClassConstantRector::class,
     ])

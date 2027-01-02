@@ -920,7 +920,7 @@ final class SchemaAggregator
     {
         $code = $class->toCodeString();
 
-        if ($code === '\DB' || $code === 'DB' || $code === '\Illuminate\Support\Facades\DB') {
+        if (in_array($code, ['\DB', 'DB', '\Illuminate\Support\Facades\DB'], true)) {
             return true;
         }
 
