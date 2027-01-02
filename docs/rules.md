@@ -206,7 +206,10 @@ Here we have a typo in `email` column. So if we run analysis on this file Larast
 Property 'emaiil' does not exist in App\User model.
 ```
 
-This check will be done automatically on Laravel's core methods where a property is expected. But you can also typehint the `model-property` in your own code to take advantage of this analysis.
+Larastan checks Laravel's core methods that expect a model property, including `syncOriginalAttribute()` and `syncOriginalAttributes()`.
+After writing to a JSON path such as `meta->theme`, pass the root attribute (`meta`) to these methods. Eloquent syncs the entire attribute.
+
+You can also use `model-property` in your own code to take advantage of this analysis.
 
 You can define a function like this:
 ```php

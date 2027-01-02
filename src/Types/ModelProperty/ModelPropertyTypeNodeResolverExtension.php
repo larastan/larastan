@@ -74,8 +74,15 @@ final readonly class ModelPropertyTypeNodeResolverExtension implements TypeNodeR
             ? $this->reflectionProvider->getClass($className)
             : null;
 
-        // Eloquent stores JSON writes under the root attribute and checks that exact key on reads and dirty checks.
-        $allowsJsonPath = $className !== Model::class || ! in_array($nameScope->getFunctionName(), ['getAttribute', 'isDirty', 'isClean', 'wasChanged'], true);
+        // Eloquent reads, compares and syncs the root attribute after a JSON path write.
+        $allowsJsonPath = $className !== Model::class || ! in_array($nameScope->getFunctionName(), [
+            'getAttribute',
+            'isDirty',
+            'isClean',
+            'wasChanged',
+            'syncOriginalAttribute',
+            'syncOriginalAttributes',
+        ], true);
 
         return new GenericModelPropertyType($genericType, $this->modelPropertyHelper, $declaringClass, $allowsJsonPath);
     }
