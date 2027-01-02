@@ -162,7 +162,7 @@ class ModelCastHelper
             'object' => new ObjectType(stdClass::class),
             'array', 'json' => new ArrayType(new BenevolentUnionType([new IntegerType(), new StringType()]), new MixedType()),
             'collection' => new ObjectType(Collection::class),
-            'date', 'datetime' => $this->getDateType(),
+            'date', 'datetime' => $this->getWriteableDateType(),
             'immutable_date', 'immutable_datetime' => new ObjectType(CarbonImmutable::class),
             AsArrayObject::class, AsCollection::class,
             AsEncryptedArrayObject::class, AsEncryptedCollection::class => new MixedType(),
@@ -220,11 +220,13 @@ class ModelCastHelper
             ? Date::now()::class
             : IlluminateCarbon::class;
 
-        if ($dateClass === IlluminateCarbon::class) {
-            return new ObjectType(Carbon::class);
-        }
-
         return new ObjectType($dateClass);
+    }
+
+    public function getWriteableDateType(): Type
+    {
+        // Eloquent converts any Carbon instance to the configured date class when it is read.
+        return TypeCombinator::union($this->getDateType(), new ObjectType(Carbon::class));
     }
 
     private function parseCast(string $cast): string

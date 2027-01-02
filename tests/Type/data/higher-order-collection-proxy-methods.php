@@ -71,7 +71,7 @@ function test(
     assertType('Illuminate\Support\Collection<(int|string), string>', $users->map->email);
     assertType('Illuminate\Support\Collection<(int|string), int<0, max>>', $users->map->id);
     assertType('Illuminate\Support\Collection<(int|string), int<0, max>>', $users->groupBy('status')->map->count());
-    assertType('Illuminate\Support\Collection<(int|string), Carbon\Carbon|null>', $users->map->created_at);
+    assertType('Illuminate\Support\Collection<(int|string), Illuminate\Support\Carbon|null>', $users->map->created_at);
     assertType('string', $users->max->email);
     assertType('int<0, max>', $users->max->id);
     assertType('string', $users->min->email);

@@ -164,7 +164,7 @@ class ModelPropertyHelper
                 : $this->modelCastHelper->getDateType();
             // Eloquent runs fromDateTime() on date columns before applying any cast,
             // so the cast's setter type does not apply to assignments.
-            $writableType = TypeCombinator::union($this->modelCastHelper->getDateType(), new StringType());
+            $writableType = TypeCombinator::union($this->modelCastHelper->getWriteableDateType(), new StringType());
         } else {
             $cast = $this->modelCastHelper->getCastForProperty($classReflection, $propertyName);
 
