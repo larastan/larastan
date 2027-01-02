@@ -47,6 +47,7 @@ final class SchemaAggregator
         'spatialindex',
         'unique',
         'dropspatialindex',
+        'dropvectorindex',
         'vectorindex',
     ];
 
@@ -730,6 +731,8 @@ final class SchemaAggregator
             case 'timestamp':
             case 'timestamptz':
             case 'timetz':
+            case 'tinytext':
+            case 'tsvector':
             case 'ulid':
             case 'uuid':
             case 'binary':
