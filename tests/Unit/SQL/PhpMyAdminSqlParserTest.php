@@ -22,11 +22,11 @@ final class PhpMyAdminSqlParserTest extends TestCase
     {
         parent::setUp();
 
-        if (! class_exists(Parser::class)) {
-            $this->markTestSkipped('phpmyadmin/sql-parser is not installed.');
-
+        if (class_exists(Parser::class)) {
             return;
         }
+
+        $this->markTestSkipped('phpmyadmin/sql-parser is not installed.');
     }
 
     public function testItMapsCreateTableStatementsToTableDefinitions(): void
@@ -123,6 +123,7 @@ SQL;
         $this->assertSame([], $fallback->parsedSchemas);
     }
 
+    /** @return SqlParser&object{parsedSchemas: list<string>} */
     private function fallbackParser(): SqlParser
     {
         return new class implements SqlParser {

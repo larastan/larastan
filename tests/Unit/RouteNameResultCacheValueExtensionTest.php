@@ -48,7 +48,10 @@ final class RouteNameResultCacheValueExtensionTest extends TestCase
     public function it_reads_cached_routes(): void
     {
         $this->registerRoutes('employees.index');
-        $this->router->setCompiledRoutes($this->router->getRoutes()->compile());
+
+        $routes = $this->router->getRoutes();
+        self::assertInstanceOf(RouteCollection::class, $routes);
+        $this->router->setCompiledRoutes($routes->compile());
 
         self::assertTrue($this->extension->isDefined('employees.index'));
         self::assertFalse($this->extension->isDefined('payslips.index'));
