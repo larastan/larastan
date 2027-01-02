@@ -112,4 +112,22 @@ class UnnecessaryCollectionCallsEloquent
     {
         return User::query()->findMany([1, 2])->count();
     }
+
+    /** @return Collection<int, mixed> */
+    public function testPluckColumnDeclaredWithPropertyTag(): Collection
+    {
+        return \App\UserWithPropertyTags::all()->pluck('email');
+    }
+
+    /** @return Collection<int, mixed> */
+    public function testPluckKeyDeclaredWithPropertyTag(): Collection
+    {
+        return \App\UserWithPropertyTags::query()->get()->pluck('id');
+    }
+
+    /** @phpstan-return mixed */
+    public function testStaticPluckColumnDeclaredWithPropertyTag()
+    {
+        return \App\UserWithPropertyTags::pluck('id')->sum();
+    }
 }
