@@ -71,6 +71,8 @@ class IntegrationTest extends PHPStanTestCase
 
         yield 'bug-2582' => [__DIR__ . '/data/bug-2582.php'];
 
+        yield 'bug-1580' => [__DIR__ . '/data/bug-1580.php'];
+
         yield 'bug-1744' => [
             __DIR__ . '/data/bug-1744.php',
             [
